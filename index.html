@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Windows Server Patching Schedule Manager (v5.27)</title>
+<title>Windows Server Patching Schedule Manager (v5.28)</title>
 <style>
   :root {
     --bg: #F1F5F9;
@@ -365,58 +365,52 @@
     html, body { height: auto; overflow: auto; }
   }
 
-  /* Sleek Single-Row Navy Gradient Top Header Bar (v5.14) */
+  /* Refined Single-Row Enterprise Command Header Bar (v5.28) */
   header {
-    background: linear-gradient(90deg, #0F172A 0%, #1E3A5F 52%, #172E4D 100%);
+    background: linear-gradient(90deg, #0D1829 0%, #173052 52%, #122642 100%);
     color: #F8FAFC;
-    padding: 8px 16px;
+    padding: 6px 12px;
     border-bottom: 2px solid #0284C7;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    min-height: 46px;
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.18);
+    gap: 6px;
+    min-height: 44px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.22);
   }
-  .header-left-group, .header-right-group {
+  .header-left-group, .header-center-group, .header-right-group {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
   }
   .title-glass-card {
-    background: rgba(255, 255, 255, 0.12);
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    border-radius: 7px;
-    padding: 4px 10px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 8px;
+    padding: 0 9px;
+    height: 30px;
     display: inline-flex;
     align-items: center;
-    gap: 7px;
+    gap: 6px;
   }
   .title-glass-card h1 {
     margin: 0;
-    font-size: 0.96rem;
+    font-size: 0.88rem;
     font-weight: 800;
     color: #FFFFFF;
-    letter-spacing: -0.1px;
+    letter-spacing: -0.15px;
     white-space: nowrap;
   }
   .ver-pill {
-    font-size: 0.68rem;
+    font-size: 0.65rem;
     font-weight: 800;
-    background: #0284C7;
+    background: linear-gradient(135deg, #0284C7 0%, #0EA5E9 100%);
     color: #FFFFFF;
-    padding: 1px 7px;
+    padding: 1px 6px;
     border-radius: 999px;
-  }
-  .subtitle-pill {
-    font-size: 0.7rem;
-    font-weight: 600;
-    color: #CBD5E1;
-    padding-left: 7px;
-    border-left: 1px solid rgba(255, 255, 255, 0.25);
-    white-space: nowrap;
+    letter-spacing: 0.2px;
   }
   @keyframes pulseLive {
     0%, 100% { opacity: 1; transform: scale(1); }
@@ -426,101 +420,265 @@
 
   .btn {
     border: 1px solid transparent;
-    border-radius: 6px;
-    padding: 0 10px;
+    border-radius: 7px;
+    padding: 0 9px;
     height: 30px;
-    font-size: 0.76rem;
+    font-size: 0.74rem;
     font-weight: 600;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    justify-content: center;
+    gap: 4px;
     transition: all 0.14s ease;
     white-space: nowrap;
   }
   .btn-live-pill {
-    background: rgba(16, 185, 129, 0.16);
+    background: rgba(16, 185, 129, 0.15);
     color: #A7F3D0;
-    border-color: rgba(16, 185, 129, 0.45);
+    border-color: rgba(16, 185, 129, 0.42);
     font-weight: 700;
+    padding: 0 9px;
+    border-radius: 999px;
   }
   .btn-live-pill:hover { background: rgba(16, 185, 129, 0.26); }
-  .btn-lock {
-    background: rgba(255, 255, 255, 0.1);
-    color: #E2E8F0;
-    border-color: rgba(255, 255, 255, 0.22);
+  .btn-live-pill.sync-offline {
+    background: rgba(148, 163, 184, 0.16);
+    color: #CBD5E1;
+    border-color: rgba(148, 163, 184, 0.4);
   }
-  .btn-lock:hover {
-    background: rgba(239, 68, 68, 0.25);
+  .btn-live-pill.sync-error {
+    background: rgba(239, 68, 68, 0.2);
     color: #FECACA;
     border-color: rgba(248, 113, 113, 0.5);
   }
   .btn-add {
-    background: #2563EB;
+    background: linear-gradient(135deg, #2563EB 0%, #3B82F6 100%);
     color: #FFFFFF;
-    border-color: #3B82F6;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+    border-color: #60A5FA;
+    font-weight: 700;
+    box-shadow: 0 1px 4px rgba(37, 99, 235, 0.35);
   }
-  .btn-add:hover { background: #1D4ED8; }
+  .btn-add:hover { filter: brightness(1.08); }
   .btn-seg {
-    background: rgba(255, 255, 255, 0.11);
+    background: rgba(255, 255, 255, 0.1);
     color: #F8FAFC;
-    border-color: rgba(255, 255, 255, 0.2);
+    border-color: rgba(255, 255, 255, 0.18);
   }
-  .btn-seg:hover { background: rgba(255, 255, 255, 0.2); }
+  .btn-seg:hover { background: rgba(255, 255, 255, 0.19); }
   .btn-seg.active {
     background: #0EA5E9;
     color: #FFFFFF;
     border-color: #38BDF8;
   }
+  .btn-icon-only {
+    padding: 0;
+    width: 30px;
+    font-size: 0.85rem;
+  }
+
+  /* Sleek Segmented Toolbar Clusters */
+  .hdr-seg-group {
+    display: inline-flex;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 7px;
+    height: 30px;
+    overflow: hidden;
+  }
+  .hdr-seg-btn {
+    border: none;
+    border-right: 1px solid rgba(255, 255, 255, 0.14);
+    background: transparent;
+    color: #F1F5F9;
+    height: 100%;
+    padding: 0 8px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    transition: background 0.14s ease, color 0.14s ease;
+    white-space: nowrap;
+  }
+  .hdr-seg-btn:last-child { border-right: none; }
+  .hdr-seg-btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.16); color: #FFFFFF; }
+  .hdr-seg-btn:disabled { opacity: 0.38; cursor: not-allowed; color: #94A3B8; }
+  .hdr-seg-btn.active { background: #0284C7; color: #FFFFFF; }
+  .hdr-seg-btn.icon-btn { width: 30px; padding: 0; font-size: 0.84rem; }
+  .hdr-seg-btn.lock-btn:hover { background: rgba(239, 68, 68, 0.35); color: #FECACA; }
+  .hdr-seg-btn.undo-btn { color: #FDE68A; }
+
   .log-badge-pill {
     background: #F59E0B;
     color: #0F172A;
-    font-size: 0.67rem;
+    font-size: 0.65rem;
     font-weight: 800;
     padding: 0 5px;
     border-radius: 999px;
+    line-height: 1.45;
   }
 
   .cycle-pill-box {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    background: rgba(255, 255, 255, 0.12);
-    border: 1px solid rgba(255, 255, 255, 0.24);
-    padding: 0 5px 0 8px;
+    gap: 4px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    padding: 0 4px 0 7px;
     height: 30px;
-    border-radius: 6px;
+    border-radius: 7px;
   }
   .cycle-select {
     background: #FFFFFF;
     color: #0F172A;
     border: none;
-    border-radius: 4px;
-    padding: 0 8px;
+    border-radius: 5px;
+    padding: 0 6px;
     height: 22px;
-    min-width: 155px;
-    font-size: 0.75rem;
+    min-width: 142px;
+    font-size: 0.73rem;
     font-weight: 700;
     cursor: pointer;
   }
   .cycle-sub-btn {
     height: 22px;
-    padding: 0 7px;
+    padding: 0 6px;
     font-size: 0.71rem;
-    font-weight: 700;
-    border-radius: 4px;
+    font-weight: 800;
+    border-radius: 5px;
     border: none;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
-    gap: 3px;
+    justify-content: center;
     white-space: nowrap;
   }
   .cycle-next-btn { background: #0284C7; color: #FFFFFF; }
   .cycle-next-btn:hover { background: #0369A1; }
   .cycle-del-btn { background: rgba(239, 68, 68, 0.22); color: #FECACA; }
   .cycle-del-btn:hover { background: #DC2626; color: #FFFFFF; }
+
+  /* My Shift Focus Capsule (v5.28) */
+  .my-shift-capsule {
+    display: inline-flex;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(56, 189, 248, 0.38);
+    border-radius: 7px;
+    height: 30px;
+    padding: 0 4px 0 0;
+    gap: 4px;
+    transition: all 0.16s ease;
+  }
+  .my-shift-capsule.active {
+    background: linear-gradient(135deg, #0D9488 0%, #0284C7 100%);
+    border-color: #7DD3FC;
+    box-shadow: 0 0 12px rgba(14, 165, 233, 0.42);
+  }
+  .my-shift-toggle-btn {
+    border: none;
+    background: transparent;
+    color: #E0F2FE;
+    height: 100%;
+    padding: 0 8px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+  .my-shift-capsule.active .my-shift-toggle-btn { color: #FFFFFF; }
+  .my-shift-eng-select {
+    background: rgba(15, 23, 42, 0.45);
+    color: #FFFFFF;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 5px;
+    height: 22px;
+    padding: 0 5px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+    outline: none;
+  }
+  .my-shift-eng-select option { background: #1E293B; color: #F8FAFC; }
+
+  /* Slim My Shift Active Focus Banner */
+  .my-shift-banner {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    background: linear-gradient(90deg, #E0F2FE 0%, #ECFDF5 100%);
+    border: 1px solid #38BDF8;
+    border-left: 4px solid #0284C7;
+    border-radius: 7px;
+    padding: 6px 11px;
+    margin-bottom: 6px;
+    font-size: 0.76rem;
+    color: #0F172A;
+  }
+  .my-shift-banner.visible { display: flex; }
+  body.dark-mode .my-shift-banner {
+    background: linear-gradient(90deg, #16304A 0%, #143631 100%);
+    border-color: #0284C7;
+    border-left-color: #38BDF8;
+    color: #E2E8F0;
+  }
+  .msb-left, .msb-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .msb-pill {
+    font-size: 0.69rem;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .msb-btn {
+    border: 1px solid #0284C7;
+    background: rgba(255, 255, 255, 0.85);
+    color: #0369A1;
+    border-radius: 5px;
+    padding: 2px 8px;
+    height: 24px;
+    font-size: 0.71rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .msb-btn:hover { background: #0284C7; color: #FFFFFF; }
+  .msb-btn.active { background: #0284C7; color: #FFFFFF; }
+  body.dark-mode .msb-btn {
+    background: rgba(15, 23, 42, 0.55);
+    color: #7DD3FC;
+    border-color: #38BDF8;
+  }
+  body.dark-mode .msb-btn:hover,
+  body.dark-mode .msb-btn.active { background: #0284C7; color: #FFFFFF; }
+  .msb-exit-btn {
+    border: 1px solid #F87171;
+    background: #FEE2E2;
+    color: #991B1B;
+    border-radius: 5px;
+    padding: 2px 8px;
+    height: 24px;
+    font-size: 0.71rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .msb-exit-btn:hover { background: #DC2626; color: #FFFFFF; }
+  body.dark-mode .msb-exit-btn {
+    background: #5C1C1C;
+    color: #FCA5A5;
+    border-color: #EF4444;
+  }
 
   .btn-primary { background: #10B981; color: #fff; }
   .btn-primary:hover { background: #059669; }
@@ -1636,26 +1794,22 @@
   </div>
 </div>
 
-<!-- Compact Single-Row Navy Gradient Top Header Bar (v5.14) -->
+<!-- Refined Single-Row Enterprise Command Header Bar (v5.28) -->
 <header>
   <div class="header-left-group">
-    <div class="title-glass-card">
-      <h1>🛡️ Windows Server Patching Schedule Manager</h1>
-      <span class="ver-pill">v5.27</span>
-      <span class="subtitle-pill">TLIC Patch Ops</span>
+    <div class="title-glass-card" title="Windows Server Patching Schedule Manager — TLIC Patch Ops">
+      <h1>🛡️ Patch Ops</h1>
+      <span class="ver-pill">v5.28</span>
     </div>
     <button type="button" class="btn btn-live-pill" id="syncStatusBtn" onclick="openSyncModal()" title="Configure or inspect Firebase Real-Time Sync">
-      <span id="syncDot" class="live-dot-pulse" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#10B981;"></span>
-      <span id="syncStatusText">Live: patching_schedule_main</span>
-    </button>
-    <button type="button" class="btn btn-lock" onclick="lockAndForgetWorkspace()" title="Lock workspace & clear saved credentials on this browser">
-      🔒 Lock
+      <span id="syncDot" class="live-dot-pulse" style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#10B981;"></span>
+      <span id="syncStatusText">Live · Firebase</span>
     </button>
   </div>
 
-  <div class="header-right-group">
+  <div class="header-center-group">
     <div class="cycle-pill-box" title="Switch active quarter or roll over to the next quarter">
-      <span style="font-size:0.78rem;">📆</span>
+      <span style="font-size:0.76rem;">📆</span>
       <select id="cycleSelector" class="cycle-select" onchange="switchQuarterCycle(this.value)">
         <option value="2026_Q4">2026 Q4 (Active)</option>
       </select>
@@ -1663,28 +1817,45 @@
       <button type="button" class="cycle-sub-btn cycle-del-btn" onclick="deleteOrClearCurrentCycle()" title="Delete this quarter cycle or clear all servers inside it">🗑️</button>
     </div>
 
-    <button type="button" class="btn btn-undo" id="undoBtn" onclick="performUndo()" disabled title="Undo last change (Ctrl+Z)">↩ Undo</button>
-    <button type="button" class="btn btn-add" onclick="openAddModal()">+ Add Server</button>
+    <div class="my-shift-capsule" id="myShiftCapsule" title="One-click Single-Engineer Focus Mode for weekend patching shifts">
+      <button type="button" class="my-shift-toggle-btn" id="myShiftToggleBtn" onclick="toggleMyShiftMode()">
+        🎯 My Shift
+      </button>
+      <select id="myShiftEngineerSelect" class="my-shift-eng-select" onchange="onMyShiftEngineerChange(this.value)" title="Choose your engineer profile for My Shift focus">
+        <option value="Andy">Andy</option>
+        <option value="Don">Don</option>
+        <option value="Fung" selected>Fung</option>
+        <option value="Operator">Operator</option>
+      </select>
+    </div>
+  </div>
 
-    <label class="btn btn-seg" style="cursor:pointer;margin:0;" title="Import servers from an Excel .xlsx schedule">
-      <span style="color:#34D399;">📂</span> Import
-      <input type="file" id="importFile" accept=".xlsx,.xls" style="display:none;" onchange="handleImport(event)" />
-    </label>
-    <button type="button" class="btn btn-seg" onclick="exportExcel()" title="Export formatted multi-sheet Excel workbook">
-      <span style="color:#60A5FA;">⬇</span> Export .xlsx
-    </button>
-    <button type="button" class="btn btn-seg" onclick="openHealthCheckLibrary()" title="Browse & manage all Post-Patch Health Check SOP procedures">
-      🩺 SOP Library
-    </button>
-    <button type="button" class="btn btn-seg" onclick="openAuditDrawer()" title="View shift handover summary and recent change log">
-      📋 Log <span class="log-badge-pill" id="logCountBadge">0</span>
-    </button>
-    <button type="button" class="btn btn-seg active" id="toggleChartsBtn" onclick="toggleAnalytics()" title="Show or hide the KPI & weekly workload charts">
-      📊 Charts
-    </button>
-    <button type="button" class="btn btn-seg" id="themeToggleBtn" onclick="toggleThemeMode()" title="Switch between Light Mode and Dark Grey Mode">
-      🌙 Dark
-    </button>
+  <div class="header-right-group">
+    <button type="button" class="btn btn-add" onclick="openAddModal()" title="Add a new server row">+ Add</button>
+
+    <div class="hdr-seg-group" title="Operations & Runbooks">
+      <button type="button" class="hdr-seg-btn undo-btn" id="undoBtn" onclick="performUndo()" disabled title="Undo last change (Ctrl+Z)">↩</button>
+      <button type="button" class="hdr-seg-btn" onclick="openHealthCheckLibrary()" title="Browse & manage Post-Patch Health Check SOP procedures">🩺 SOP</button>
+      <button type="button" class="hdr-seg-btn" onclick="openAuditDrawer()" title="View shift handover summary & recent change log">
+        📋 <span class="log-badge-pill" id="logCountBadge">0</span>
+      </button>
+    </div>
+
+    <div class="hdr-seg-group" title="Excel Import & Export">
+      <label class="hdr-seg-btn" style="cursor:pointer;margin:0;" title="Import servers from an Excel .xlsx schedule">
+        <span style="color:#34D399;">📂</span> Import
+        <input type="file" id="importFile" accept=".xlsx,.xls" style="display:none;" onchange="handleImport(event)" />
+      </label>
+      <button type="button" class="hdr-seg-btn" onclick="exportExcel()" title="Export formatted multi-sheet Excel workbook">
+        <span style="color:#60A5FA;">⬇</span> .xlsx
+      </button>
+    </div>
+
+    <div class="hdr-seg-group" title="View & Security Controls">
+      <button type="button" class="hdr-seg-btn icon-btn active" id="toggleChartsBtn" onclick="toggleAnalytics()" title="Show or hide the KPI & weekly workload charts">📊</button>
+      <button type="button" class="hdr-seg-btn icon-btn" id="themeToggleBtn" onclick="toggleThemeMode()" title="Switch between Light Mode and Dark Grey Mode">🌙</button>
+      <button type="button" class="hdr-seg-btn icon-btn lock-btn" onclick="lockAndForgetWorkspace()" title="Lock workspace & clear saved credentials on this browser">🔒</button>
+    </div>
   </div>
 </header>
 
@@ -1771,6 +1942,7 @@
         <option value="Failed">Failed</option>
         <option value="Skipped">Skipped</option>
         <option value="__PENDING__">Pending / Blank</option>
+        <option value="__ACTIONABLE__">🎯 Active Shift (Pending &amp; Failed)</option>
         <option value="__LIVE_NOW__">🟠 In Patch Window Now</option>
         <option value="__OVERDUE__">🔴 Overdue (Pending Past Window)</option>
         <option value="__ALERTS__">⚠️ Any Alert / Conflict / Duplicate</option>
@@ -1797,6 +1969,9 @@
       <div class="week-pills" id="weekPills"></div>
     </div>
   </div>
+
+  <!-- My Shift Focus Banner (visible when My Shift Mode is active) -->
+  <div class="my-shift-banner" id="myShiftBanner"></div>
 
   <!-- Schedule Table -->
   <div class="table-card">
@@ -2345,7 +2520,7 @@ function updateUndoBtnUI() {
   const btn = document.getElementById('undoBtn');
   if (!btn) return;
   btn.disabled = undoStack.length === 0;
-  btn.textContent = undoStack.length > 0 ? `↩ Undo (${undoStack.length})` : '↩ Undo';
+  btn.textContent = undoStack.length > 0 ? `↩ ${undoStack.length}` : '↩';
   btn.title = undoStack.length > 0 ? `Undo: ${undoStack[undoStack.length - 1].label} (Ctrl+Z)` : 'Nothing to undo';
 }
 function performUndo() {
@@ -2379,7 +2554,7 @@ function applyThemeUI(rerender = false) {
   document.body.classList.toggle('dark-mode', isDarkMode);
   const btn = document.getElementById('themeToggleBtn');
   if (btn) {
-    btn.textContent = isDarkMode ? '☀️ Light' : '🌙 Dark';
+    btn.textContent = isDarkMode ? '☀️' : '🌙';
     btn.classList.toggle('active', isDarkMode);
     btn.title = isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Grey Mode';
   }
@@ -2391,6 +2566,189 @@ function toggleThemeMode() {
   try { localStorage.setItem(THEME_KEY, isDarkMode ? 'dark' : 'light'); } catch (e) {}
   applyThemeUI(true);
   showToast(isDarkMode ? '🌙 Switched to Dark Grey Mode' : '☀️ Switched to Light Mode');
+}
+
+
+/* ============================================================================
+   COMPACT SINGLE-ENGINEER FOCUS MODE ("MY SHIFT") (v5.28)
+   ============================================================================ */
+const MY_SHIFT_ENG_KEY = 'patching_schedule_my_shift_eng_v528';
+let isMyShiftMode = false;
+let myShiftShowAllStatus = false;
+let myShiftAllWeeks = false;
+let _preShiftSnapshot = null;
+
+function getMyShiftEngineer() {
+  try {
+    const saved = localStorage.getItem(MY_SHIFT_ENG_KEY);
+    if (saved && ['Andy', 'Don', 'Fung', 'Operator'].includes(saved)) return saved;
+  } catch (e) {}
+  return 'Fung';
+}
+
+function initMyShiftUI() {
+  const sel = document.getElementById('myShiftEngineerSelect');
+  if (sel) sel.value = getMyShiftEngineer();
+}
+
+function pickBestShiftWeek(eng, enriched, uniqueWeeks) {
+  // 1. Week containing a live PATCH NOW server assigned to this engineer
+  const liveMine = enriched.find(s => s.by === eng && s.isLiveWindow);
+  if (liveMine) return liveMine.weekKey;
+  // 2. Week containing any live PATCH NOW server if engineer has servers in that week
+  const liveAny = enriched.find(s => s.isLiveWindow);
+  if (liveAny && enriched.some(s => s.by === eng && s.weekKey === liveAny.weekKey)) {
+    return liveAny.weekKey;
+  }
+  // 3. First upcoming/current week with actionable (Pending or Failed) servers for this engineer
+  const nowUtc = Date.now();
+  for (const wk of uniqueWeeks) {
+    if (wk === '9999-W99') continue;
+    const wkMine = enriched.filter(s => s.weekKey === wk && s.by === eng);
+    if (!wkMine.length) continue;
+    const hasActionable = wkMine.some(s => s.status !== 'Patched' && s.status !== 'Skipped');
+    const sample = wkMine[0];
+    const { sun } = getWeekendDatesFromISO(sample.isoYear, sample.isoWeek);
+    if (hasActionable && (sun.getTime() + 86400000) >= nowUtc) return wk;
+  }
+  // 4. Any week with actionable servers for this engineer
+  const anyAct = enriched.find(s => s.by === eng && s.status !== 'Patched' && s.status !== 'Skipped');
+  if (anyAct) return anyAct.weekKey;
+  // 5. Fallback: all weeks
+  return '';
+}
+
+function applyMyShiftFilters() {
+  const eng = document.getElementById('myShiftEngineerSelect').value || getMyShiftEngineer();
+  const { enriched, uniqueWeeks } = getSortedAndGrouped();
+  const targetWk = myShiftAllWeeks ? '' : pickBestShiftWeek(eng, enriched, uniqueWeeks);
+
+  document.getElementById('searchInput').value = '';
+  document.getElementById('filterEnv').value = '';
+  document.getElementById('filterSheet').value = '';
+  document.getElementById('filterBy').value = eng;
+  document.getElementById('filterWeek').value = targetWk;
+  document.getElementById('filterStatus').value = myShiftShowAllStatus ? '' : '__ACTIONABLE__';
+
+  // Auto-collapse charts for clean shift workspace
+  chartsVisible = false;
+  document.getElementById('analyticsPanel').classList.add('hidden');
+  document.getElementById('toggleChartsBtn').classList.remove('active');
+}
+
+function toggleMyShiftMode() {
+  if (!isMyShiftMode) {
+    _preShiftSnapshot = {
+      search: document.getElementById('searchInput').value,
+      week: document.getElementById('filterWeek').value,
+      env: document.getElementById('filterEnv').value,
+      sheet: document.getElementById('filterSheet').value,
+      by: document.getElementById('filterBy').value,
+      status: document.getElementById('filterStatus').value,
+      chartsVisible: chartsVisible
+    };
+    isMyShiftMode = true;
+    myShiftShowAllStatus = false;
+    myShiftAllWeeks = false;
+    applyMyShiftFilters();
+    renderTable();
+    const eng = document.getElementById('myShiftEngineerSelect').value;
+    showToast(`🎯 My Shift Focus ON (${eng})`);
+  } else {
+    exitMyShiftMode(true);
+  }
+}
+
+function exitMyShiftMode(restorePrev = true) {
+  isMyShiftMode = false;
+  if (restorePrev && _preShiftSnapshot) {
+    document.getElementById('searchInput').value = _preShiftSnapshot.search || '';
+    document.getElementById('filterWeek').value = _preShiftSnapshot.week || '';
+    document.getElementById('filterEnv').value = _preShiftSnapshot.env || '';
+    document.getElementById('filterSheet').value = _preShiftSnapshot.sheet || '';
+    document.getElementById('filterBy').value = _preShiftSnapshot.by || '';
+    document.getElementById('filterStatus').value = _preShiftSnapshot.status || '';
+    chartsVisible = !!_preShiftSnapshot.chartsVisible;
+    document.getElementById('analyticsPanel').classList.toggle('hidden', !chartsVisible);
+    document.getElementById('toggleChartsBtn').classList.toggle('active', chartsVisible);
+  }
+  _preShiftSnapshot = null;
+  renderTable();
+  if (restorePrev) showToast('Exited My Shift Focus Mode');
+}
+
+function onMyShiftEngineerChange(eng) {
+  try { localStorage.setItem(MY_SHIFT_ENG_KEY, eng); } catch (e) {}
+  if (isMyShiftMode) {
+    applyMyShiftFilters();
+    renderTable();
+    showToast(`🎯 Switched My Shift Focus → ${eng}`);
+  }
+}
+
+function toggleMyShiftShowAllStatus() {
+  myShiftShowAllStatus = !myShiftShowAllStatus;
+  document.getElementById('filterStatus').value = myShiftShowAllStatus ? '' : '__ACTIONABLE__';
+  renderTable();
+}
+
+function toggleMyShiftAllWeeks() {
+  myShiftAllWeeks = !myShiftAllWeeks;
+  const eng = document.getElementById('myShiftEngineerSelect').value || getMyShiftEngineer();
+  const { enriched, uniqueWeeks } = getSortedAndGrouped();
+  document.getElementById('filterWeek').value = myShiftAllWeeks ? '' : pickBestShiftWeek(eng, enriched, uniqueWeeks);
+  renderTable();
+}
+
+function updateMyShiftBanner(enriched, weekLabelMap) {
+  const capsule = document.getElementById('myShiftCapsule');
+  const toggleBtn = document.getElementById('myShiftToggleBtn');
+  const banner = document.getElementById('myShiftBanner');
+  if (!capsule || !toggleBtn || !banner) return;
+
+  capsule.classList.toggle('active', isMyShiftMode);
+
+  if (!isMyShiftMode) {
+    toggleBtn.textContent = '🎯 My Shift';
+    banner.classList.remove('visible');
+    banner.innerHTML = '';
+    return;
+  }
+
+  const eng = document.getElementById('myShiftEngineerSelect').value || getMyShiftEngineer();
+  const activeWk = document.getElementById('filterWeek').value;
+  const scope = enriched.filter(s => s.by === eng && (!activeWk || s.weekKey === activeWk));
+  const patchedCnt = scope.filter(s => s.status === 'Patched').length;
+  const failedCnt = scope.filter(s => s.status === 'Failed').length;
+  const skippedCnt = scope.filter(s => s.status === 'Skipped').length;
+  const pendingCnt = scope.length - patchedCnt - failedCnt - skippedCnt;
+  const remainingCnt = pendingCnt + failedCnt;
+  const liveCnt = scope.filter(s => s.isLiveWindow).length;
+  const wkLabel = activeWk ? (weekLabelMap[activeWk] || activeWk) : 'All Weeks';
+
+  toggleBtn.textContent = `🎯 My Shift · ${remainingCnt}`;
+
+  banner.classList.add('visible');
+  banner.innerHTML = `
+    <div class="msb-left">
+      <strong style="font-size:0.8rem;">🎯 My Shift Focus: ${escapeHtml(eng)}</strong>
+      <span style="opacity:0.55;">|</span>
+      <span style="font-weight:700;">📅 ${escapeHtml(wkLabel)}</span>
+      <span class="msb-pill" style="background:#DBEAFE;color:#1E40AF;">${pendingCnt} Pending</span>
+      ${failedCnt > 0 ? `<span class="msb-pill" style="background:#FEE2E2;color:#991B1B;">${failedCnt} Failed</span>` : ''}
+      ${liveCnt > 0 ? `<span class="msb-pill" style="background:#FEF08A;color:#854D0E;">🕒 ${liveCnt} Patch Now</span>` : ''}
+      <span class="msb-pill" style="background:#DCFCE7;color:#166534;">${patchedCnt}/${scope.length} Patched</span>
+    </div>
+    <div class="msb-right">
+      <button type="button" class="msb-btn ${!myShiftShowAllStatus ? 'active' : ''}" onclick="toggleMyShiftShowAllStatus()" title="Toggle between remaining work (Pending + Failed) and all statuses">
+        ${myShiftShowAllStatus ? '👁️ Showing All Statuses' : '⚡ Pending & Failed Only'}
+      </button>
+      <button type="button" class="msb-btn ${myShiftAllWeeks ? 'active' : ''}" onclick="toggleMyShiftAllWeeks()" title="Toggle between active shift week and all weeks assigned to you">
+        ${myShiftAllWeeks ? '📅 All Weeks' : '📅 Shift Week Only'}
+      </button>
+      <button type="button" class="msb-exit-btn" onclick="exitMyShiftMode(true)">✕ Exit My Shift</button>
+    </div>
+  `;
 }
 
 document.addEventListener('keydown', (e) => {
@@ -2545,7 +2903,7 @@ async function submitTeamUnlock() {
 
 function enterOfflineEmptyMode() {
   document.getElementById('unlockOverlay').classList.add('unlocked');
-  setSyncIndicator('live', 'Live: patching_schedule_main');
+  setSyncIndicator('local', 'Offline Mode');
   renderTable();
   showToast('Opened in Demo / Offline Mode — ready to edit or import .xlsx');
 }
@@ -2583,12 +2941,22 @@ function lockAndForgetWorkspace() {
 }
 
 function setSyncIndicator(state, text) {
+  const btn = document.getElementById('syncStatusBtn');
   const dot = document.getElementById('syncDot');
   const label = document.getElementById('syncStatusText');
   if (!dot || !label) return;
-  const colors = { live: '#10B981', syncing: '#38BDF8', error: '#EF4444', local: '#10B981' };
+  const colors = { live: '#10B981', syncing: '#38BDF8', error: '#EF4444', local: '#94A3B8' };
   dot.style.background = colors[state] || '#10B981';
+  dot.classList.toggle('live-dot-pulse', state === 'live' || state === 'syncing');
   label.textContent = text;
+  if (btn) {
+    btn.classList.toggle('sync-offline', state === 'local');
+    btn.classList.toggle('sync-error', state === 'error');
+    const roomInfo = (fbConfig && fbConfig.room) ? fbConfig.room : 'patching_schedule_main';
+    btn.title = state === 'live'
+      ? `Connected to Firebase (Room: ${roomInfo}) — Click to configure or share`
+      : (state === 'local' ? 'Offline / Local Browser Mode — Click to connect Firebase' : `${text} — Click to inspect Firebase settings`);
+  }
 }
 
 function getFirebaseEndpoint() {
@@ -2626,7 +2994,7 @@ async function pushStateToFirebase() {
       body: JSON.stringify(payload)
     });
     if (!res.ok) throw new Error('HTTP ' + res.status);
-    setSyncIndicator('live', `Live: ${fbConfig.room}`);
+    setSyncIndicator('live', 'Live · Firebase');
   } catch (err) {
     setSyncIndicator('error', 'Sync Error (Check Rules)');
     showToast('⚠️ Firebase sync failed: ' + err.message);
@@ -2637,7 +3005,7 @@ function startFirebaseRealtimeStream() {
   if (fbEventSource) { fbEventSource.close(); fbEventSource = null; }
   const endpoint = getFirebaseEndpoint();
   if (!endpoint) {
-    setSyncIndicator('live', `Live: ${fbConfig.room || 'patching_schedule_main'}`);
+    setSyncIndicator('local', 'Offline Mode');
     return;
   }
   setSyncIndicator('syncing', 'Connecting...');
@@ -2649,7 +3017,7 @@ function startFirebaseRealtimeStream() {
         if (!msg || msg.data === undefined) return;
         if (msg.path === '/') {
           if (msg.data === null) { pushStateToFirebase(); return; }
-          if (msg.data.updatedBy === clientSessionId) { setSyncIndicator('live', `Live: ${fbConfig.room}`); return; }
+          if (msg.data.updatedBy === clientSessionId) { setSyncIndicator('live', 'Live · Firebase'); return; }
           if (Array.isArray(msg.data.servers)) {
             isApplyingRemoteUpdate = true;
             if (msg.data.cycles) { appState.cycles = msg.data.cycles; appState.activeCycle = msg.data.activeCycle || appState.activeCycle; }
@@ -2663,7 +3031,7 @@ function startFirebaseRealtimeStream() {
             isApplyingRemoteUpdate = false;
             showToast('🔄 Live update received from teammate');
           }
-          setSyncIndicator('live', `Live: ${fbConfig.room}`);
+          setSyncIndicator('live', 'Live · Firebase');
         } else {
           fetch(endpoint).then(r => r.json()).then(remoteData => {
             if (remoteData && Array.isArray(remoteData.servers) && remoteData.updatedBy !== clientSessionId) {
@@ -2679,14 +3047,14 @@ function startFirebaseRealtimeStream() {
               isApplyingRemoteUpdate = false;
               showToast('🔄 Live update received from teammate');
             }
-            setSyncIndicator('live', `Live: ${fbConfig.room}`);
+            setSyncIndicator('live', 'Live · Firebase');
           }).catch(() => {});
         }
       } catch (parseErr) {}
     };
     fbEventSource.addEventListener('put', handleStreamPayload);
     fbEventSource.addEventListener('patch', handleStreamPayload);
-    fbEventSource.onopen = () => setSyncIndicator('live', `Live: ${fbConfig.room}`);
+    fbEventSource.onopen = () => setSyncIndicator('live', 'Live · Firebase');
     fbEventSource.onerror = () => setSyncIndicator('error', 'Reconnecting...');
   } catch (e) { setSyncIndicator('error', 'Stream Error'); }
 }
@@ -2749,7 +3117,7 @@ function disconnectFirebase() {
   localStorage.removeItem(FB_CFG_KEY);
   sessionStorage.removeItem(FB_CFG_KEY);
   if (window.location.hash.includes('fb=')) history.replaceState(null, '', window.location.pathname + window.location.search);
-  setSyncIndicator('live', 'Live: patching_schedule_main');
+  setSyncIndicator('local', 'Offline Mode');
   closeSyncModal();
   showToast('Disconnected — switched back to Local Browser storage');
 }
@@ -3648,6 +4016,8 @@ function deleteOrClearCurrentCycle() {
 
 
 function clearAllFilters() {
+  isMyShiftMode = false;
+  _preShiftSnapshot = null;
   document.getElementById('searchInput').value = '';
   document.getElementById('filterWeek').value = '';
   document.getElementById('filterEnv').value = '';
@@ -3681,6 +4051,7 @@ function updateClearFiltersBtn(weekLabelMap = {}) {
   const friendlyMap = {
     '__UNASSIGNED__': 'Unassigned',
     '__PENDING__': 'Pending',
+    '__ACTIONABLE__': 'Active Shift (Pending & Failed)',
     '__LIVE_NOW__': 'In Patch Window Now',
     '__OVERDUE__': 'Overdue (Pending Past Window)',
     '__ALERTS__': 'Any Alert / Conflict',
@@ -3752,6 +4123,7 @@ function renderTable() {
   const allBtn = document.getElementById('weekAllBtn');
   if (allBtn) { allBtn.classList.toggle('active', !filterWeekEl.value); allBtn.textContent = `All (${enriched.length})`; }
   updateClearFiltersBtn(weekLabelMap);
+  updateMyShiftBanner(enriched, weekLabelMap);
   const nowUtc = Date.now();
   let nextUpcomingWk = null;
   for (const wk of uniqueWeeks) {
@@ -3837,13 +4209,14 @@ function renderTable() {
     if (fBy === '__UNASSIGNED__' && s.by !== '') return false;
     if (fBy && fBy !== '__UNASSIGNED__' && s.by !== fBy) return false;
     if (fStatus === '__PENDING__' && s.status !== '') return false;
+    if (fStatus === '__ACTIONABLE__' && (s.status === 'Patched' || s.status === 'Skipped')) return false;
     if (fStatus === '__LIVE_NOW__' && !s.isLiveWindow) return false;
     if (fStatus === '__OVERDUE__' && !s.isOverdue) return false;
     if (fStatus === '__ALERTS__' && s.flags.length === 0) return false;
     if (fStatus === '__DUPLICATES__' && !s.isDuplicate) return false;
     if (fStatus === '__UEM_ON__' && s.uemEnabled === false) return false;
     if (fStatus === '__UEM_OFF__' && s.uemEnabled !== false) return false;
-    if (fStatus && !['__PENDING__','__LIVE_NOW__','__OVERDUE__','__ALERTS__','__DUPLICATES__','__UEM_ON__','__UEM_OFF__'].includes(fStatus) && s.status !== fStatus) return false;
+    if (fStatus && !['__PENDING__','__ACTIONABLE__','__LIVE_NOW__','__OVERDUE__','__ALERTS__','__DUPLICATES__','__UEM_ON__','__UEM_OFF__'].includes(fStatus) && s.status !== fStatus) return false;
     if (q) {
       const hay = `${s.hostname} ${s.ip} ${s.os} ${s.app} ${s.maintWin} ${s.timeWin} ${s.osSheet} ${s.remarks1} ${s.remarks2} ${s.by} ${s.status} ${s.statusReason || ''}`.toLowerCase();
       if (!hay.includes(q)) return false;
@@ -5690,6 +6063,7 @@ window.addEventListener('resize', () => {
   _resizeTimer = setTimeout(applyRowHeights, 150);
 });
 applyThemeUI(false);
+initMyShiftUI();
 initColumnResizers();
 updateAuditUI();
 if (getFirebaseEndpoint()) {
@@ -5697,6 +6071,7 @@ if (getFirebaseEndpoint()) {
   renderTable();
   startFirebaseRealtimeStream();
 } else {
+  setSyncIndicator('local', 'Offline Mode');
   renderTable();
 }
 
