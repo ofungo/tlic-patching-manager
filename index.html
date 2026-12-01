@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Windows Server Patching Schedule Manager (v5.26)</title>
+<title>Windows Server Patching Schedule Manager (v5.27)</title>
 <style>
   :root {
     --bg: #F1F5F9;
@@ -23,6 +23,330 @@
     --failed-text: #991B1B;
     --skipped-bg: #FEF08A;
     --skipped-text: #854D0E;
+    --sticky-col2-left: 34px;
+    --sticky-col3-left: 70px;
+    --surface-subtle: #F8FAFC;
+    --input-bg: #FFFFFF;
+    --info-box-bg: #EFF6FF;
+    --info-box-border: #BFDBFE;
+    --info-box-text: #1E3A8A;
+  }
+  /* v5.27 Dark Grey Mode (Soft Charcoal-Slate, NOT Pure Black) */
+  body.dark-mode {
+    --bg: #1A212E;
+    --surface: #232C3C;
+    --primary: #1B3252;
+    --primary-light: #2A4A73;
+    --accent: #38BDF8;
+    --text-main: #E2E8F0;
+    --text-muted: #94A3B8;
+    --border: #3B4A62;
+    --border-light: #313E53;
+    --banner-bg: #2B3B54;
+    --banner-text: #DBEAFE;
+    --patched-bg: #14532D;
+    --patched-text: #86EFAC;
+    --failed-bg: #7F1D1D;
+    --failed-text: #FCA5A5;
+    --skipped-bg: #713F12;
+    --skipped-text: #FDE047;
+    --surface-subtle: #1E2736;
+    --input-bg: #1C2533;
+    --info-box-bg: #1E324D;
+    --info-box-border: #3B608F;
+    --info-box-text: #BFDBFE;
+    color-scheme: dark;
+  }
+  body.dark-mode .chart-card,
+  body.dark-mode .kpi-quad-card,
+  body.dark-mode .controls-wrapper,
+  body.dark-mode .table-card,
+  body.dark-mode .modal,
+  body.dark-mode .drawer,
+  body.dark-mode .hc-quick-menu,
+  body.dark-mode .unlock-card {
+    background: var(--surface);
+    border-color: var(--border-light);
+    color: var(--text-main);
+  }
+  body.dark-mode .chart-title,
+  body.dark-mode .week-pills-label,
+  body.dark-mode .modal h3,
+  body.dark-mode .drawer h3,
+  body.dark-mode .unlock-card h2 {
+    color: #93C5FD;
+  }
+  body.dark-mode .kpi-box {
+    background: #1E2736;
+    border-color: #334155;
+  }
+  body.dark-mode .kpi-box:hover {
+    background: #283548;
+    border-color: #38BDF8;
+  }
+  body.dark-mode .kpi-box.active {
+    background: #1E3A5F !important;
+    border-color: #38BDF8 !important;
+    box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+  }
+  body.dark-mode .kpi-bar-track,
+  body.dark-mode .h-bar-track,
+  body.dark-mode .w-bar-stack {
+    background: #334155;
+  }
+  body.dark-mode .weekly-bars {
+    border-bottom-color: #3B4A62;
+  }
+  body.dark-mode .w-bar-count,
+  body.dark-mode .h-bar-meta {
+    color: #CBD5E1;
+  }
+  body.dark-mode .h-bar-row:hover {
+    background: #2C384D;
+  }
+  body.dark-mode .h-bar-row.active,
+  body.dark-mode .w-bar-col.active {
+    background: #1E3A5F !important;
+    border-color: #38BDF8;
+  }
+  body.dark-mode .h-bar-row.active .h-bar-meta,
+  body.dark-mode .w-bar-col.active .w-bar-label,
+  body.dark-mode .w-bar-col.active .w-bar-count {
+    color: #7DD3FC;
+  }
+  body.dark-mode .filter-bar input,
+  body.dark-mode .filter-bar select,
+  body.dark-mode .form-group input,
+  body.dark-mode .form-group select,
+  body.dark-mode .form-group textarea,
+  body.dark-mode .unlock-field input,
+  body.dark-mode .hc-qm-search {
+    background: var(--input-bg);
+    color: var(--text-main);
+    border-color: var(--border);
+  }
+  body.dark-mode .filter-bar select.filter-active,
+  body.dark-mode .filter-bar input.filter-active {
+    background-color: #1E3A5F !important;
+    border-color: #38BDF8 !important;
+    color: #E0F2FE !important;
+  }
+  body.dark-mode .btn-toggle,
+  body.dark-mode .btn-secondary {
+    background: #2C384D;
+    color: #E2E8F0;
+    border-color: #42536E;
+  }
+  body.dark-mode .btn-toggle:hover,
+  body.dark-mode .btn-secondary:hover {
+    background: #36455E;
+  }
+  body.dark-mode .btn-toggle.active {
+    background: #0284C7;
+    color: #FFFFFF;
+    border-color: #38BDF8;
+  }
+  body.dark-mode .btn-clear-filters {
+    background: #4C1D1D;
+    color: #FECACA;
+    border-color: #991B1B;
+  }
+  body.dark-mode .btn-clear-filters:hover {
+    background: #7F1D1D;
+  }
+  body.dark-mode .af-chip {
+    background: #1E3A5F;
+    color: #BAE6FD;
+    border-color: #38BDF8;
+  }
+  body.dark-mode .af-chip button {
+    background: rgba(255, 255, 255, 0.14);
+    color: #E0F2FE;
+  }
+  body.dark-mode .week-strip-wrap,
+  body.dark-mode .week-strip-header,
+  body.dark-mode .active-filters-strip {
+    border-color: var(--border-light);
+  }
+  body.dark-mode .week-all-btn {
+    background: #2C384D;
+    color: #E2E8F0;
+    border-color: #42536E;
+  }
+  body.dark-mode .week-all-btn.active {
+    background: #0284C7;
+    color: #FFFFFF;
+    border-color: #38BDF8;
+  }
+  body.dark-mode .week-batch-card {
+    border-color: #3D4E68;
+    color: #E2E8F0;
+  }
+  body.dark-mode .week-batch-card.active {
+    background: #0284C7 !important;
+    border-color: #38BDF8;
+  }
+  body.dark-mode .wb-count-pill {
+    background: rgba(255, 255, 255, 0.12);
+    color: #E2E8F0;
+  }
+  body.dark-mode .wb-count-pill.done-all {
+    background: #14532D;
+    color: #86EFAC;
+  }
+  body.dark-mode .wb-date {
+    color: #94A3B8;
+  }
+  body.dark-mode .wb-progress-track {
+    background: rgba(255, 255, 255, 0.14);
+  }
+  body.dark-mode thead th {
+    background: #162438;
+    border-color: #2B3E5A;
+  }
+  body.dark-mode tbody tr.week-banner td {
+    background: var(--banner-bg) !important;
+    border-top-color: #47628A;
+    border-bottom-color: #47628A;
+  }
+  body.dark-mode .banner-count-pill {
+    background: #0F172A;
+    color: #93C5FD;
+  }
+  body.dark-mode .banner-mini-btn {
+    background: rgba(15, 23, 42, 0.45);
+    border-color: #4E6A94;
+    color: #DBEAFE;
+  }
+  body.dark-mode .banner-mini-btn:hover {
+    background: rgba(15, 23, 42, 0.8);
+  }
+  body.dark-mode .banner-apply-suggest-btn {
+    background: #423315;
+    border-color: #B45309;
+    color: #FDE68A;
+  }
+  body.dark-mode tbody tr.data-row:hover td {
+    filter: brightness(1.08);
+  }
+  body.dark-mode tbody tr.data-row.row-live-window,
+  body.dark-mode tbody tr.data-row.row-live-window td {
+    background-color: #3A341D !important;
+  }
+  body.dark-mode .editable-cell:hover {
+    border-color: #64748B;
+    background: rgba(15, 23, 42, 0.35);
+  }
+  body.dark-mode .editable-cell:focus {
+    background: #192230;
+    border-color: #38BDF8;
+  }
+  body.dark-mode select.editable-cell option {
+    background: #1E2736;
+    color: #E2E8F0;
+  }
+  body.dark-mode .by-andy     { background-color: #0C4A6E !important; color: #7DD3FC !important; }
+  body.dark-mode .by-don      { background-color: #7C2D12 !important; color: #FDBA74 !important; }
+  body.dark-mode .by-fung     { background-color: #4C1D95 !important; color: #DDD6FE !important; }
+  body.dark-mode .by-operator { background-color: #134E4A !important; color: #5EEAD4 !important; }
+  body.dark-mode .tag-env-prd { background: #5C1C1C; color: #FCA5A5; }
+  body.dark-mode .tag-env-uat { background: #14432A; color: #86EFAC; border-color: #22C55E; }
+  body.dark-mode .tag-env-dr  { background: #2D2A5E; color: #C7D2FE; }
+  body.dark-mode .tag-seq1    { background: #1D3B63; color: #93C5FD; border-color: #3B82F6; }
+  body.dark-mode .tag-seq2    { background: #3B235A; color: #D8B4FE; border-color: #A855F7; }
+  body.dark-mode .tag-shut1   { background: #5A1B2C; color: #FDA4AF; border-color: #F43F5E; }
+  body.dark-mode .tag-shut2   { background: #541B3B; color: #F9A8D4; border-color: #EC4899; }
+  body.dark-mode .tag-boot1   { background: #123D54; color: #7DD3FC; border-color: #38BDF8; }
+  body.dark-mode .tag-boot2   { background: #372363; color: #C4B5FD; border-color: #8B5CF6; }
+  body.dark-mode .tag-warn    { background: #592C12; color: #FDBA74; border-color: #F97316; }
+  body.dark-mode .tag-dup     { background: #543B11; color: #FDE68A; border-color: #D97706; }
+  body.dark-mode .tag-conflict{ background: #5C1C1C; color: #FCA5A5; border-color: #EF4444; }
+  body.dark-mode .tag-overdue { background: #5C1C1C; color: #FECACA; border-color: #EF4444; }
+  body.dark-mode .uem-pill-btn {
+    background: #543B11;
+    color: #FDE68A;
+    border-color: #D97706;
+  }
+  body.dark-mode .uem-pill-btn.uem-disabled {
+    background: #2C3545;
+    color: #64748B;
+    border-color: #475569;
+  }
+  body.dark-mode .hc-pill-btn {
+    background: #543B11;
+    color: #FDE68A;
+    border-color: #D97706;
+  }
+  body.dark-mode .hc-pill-btn.hc-done {
+    background: #14532D;
+    color: #86EFAC;
+    border-color: #22C55E;
+  }
+  body.dark-mode .status-reason-pill.reason-failed {
+    background: #5C1C1C;
+    color: #FCA5A5;
+    border-color: #DC2626;
+  }
+  body.dark-mode .status-reason-pill.reason-skipped {
+    background: #543B11;
+    color: #FDE047;
+    border-color: #CA8A04;
+  }
+  body.dark-mode .status-reason-pill.reason-empty {
+    color: #94A3B8;
+    border-color: #64748B;
+  }
+  body.dark-mode .sop-insert-btn,
+  body.dark-mode .tw-suggest-icon-btn {
+    background: #1E324D;
+    color: #7DD3FC;
+    border-color: #3B608F;
+  }
+  body.dark-mode .log-list {
+    background: #1B2331;
+    border-color: var(--border-light);
+  }
+  body.dark-mode .log-item {
+    border-bottom-color: #2E3B50;
+  }
+  body.dark-mode .hc-step-card {
+    background: #242F40;
+    border-color: #3B4A62;
+  }
+  body.dark-mode .hc-step-card.checked {
+    background: #173329;
+    border-color: #22C55E;
+  }
+  body.dark-mode .hc-expected-tag {
+    background: #143628;
+    color: #86EFAC;
+  }
+  body.dark-mode .hc-qm-item {
+    border-bottom-color: #2F3C52;
+  }
+  body.dark-mode .hc-qm-item:hover {
+    background: #2D3B52;
+  }
+  body.dark-mode .hc-qm-title { color: #E2E8F0; }
+  body.dark-mode .hc-qm-sub { color: #94A3B8; }
+  body.dark-mode .reason-preset-chip {
+    background: #2C384D;
+    color: #CBD5E1;
+    border-color: #42536E;
+  }
+  body.dark-mode .reason-preset-chip:hover {
+    background: #1E3A5F;
+    color: #BAE6FD;
+    border-color: #38BDF8;
+  }
+  body.dark-mode .cycle-select {
+    background: #1C2533;
+    color: #E2E8F0;
+    border: 1px solid #42536E;
+  }
+  body.dark-mode .search-clear-icon {
+    background: #475569;
+    color: #F8FAFC;
   }
   * { box-sizing: border-box; }
   html, body {
@@ -418,8 +742,8 @@
   }
   .col-resizer:hover, .col-resizer.resizing { background: #38BDF8; opacity: 0.85; }
   thead th.sticky-col-1, tbody td.sticky-col-1 { position: sticky; left: 0; z-index: 12; }
-  thead th.sticky-col-2, tbody td.sticky-col-2 { position: sticky; left: 34px; z-index: 12; }
-  thead th.sticky-col-3, tbody td.sticky-col-3 { position: sticky; left: 70px; z-index: 12; box-shadow: 2px 0 4px rgba(15,23,42,0.06); }
+  thead th.sticky-col-2, tbody td.sticky-col-2 { position: sticky; left: var(--sticky-col2-left, 34px); z-index: 12; }
+  thead th.sticky-col-3, tbody td.sticky-col-3 { position: sticky; left: var(--sticky-col3-left, 70px); z-index: 12; box-shadow: 2px 0 4px rgba(15,23,42,0.06); }
   thead th.sticky-col-1, thead th.sticky-col-2, thead th.sticky-col-3 { z-index: 20; background: var(--primary); }
 
   tbody tr.week-banner td {
@@ -1317,7 +1641,7 @@
   <div class="header-left-group">
     <div class="title-glass-card">
       <h1>🛡️ Windows Server Patching Schedule Manager</h1>
-      <span class="ver-pill">v5.26</span>
+      <span class="ver-pill">v5.27</span>
       <span class="subtitle-pill">TLIC Patch Ops</span>
     </div>
     <button type="button" class="btn btn-live-pill" id="syncStatusBtn" onclick="openSyncModal()" title="Configure or inspect Firebase Real-Time Sync">
@@ -1357,6 +1681,9 @@
     </button>
     <button type="button" class="btn btn-seg active" id="toggleChartsBtn" onclick="toggleAnalytics()" title="Show or hide the KPI & weekly workload charts">
       📊 Charts
+    </button>
+    <button type="button" class="btn btn-seg" id="themeToggleBtn" onclick="toggleThemeMode()" title="Switch between Light Mode and Dark Grey Mode">
+      🌙 Dark
     </button>
   </div>
 </header>
@@ -1554,7 +1881,7 @@
       <h3>📋 Shift Handover &amp; Change Log</h3>
       <button class="del-btn" style="font-size:1.1rem;" onclick="closeAuditDrawer()">✕</button>
     </div>
-    <p style="margin:0;font-size:0.78rem;color:#475569;">Tracks status flips, engineer assignments, and reschedules during your shift.</p>
+    <p style="margin:0;font-size:0.78rem;color:var(--text-muted);">Tracks status flips, engineer assignments, and reschedules during your shift.</p>
     <div style="display:flex;gap:8px;margin-top:10px;">
       <button class="btn btn-primary" style="flex:1;justify-content:center;" onclick="copyHandoverSummary()">📋 Copy Shift Handover Summary</button>
       <button class="btn btn-toggle" onclick="clearAuditLog()">Clear Log</button>
@@ -1633,7 +1960,7 @@
       </div>
     </div>
     <div class="modal-actions">
-      <button class="btn btn-secondary" style="color:#334155;border-color:#CBD5E1;" onclick="closeAddModal()">Cancel</button>
+      <button class="btn btn-secondary"  onclick="closeAddModal()">Cancel</button>
       <button class="btn btn-add" onclick="saveNewServer()">Add Server</button>
     </div>
   </div>
@@ -1661,9 +1988,9 @@
 <div class="modal-backdrop" id="confirmModal" style="z-index:1200;">
   <div class="modal" style="width:410px;">
     <h3 id="confirmTitle" style="margin-bottom:8px;">Confirm Action</h3>
-    <p id="confirmMessage" style="margin:0 0 18px;font-size:0.86rem;color:#334155;line-height:1.45;"></p>
+    <p id="confirmMessage" style="margin:0 0 18px;font-size:0.86rem;color:var(--text-main);line-height:1.45;"></p>
     <div class="modal-actions">
-      <button type="button" class="btn btn-secondary" style="color:#334155;border-color:#CBD5E1;" onclick="closeConfirmModal(false)">Cancel</button>
+      <button type="button" class="btn btn-secondary"  onclick="closeConfirmModal(false)">Cancel</button>
       <button type="button" class="btn" id="confirmOkBtn" style="background:#EF4444;color:#fff;" onclick="closeConfirmModal(true)">Confirm</button>
     </div>
   </div>
@@ -1673,11 +2000,11 @@
 <div class="modal-backdrop" id="copyFallbackModal" style="z-index:1250;">
   <div class="modal" style="width:460px;">
     <h3 id="copyModalTitle" style="margin-bottom:6px;">📋 Copy List</h3>
-    <p id="copyModalDesc" style="margin:0 0 10px;font-size:0.8rem;color:#475569;">Press <strong>Ctrl + C</strong> to copy the selected text below:</p>
-    <textarea id="copyModalTextarea" rows="10" readonly style="width:100%;font-family:'Consolas',monospace;font-size:0.82rem;padding:8px;border:1px solid #94A3B8;border-radius:6px;background:#F8FAFC;color:#0F172A;"></textarea>
+    <p id="copyModalDesc" style="margin:0 0 10px;font-size:0.8rem;color:var(--text-muted);">Press <strong>Ctrl + C</strong> to copy the selected text below:</p>
+    <textarea id="copyModalTextarea" rows="10" readonly style="width:100%;font-family:'Consolas',monospace;font-size:0.82rem;padding:8px;border:1px solid var(--border);border-radius:6px;background:var(--input-bg);color:var(--text-main);"></textarea>
     <div class="modal-actions">
       <button type="button" class="btn btn-primary" onclick="retryExecCopyFromModal()">📋 Try Copy Again</button>
-      <button type="button" class="btn btn-secondary" style="color:#334155;border-color:#CBD5E1;" onclick="document.getElementById('copyFallbackModal').classList.remove('open')">Close</button>
+      <button type="button" class="btn btn-secondary"  onclick="document.getElementById('copyFallbackModal').classList.remove('open')">Close</button>
     </div>
   </div>
 </div>
@@ -1686,7 +2013,7 @@
 <div class="modal-backdrop" id="syncModal" style="z-index:1220;" onclick="if(event.target===this) closeSyncModal()">
   <div class="modal" style="width:520px;">
     <h3 style="margin-bottom:6px;">☁️ Real-Time Team Sync (Firebase Realtime Database)</h3>
-    <p style="margin:0 0 12px;font-size:0.81rem;color:#475569;line-height:1.45;">
+    <p style="margin:0 0 12px;font-size:0.81rem;color:var(--text-muted);line-height:1.45;">
       Connect a free <strong>Firebase Realtime Database</strong> so Andy, Don, Fung, and Operator see every status update, assignment, and schedule change live without refreshing.
     </p>
     <div class="form-group full" style="margin-bottom:10px;">
@@ -1701,17 +2028,17 @@
       <label>Room Name *</label>
       <input type="text" id="firebaseRoomInput" value="patching_schedule_main" placeholder="patching_schedule_main" oninput="updateShareLinkPreview()" />
     </div>
-    <div id="shareLinkBox" style="display:none;background:#EFF6FF;border:1px solid #93C5FD;border-radius:7px;padding:8px 10px;margin-bottom:12px;">
+    <div id="shareLinkBox" style="display:none;background:var(--info-box-bg);border:1px solid var(--info-box-border);border-radius:7px;padding:8px 10px;margin-bottom:12px;">
       <div style="font-size:0.74rem;font-weight:700;color:#1E40AF;margin-bottom:4px;">🔗 One-Click Team Share Link (Auto-connects teammates):</div>
       <div style="display:flex;gap:6px;">
-        <input type="text" id="shareTeamUrlOutput" readonly style="flex:1;font-size:0.75rem;padding:5px 8px;border:1px solid #93C5FD;border-radius:5px;background:#fff;" />
+        <input type="text" id="shareTeamUrlOutput" readonly style="flex:1;font-size:0.75rem;padding:5px 8px;border:1px solid var(--info-box-border);border-radius:5px;background:var(--input-bg);color:var(--text-main);" />
         <button type="button" class="btn btn-add" style="padding:5px 10px;font-size:0.75rem;" onclick="copyTeamShareUrl()">Copy Link</button>
       </div>
     </div>
     <div class="modal-actions" style="justify-content:space-between;">
       <button type="button" class="btn btn-toggle" style="color:#DC2626;" onclick="disconnectFirebase()">Disconnect (Local Only)</button>
       <div style="display:flex;gap:8px;">
-        <button type="button" class="btn btn-secondary" style="color:#334155;border-color:#CBD5E1;" onclick="closeSyncModal()">Cancel</button>
+        <button type="button" class="btn btn-secondary"  onclick="closeSyncModal()">Cancel</button>
         <button type="button" class="btn btn-primary" onclick="saveAndConnectFirebase()">⚡ Connect &amp; Sync Live</button>
       </div>
     </div>
@@ -1722,7 +2049,7 @@
 <div class="modal-backdrop" id="rolloverModal" style="z-index:1230;" onclick="if(event.target===this) closeRolloverModal()">
   <div class="modal" style="width:520px;">
     <h3 style="margin-bottom:6px;">🚀 Rollover / Clone Schedule to Next Quarter</h3>
-    <p style="margin:0 0 12px;font-size:0.81rem;color:#475569;line-height:1.45;">
+    <p style="margin:0 0 12px;font-size:0.81rem;color:var(--text-muted);line-height:1.45;">
       Create a brand-new quarterly cycle (e.g. <strong>2027 Q1</strong>) from your current <strong><span id="rolloverSourceCount">0</span> servers</strong> while keeping <strong><span id="rolloverSourceName">2026 Q4</span></strong> archived and accessible anytime in the top dropdown.
     </p>
 
@@ -1741,7 +2068,7 @@
       </div>
     </div>
 
-    <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:7px;padding:10px 12px;margin-bottom:12px;display:flex;flex-direction:column;gap:7px;font-size:0.8rem;">
+    <div style="background:var(--surface-subtle);border:1px solid var(--border-light);border-radius:7px;padding:10px 12px;margin-bottom:12px;display:flex;flex-direction:column;gap:7px;font-size:0.8rem;">
       <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
         <input type="checkbox" id="rolloverResetStatus" checked />
         <span>Reset <strong>Status</strong> to blank (Pending) for all cloned servers</span>
@@ -1757,7 +2084,7 @@
     </div>
 
     <div class="modal-actions">
-      <button type="button" class="btn btn-secondary" style="color:#334155;border-color:#CBD5E1;" onclick="closeRolloverModal()">Cancel</button>
+      <button type="button" class="btn btn-secondary"  onclick="closeRolloverModal()">Cancel</button>
       <button type="button" class="btn btn-primary" onclick="executeQuarterRollover()">✨ Create New Quarter Cycle</button>
     </div>
   </div>
@@ -1784,14 +2111,14 @@
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;border-bottom:1px solid #E2E8F0;padding-bottom:10px;">
       <div>
         <div style="font-size:0.68rem;font-weight:800;text-transform:uppercase;color:#0284C7;letter-spacing:0.3px;" id="hcDrawerSub">Post-Patch Verification Runbook</div>
-        <h3 id="hcDrawerTitle" style="margin:2px 0 0;font-size:1.05rem;color:#0F172A;">Health Check SOP</h3>
+        <h3 id="hcDrawerTitle" style="margin:2px 0 0;font-size:1.05rem;color:var(--text-main);">Health Check SOP</h3>
       </div>
       <button type="button" class="del-btn" style="font-size:1.15rem;" onclick="closeHcDrawer()">✕</button>
     </div>
 
     <div id="hcDrawerTabs" style="display:flex;flex-wrap:wrap;gap:5px;margin-top:10px;"></div>
 
-    <div id="hcDrawerBody" class="log-list" style="background:#F8FAFC;padding:10px;margin:10px 0;"></div>
+    <div id="hcDrawerBody" class="log-list" style="background:var(--surface-subtle);padding:10px;margin:10px 0;"></div>
 
     <div id="hcDrawerFooter" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border-top:1px solid #E2E8F0;padding-top:10px;"></div>
   </div>
@@ -1801,7 +2128,7 @@
 <div class="modal-backdrop" id="importConfirmModal" style="z-index:1210;">
   <div class="modal" style="width:460px;">
     <h3 style="margin-bottom:8px;">📂 Import Excel Schedule</h3>
-    <p id="importConfirmMessage" style="margin:0 0 16px;font-size:0.84rem;color:#334155;line-height:1.5;"></p>
+    <p id="importConfirmMessage" style="margin:0 0 16px;font-size:0.84rem;color:var(--text-main);line-height:1.5;"></p>
     <div class="modal-actions" style="justify-content:space-between;">
       <button type="button" class="btn btn-secondary" onclick="closeImportConfirmModal()">Cancel</button>
       <div style="display:flex;gap:8px;">
@@ -1866,7 +2193,7 @@
       <h3 id="statusReasonModalTitle" style="margin:0;">📝 Enter Reason</h3>
       <span id="statusReasonBadgePreview" class="smart-tag" style="font-size:0.72rem;padding:2px 8px;"></span>
     </div>
-    <p id="statusReasonModalSub" style="margin:0 0 10px;font-size:0.8rem;color:#475569;line-height:1.4;"></p>
+    <p id="statusReasonModalSub" style="margin:0 0 10px;font-size:0.8rem;color:var(--text-muted);line-height:1.4;"></p>
     <div style="font-size:0.7rem;font-weight:700;color:#64748B;text-transform:uppercase;margin-bottom:5px;">Quick Presets (Click to Insert):</div>
     <div class="reason-preset-strip" id="statusReasonPresets"></div>
     <div class="form-group full">
@@ -2043,7 +2370,44 @@ function performUndo() {
     showToast('⚠️ Could not undo last change');
   }
 }
+const THEME_KEY = 'patching_schedule_theme_v527';
+let isDarkMode = (function() {
+  try { return localStorage.getItem(THEME_KEY) === 'dark'; } catch (e) { return false; }
+})();
+
+function applyThemeUI(rerender = false) {
+  document.body.classList.toggle('dark-mode', isDarkMode);
+  const btn = document.getElementById('themeToggleBtn');
+  if (btn) {
+    btn.textContent = isDarkMode ? '☀️ Light' : '🌙 Dark';
+    btn.classList.toggle('active', isDarkMode);
+    btn.title = isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Grey Mode';
+  }
+  if (rerender) renderTable();
+}
+
+function toggleThemeMode() {
+  isDarkMode = !isDarkMode;
+  try { localStorage.setItem(THEME_KEY, isDarkMode ? 'dark' : 'light'); } catch (e) {}
+  applyThemeUI(true);
+  showToast(isDarkMode ? '🌙 Switched to Dark Grey Mode' : '☀️ Switched to Light Mode');
+}
+
 document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    if (document.getElementById('statusReasonModal').classList.contains('open')) { cancelStatusReasonModal(); return; }
+    if (document.getElementById('confirmModal').classList.contains('open')) { closeConfirmModal(false); return; }
+    if (document.getElementById('sopEditorModal').classList.contains('open')) { closeSopEditorModal(); return; }
+    if (document.getElementById('importConfirmModal').classList.contains('open')) { closeImportConfirmModal(); return; }
+    if (document.getElementById('copyFallbackModal').classList.contains('open')) { document.getElementById('copyFallbackModal').classList.remove('open'); return; }
+    if (document.getElementById('addModal').classList.contains('open')) { closeAddModal(); return; }
+    if (document.getElementById('syncModal').classList.contains('open')) { closeSyncModal(); return; }
+    if (document.getElementById('rolloverModal').classList.contains('open')) { closeRolloverModal(); return; }
+    if (document.getElementById('hcDrawer').classList.contains('open')) { closeHcDrawer(); return; }
+    if (document.getElementById('auditDrawer').classList.contains('open')) { closeAuditDrawer(); return; }
+    closeHcQuickMenu();
+    return;
+  }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
     const tag = (document.activeElement && document.activeElement.tagName || '').toLowerCase();
     if (tag !== 'input' && tag !== 'textarea' && tag !== 'select') {
@@ -2400,9 +2764,14 @@ function loadState() {
   } catch (e) {}
   return JSON.parse(JSON.stringify(DEFAULT_DATA));
 }
+let _fbPushTimer = null;
+function scheduleFirebasePush() {
+  clearTimeout(_fbPushTimer);
+  _fbPushTimer = setTimeout(() => { pushStateToFirebase(); }, 300);
+}
 function saveState() {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
-  if (!isApplyingRemoteUpdate && getFirebaseEndpoint()) pushStateToFirebase();
+  if (!isApplyingRemoteUpdate && getFirebaseEndpoint()) scheduleFirebasePush();
 }
 function loadAuditLogs() {
   try { const raw = localStorage.getItem(AUDIT_KEY); if (raw) return JSON.parse(raw); } catch (e) {}
@@ -2444,14 +2813,19 @@ function toggleRowExpansion() {
   applyRowHeights();
 }
 function applyRowHeights() {
-  document.querySelectorAll('textarea.editable-textarea').forEach(el => {
-    if (isExpandedMode) {
-      el.style.height = '20px';
-      el.style.height = Math.max(20, el.scrollHeight) + 'px';
-    } else {
-      el.style.height = '';
-    }
-  });
+  const nodes = document.querySelectorAll('textarea.editable-textarea');
+  if (!nodes.length) return;
+  if (!isExpandedMode) {
+    for (let i = 0; i < nodes.length; i++) nodes[i].style.height = '';
+    return;
+  }
+  // Pass 1 (Write): collapse all textareas together
+  for (let i = 0; i < nodes.length; i++) nodes[i].style.height = '20px';
+  // Pass 2 (Read): measure all scrollHeights in ONE single browser reflow
+  const heights = new Array(nodes.length);
+  for (let i = 0; i < nodes.length; i++) heights[i] = Math.max(20, nodes[i].scrollHeight);
+  // Pass 3 (Write): apply measured heights in one batch
+  for (let i = 0; i < nodes.length; i++) nodes[i].style.height = heights[i] + 'px';
 }
 function showToast(msg) {
   const el = document.getElementById('toast');
@@ -2880,6 +3254,10 @@ const PASTEL_PALETTE = [
   '#FFF5F5', '#F0F7FF', '#F2FBF5', '#FFFBEB', '#F7F5EB',
   '#FAF5FF', '#F0FDFA', '#FFF7ED', '#F8FAFC', '#F3F4F6'
 ];
+const DARK_ROW_PALETTE = [
+  '#292530', '#212D3F', '#20302C', '#2E2B22', '#2B2A26',
+  '#2A2538', '#1F2F33', '#302822', '#232C3C', '#262E3D'
+];
 
 /* Weekly Batch Sort: 1. Start Timestamp > 2. Application > 3. Sequence (SEQ 1 -> Normal -> SEQ 2) > 4. Natural Hostname */
 function getSortedAndGrouped() {
@@ -2976,14 +3354,18 @@ function getSortedAndGrouped() {
   const weekShortMap = {};
   const weekCountMap = {};
 
-  uniqueWeeks.forEach((wk, idx) => { weekColorMap[wk] = PASTEL_PALETTE[idx % PASTEL_PALETTE.length]; });
+  const darkWeekColorMap = {};
+  uniqueWeeks.forEach((wk, idx) => {
+    weekColorMap[wk] = PASTEL_PALETTE[idx % PASTEL_PALETTE.length];
+    darkWeekColorMap[wk] = DARK_ROW_PALETTE[idx % DARK_ROW_PALETTE.length];
+  });
   enriched.forEach(item => {
     weekLabelMap[item.weekKey] = item.weekLabel;
     weekShortMap[item.weekKey] = item.shortWeek;
     weekCountMap[item.weekKey] = (weekCountMap[item.weekKey] || 0) + 1;
   });
 
-  return { enriched, uniqueWeeks, weekColorMap, weekLabelMap, weekShortMap, weekCountMap };
+  return { enriched, uniqueWeeks, weekColorMap, darkWeekColorMap, weekLabelMap, weekShortMap, weekCountMap };
 }
 
 function renderCharts(enriched, uniqueWeeks, weekLabelMap, weekShortMap) {
@@ -2992,15 +3374,39 @@ function renderCharts(enriched, uniqueWeeks, weekLabelMap, weekShortMap) {
   const activeBy = document.getElementById('filterBy').value;
   const activeEnv = document.getElementById('filterEnv').value;
 
-  const maxWeekTotal = Math.max(1, ...uniqueWeeks.map(wk => enriched.filter(s => s.weekKey === wk).length));
+  // Single-pass O(N) aggregation across weeks, OS sheets, engineers, and environments
+  const wkStats = {};
+  const shStats = {};
+  const byStats = {};
+  const envStats = {};
+  for (let i = 0; i < enriched.length; i++) {
+    const s = enriched[i];
+    const isP = s.status === 'Patched';
+    const isF = s.status === 'Failed';
+    const isSk = s.status === 'Skipped';
+
+    const wObj = wkStats[s.weekKey] || (wkStats[s.weekKey] = { tot: 0, p: 0, f: 0, sk: 0 });
+    wObj.tot++; if (isP) wObj.p++; else if (isF) wObj.f++; else if (isSk) wObj.sk++;
+
+    const shObj = shStats[s.osSheet] || (shStats[s.osSheet] = { cnt: 0, done: 0 });
+    shObj.cnt++; if (isP) shObj.done++;
+
+    const byKey = s.by || '__UNASSIGNED__';
+    const byObj = byStats[byKey] || (byStats[byKey] = { cnt: 0, done: 0 });
+    byObj.cnt++; if (isP) byObj.done++;
+
+    const envKey = s.env || '__UNASSIGNED__';
+    const envObj = envStats[envKey] || (envStats[envKey] = { cnt: 0, done: 0 });
+    envObj.cnt++; if (isP) envObj.done++;
+  }
+
+  let maxWeekTotal = 1;
+  uniqueWeeks.forEach(wk => { if (wkStats[wk] && wkStats[wk].tot > maxWeekTotal) maxWeekTotal = wkStats[wk].tot; });
+
   const weeklyChartEl = document.getElementById('weeklyChart');
   weeklyChartEl.innerHTML = uniqueWeeks.map(wk => {
-    const items = enriched.filter(s => s.weekKey === wk);
-    const tot = items.length;
-    const p = items.filter(s => s.status === 'Patched').length;
-    const f = items.filter(s => s.status === 'Failed').length;
-    const sk = items.filter(s => s.status === 'Skipped').length;
-    const pend = tot - p - f - sk;
+    const st = wkStats[wk] || { tot: 0, p: 0, f: 0, sk: 0 };
+    const tot = st.tot, p = st.p, f = st.f, sk = st.sk, pend = tot - p - f - sk;
     const heightPct = Math.round((tot / maxWeekTotal) * 66);
     const pPct = tot ? (p / tot) * 100 : 0;
     const pendPct = tot ? (pend / tot) * 100 : 0;
@@ -3027,54 +3433,55 @@ function renderCharts(enriched, uniqueWeeks, weekLabelMap, weekShortMap) {
     'Win SVR 2016': '#D97706', 'Win SVR 2012R2': '#DC2626'
   };
   document.getElementById('osEnvChart').innerHTML = Object.entries(sheetColors).map(([sh, color]) => {
-    const cnt = enriched.filter(s => s.osSheet === sh).length;
-    const doneCnt = enriched.filter(s => s.osSheet === sh && s.status === 'Patched').length;
-    const pct = Math.round((cnt / total) * 100);
+    const st = shStats[sh] || { cnt: 0, done: 0 };
+    const pct = Math.round((st.cnt / total) * 100);
     const rowCls = activeSheet ? (activeSheet === sh ? ' active' : ' dimmed') : '';
     const checkMark = activeSheet === sh ? '✓ ' : '';
     return `
-      <div class="h-bar-row${rowCls}" onclick="quickFilterSheet('${sh}')" title="Filter ${sh}: ${cnt} servers (${doneCnt} Patched)">
-        <div class="h-bar-meta"><span>${checkMark}${sh}</span><span>${cnt} <span style="color:#059669;font-weight:700;">(${doneCnt}✓)</span></span></div>
+      <div class="h-bar-row${rowCls}" onclick="quickFilterSheet('${sh}')" title="Filter ${sh}: ${st.cnt} servers (${st.done} Patched)">
+        <div class="h-bar-meta"><span>${checkMark}${sh}</span><span>${st.cnt} <span style="color:#10B981;font-weight:700;">(${st.done}✓)</span></span></div>
         <div class="h-bar-track"><div class="h-bar-fill" style="width:${pct}%;background:${color};"></div></div>
       </div>
     `;
   }).join('');
 
-  const engItems = [
-    { label: 'Andy', filterVal: 'Andy', cnt: enriched.filter(s => s.by === 'Andy').length, done: enriched.filter(s => s.by === 'Andy' && s.status === 'Patched').length, color: '#0284C7' },
-    { label: 'Don', filterVal: 'Don', cnt: enriched.filter(s => s.by === 'Don').length, done: enriched.filter(s => s.by === 'Don' && s.status === 'Patched').length, color: '#F97316' },
-    { label: 'Fung', filterVal: 'Fung', cnt: enriched.filter(s => s.by === 'Fung').length, done: enriched.filter(s => s.by === 'Fung' && s.status === 'Patched').length, color: '#8B5CF6' },
-    { label: 'Operator', filterVal: 'Operator', cnt: enriched.filter(s => s.by === 'Operator').length, done: enriched.filter(s => s.by === 'Operator' && s.status === 'Patched').length, color: '#0D9488' },
-    { label: 'Unassigned', filterVal: '__UNASSIGNED__', cnt: enriched.filter(s => !s.by).length, done: enriched.filter(s => !s.by && s.status === 'Patched').length, color: '#94A3B8' }
+  const engDefs = [
+    { label: 'Andy', filterVal: 'Andy', color: '#0284C7' },
+    { label: 'Don', filterVal: 'Don', color: '#F97316' },
+    { label: 'Fung', filterVal: 'Fung', color: '#8B5CF6' },
+    { label: 'Operator', filterVal: 'Operator', color: '#0D9488' },
+    { label: 'Unassigned', filterVal: '__UNASSIGNED__', color: '#94A3B8' }
   ];
-  document.getElementById('engineerChart').innerHTML = engItems.map(item => {
-    const pct = Math.round((item.cnt / total) * 100);
-    const doneTag = item.done > 0 ? ` <span style="color:#059669;font-weight:700;">(${item.done}✓)</span>` : '';
+  document.getElementById('engineerChart').innerHTML = engDefs.map(item => {
+    const st = byStats[item.filterVal] || { cnt: 0, done: 0 };
+    const pct = Math.round((st.cnt / total) * 100);
+    const doneTag = st.done > 0 ? ` <span style="color:#10B981;font-weight:700;">(${st.done}✓)</span>` : '';
     const rowCls = activeBy ? (activeBy === item.filterVal ? ' active' : ' dimmed') : '';
     const checkMark = activeBy === item.filterVal ? '✓ ' : '';
     return `
       <div class="h-bar-row${rowCls}" onclick="quickFilterChart('by', '${item.filterVal}')" title="Click to filter Engineer: ${item.label}">
-        <div class="h-bar-meta"><span>${checkMark}${item.label}</span><span>${item.cnt}${doneTag}</span></div>
+        <div class="h-bar-meta"><span>${checkMark}${item.label}</span><span>${st.cnt}${doneTag}</span></div>
         <div class="h-bar-track"><div class="h-bar-fill" style="width:${pct}%;background:${item.color};"></div></div>
       </div>
     `;
   }).join('');
 
-  const envItems = [
-    { label: 'DEV', filterVal: 'DEV', cnt: enriched.filter(s => s.env === 'DEV').length, done: enriched.filter(s => s.env === 'DEV' && s.status === 'Patched').length, color: '#06B6D4' },
-    { label: 'UAT', filterVal: 'UAT', cnt: enriched.filter(s => s.env === 'UAT').length, done: enriched.filter(s => s.env === 'UAT' && s.status === 'Patched').length, color: '#F59E0B' },
-    { label: 'Prod (PRD)', filterVal: 'PRD', cnt: enriched.filter(s => s.env === 'PRD').length, done: enriched.filter(s => s.env === 'PRD' && s.status === 'Patched').length, color: '#1E3A5F' },
-    { label: 'DR', filterVal: 'DR', cnt: enriched.filter(s => s.env === 'DR').length, done: enriched.filter(s => s.env === 'DR' && s.status === 'Patched').length, color: '#6366F1' },
-    { label: 'Unassigned', filterVal: '__UNASSIGNED__', cnt: enriched.filter(s => !s.env).length, done: enriched.filter(s => !s.env && s.status === 'Patched').length, color: '#94A3B8' }
+  const envDefs = [
+    { label: 'DEV', filterVal: 'DEV', color: '#06B6D4' },
+    { label: 'UAT', filterVal: 'UAT', color: '#F59E0B' },
+    { label: 'Prod (PRD)', filterVal: 'PRD', color: '#3B82F6' },
+    { label: 'DR', filterVal: 'DR', color: '#6366F1' },
+    { label: 'Unassigned', filterVal: '__UNASSIGNED__', color: '#94A3B8' }
   ];
-  document.getElementById('envChart').innerHTML = envItems.map(item => {
-    const pct = Math.round((item.cnt / total) * 100);
-    const doneTag = item.done > 0 ? ` <span style="color:#059669;font-weight:700;">(${item.done}✓)</span>` : '';
+  document.getElementById('envChart').innerHTML = envDefs.map(item => {
+    const st = envStats[item.filterVal] || { cnt: 0, done: 0 };
+    const pct = Math.round((st.cnt / total) * 100);
+    const doneTag = st.done > 0 ? ` <span style="color:#10B981;font-weight:700;">(${st.done}✓)</span>` : '';
     const rowCls = activeEnv ? (activeEnv === item.filterVal ? ' active' : ' dimmed') : '';
     const checkMark = activeEnv === item.filterVal ? '✓ ' : '';
     return `
       <div class="h-bar-row${rowCls}" onclick="quickFilterChart('env', '${item.filterVal}')" title="Click to filter Environment: ${item.label}">
-        <div class="h-bar-meta"><span>${checkMark}${item.label}</span><span>${item.cnt}${doneTag}</span></div>
+        <div class="h-bar-meta"><span>${checkMark}${item.label}</span><span>${st.cnt}${doneTag}</span></div>
         <div class="h-bar-track"><div class="h-bar-fill" style="width:${pct}%;background:${item.color};"></div></div>
       </div>
     `;
@@ -3112,10 +3519,15 @@ function switchQuarterCycle(cycleKey) {
   if (!appState.cycles[cycleKey]) return;
   appState.cycles[appState.activeCycle].servers = appState.servers;
   appState.cycles[appState.activeCycle].auditLogs = auditLogs;
+  appState.cycles[appState.activeCycle].hcStepChecks = _hcStepChecks || {};
   appState.activeCycle = cycleKey;
   appState.servers = appState.cycles[cycleKey].servers || [];
   auditLogs = appState.cycles[cycleKey].auditLogs || [];
+  _hcStepChecks = appState.cycles[cycleKey].hcStepChecks || {};
+  appState.hcStepChecks = _hcStepChecks;
   selectedIds.clear();
+  undoStack = [];
+  updateUndoBtnUI();
   localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
   updateAuditUI();
   updateCycleSelectorUI();
@@ -3320,7 +3732,9 @@ function debouncedRender() { clearTimeout(_searchTimer); _searchTimer = setTimeo
 
 function renderTable() {
   ensureCyclesStructure();
-  const { enriched, uniqueWeeks, weekColorMap, weekLabelMap, weekShortMap, weekCountMap } = getSortedAndGrouped();
+  const { enriched, uniqueWeeks, weekColorMap, darkWeekColorMap, weekLabelMap, weekShortMap, weekCountMap } = getSortedAndGrouped();
+  const uiWeekColorMap = isDarkMode ? darkWeekColorMap : weekColorMap;
+  window._lastLiveSig = enriched.map(s => `${s.id}:${s.isLiveWindow?1:0}:${s.isOverdue?1:0}`).join('|');
 
   const filterWeekEl = document.getElementById('filterWeek');
   const prevWeekVal = filterWeekEl.value;
@@ -3366,7 +3780,7 @@ function renderTable() {
     const card = document.createElement('button');
     card.type = 'button';
     card.className = 'week-batch-card' + (filterWeekEl.value === wk ? ' active' : '');
-    card.style.background = weekColorMap[wk];
+    card.style.background = uiWeekColorMap[wk];
     card.title = `${weekLabelMap[wk]} — ${done}/${tot} Patched${fail ? ', ' + fail + ' Failed' : ''}${skip ? ', ' + skip + ' Skipped' : ''}`;
     card.innerHTML = `
       <div class="wb-top"><span class="wb-wk-tag">${weekShortMap[wk]}${nextTag}</span><span class="wb-count-pill ${isAllDone ? 'done-all' : ''}">${done}/${tot}${isAllDone ? ' ✓' : ''}</span></div>
@@ -3407,7 +3821,7 @@ function renderTable() {
     </div>
     <div class="kpi-bar-row">
       <div class="kpi-bar-track"><div style="width:${pctDone}%;background:#10B981;"></div><div style="width:${pctSkip}%;background:#EAB308;"></div><div style="width:${pctFail}%;background:#EF4444;"></div></div>
-      <span style="font-size:0.71rem;font-weight:800;color:#0F172A;white-space:nowrap;">${pctDone}% Done</span>
+      <span style="font-size:0.71rem;font-weight:800;color:var(--text-main);white-space:nowrap;">${pctDone}% Done</span>
     </div>
   `;
 
@@ -3485,7 +3899,7 @@ function renderTable() {
 
     if (collapsedWeeks.has(srv.weekKey)) return;
 
-    const rowBg = weekColorMap[srv.weekKey];
+    const rowBg = uiWeekColorMap[srv.weekKey];
     const rowStatusCls = srv.status === 'Patched' ? ' row-patched' : (srv.status === 'Failed' ? ' row-failed' : (srv.status === 'Skipped' ? ' row-skipped' : ''));
     const liveEngCls = srv.by === 'Andy' ? ' live-by-andy' : (srv.by === 'Don' ? ' live-by-don' : (srv.by === 'Fung' ? ' live-by-fung' : (srv.by === 'Operator' ? ' live-by-operator' : '')));
     const liveCls = srv.isLiveWindow ? (' row-live-window' + liveEngCls) : '';
@@ -3531,13 +3945,13 @@ function renderTable() {
       </div>` : '';
 
     rowsHtml.push(`
-      <tr class="${rowCls}" style="background-color:${rowBg};">
+      <tr class="${rowCls}" data-id="${srv.id}" style="background-color:${rowBg};">
         <td class="center sticky-col-1" style="background:${rowBg};">
           <input type="checkbox" ${selectedIds.has(srv.id) ? 'checked' : ''} onclick="handleRowCheckboxClick(event, ${srv.id})" />
         </td>
-        <td class="center sticky-col-2" style="font-weight:700;color:#475569;background:${rowBg};">${globalNoMap[srv.id]}</td>
+        <td class="center sticky-col-2" style="font-weight:700;color:var(--text-muted);background:${rowBg};">${globalNoMap[srv.id]}</td>
         <td class="sticky-col-3" style="background:${rowBg};">
-          <input class="editable-cell" style="font-weight:700;color:#0F172A;" value="${escapeHtml(srv.hostname)}" onchange="updateField(${srv.id}, 'hostname', this.value)" />
+          <input class="editable-cell" style="font-weight:700;color:var(--text-main);" value="${escapeHtml(srv.hostname)}" onchange="updateField(${srv.id}, 'hostname', this.value)" />
           <div class="tag-row">${tagsHtml}</div>
         </td>
         <td><input class="editable-cell center mono" value="${escapeHtml(srv.ip)}" onchange="updateField(${srv.id}, 'ip', this.value)" /></td>
@@ -3604,8 +4018,29 @@ function renderTable() {
   if (isExpandedMode) requestAnimationFrame(applyRowHeights);
 }
 
-/* Selection & Bulk Actions */
+/* Selection & Bulk Actions (Zero-Rebuild Fast DOM Sync) */
 let lastClickedRowId = null;
+function syncSelectionUI() {
+  const tbody = document.getElementById('scheduleBody');
+  if (tbody) {
+    const rows = tbody.querySelectorAll('tr.data-row');
+    for (let i = 0; i < rows.length; i++) {
+      const tr = rows[i];
+      const rid = parseInt(tr.getAttribute('data-id'), 10);
+      const isSel = selectedIds.has(rid);
+      tr.classList.toggle('selected-row', isSel);
+      const cb = tr.querySelector('td.sticky-col-1 input[type="checkbox"]');
+      if (cb && cb.checked !== isSel) cb.checked = isSel;
+    }
+  }
+  const masterCb = document.getElementById('selectAllVisible');
+  const vis = window._lastFilteredIds || [];
+  if (masterCb) {
+    masterCb.checked = vis.length > 0 && vis.every(id => selectedIds.has(id));
+  }
+  updateBulkBar();
+}
+
 function handleRowCheckboxClick(event, id) {
   const checked = event.target.checked;
   const visibleIds = window._lastFilteredIds || [];
@@ -3619,7 +4054,7 @@ function handleRowCheckboxClick(event, id) {
     if (checked) selectedIds.add(id); else selectedIds.delete(id);
   }
   lastClickedRowId = id;
-  renderTable();
+  syncSelectionUI();
 }
 
 function moveSelectedToSchedule() {
@@ -3656,7 +4091,7 @@ function copySelectedToSchedule() {
     if (selectedIds.has(srv.id)) {
       maxId += 1;
       const smartTw = autoMatch ? buildSuggestedTimeWindow(twVal, srv.maintWin) : '';
-      clones.push({ ...JSON.parse(JSON.stringify(srv)), id: maxId, timeWin: smartTw || twVal, by: '', status: '' });
+      clones.push({ ...JSON.parse(JSON.stringify(srv)), id: maxId, timeWin: smartTw || twVal, by: '', status: '', statusReason: '', hcPassed: [] });
     }
   });
   appState.servers.push(...clones);
@@ -3671,20 +4106,18 @@ function copySelectedToSchedule() {
 
 function toggleSelectAllVisible(checked) {
   (window._lastFilteredIds || []).forEach(id => { if (checked) selectedIds.add(id); else selectedIds.delete(id); });
-  renderTable();
+  syncSelectionUI();
 }
 function selectWeekServers(weekKey) {
   const { enriched } = getSortedAndGrouped();
   const weekItems = enriched.filter(s => s.weekKey === weekKey);
   const allAlreadySelected = weekItems.every(s => selectedIds.has(s.id));
   weekItems.forEach(s => { if (allAlreadySelected) selectedIds.delete(s.id); else selectedIds.add(s.id); });
-  renderTable();
+  syncSelectionUI();
 }
 function clearSelection() {
   selectedIds.clear();
-  const masterCb = document.getElementById('selectAllVisible');
-  if (masterCb) masterCb.checked = false;
-  renderTable();
+  syncSelectionUI();
 }
 function updateBulkBar() {
   document.getElementById('selectedCount').textContent = selectedIds.size;
@@ -4107,6 +4540,12 @@ function saveNewServer() {
   });
   saveState();
   addAuditEntry(`Added new server ${host} (${timeWin})`);
+  document.getElementById('newHost').value = '';
+  document.getElementById('newIp').value = '';
+  document.getElementById('newApp').value = '';
+  document.getElementById('newRem1').value = '';
+  document.getElementById('newBy').value = '';
+  document.getElementById('newStatus').value = '';
   closeAddModal();
   renderTable();
   showToast(`✓ Added ${host}`);
@@ -4947,7 +5386,7 @@ function renderHcDrawerContent(srv, tabsList) {
   `).join('');
 
   const bodyHtml = `
-    <div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:6px;padding:8px 10px;margin-bottom:10px;font-size:0.77rem;color:#1E3A8A;">
+    <div style="background:var(--info-box-bg);border:1px solid var(--info-box-border);border-radius:6px;padding:8px 10px;margin-bottom:10px;font-size:0.77rem;color:var(--info-box-text);">
       <strong>System:</strong> ${escapeHtml(proc.system)}<br/>
       <span>${escapeHtml(proc.summary)}</span>
     </div>
@@ -4969,8 +5408,8 @@ function renderHcDrawerContent(srv, tabsList) {
           <label class="hc-step-top">
             <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleHcStepCheck('${chkKey}', this.checked)" />
             <div style="flex:1;">
-              <div style="font-weight:700;font-size:0.79rem;color:#0F172A;">Step ${idx + 1}: ${escapeHtml(st.label)}</div>
-              <div style="font-size:0.74rem;color:#334155;margin-top:2px;white-space:pre-line;">${escapeHtml(st.detail)}</div>
+              <div style="font-weight:700;font-size:0.79rem;color:var(--text-main);">Step ${idx + 1}: ${escapeHtml(st.label)}</div>
+              <div style="font-size:0.74rem;color:var(--text-muted);margin-top:2px;white-space:pre-line;">${escapeHtml(st.detail)}</div>
             </div>
           </label>
           ${cmdHtml}
@@ -4988,7 +5427,7 @@ function renderHcDrawerContent(srv, tabsList) {
       ? `<button type="button" class="btn btn-toggle" style="color:#B45309;border-color:#F59E0B;background:#FEF3C7;" onclick="unmarkHealthCheckPassed(${srv.id}, '${escapeHtml(proc.code)}')">↩ Unmark HC Passed</button>`
       : `<button type="button" class="btn btn-primary" onclick="markHealthCheckPassed(${srv.id}, '${escapeHtml(proc.code)}')">✅ Mark HC Passed</button>`;
     footerEl.innerHTML = `
-      <span style="font-size:0.73rem;color:#475569;">Status: <strong>${escapeHtml(srv.status || 'Pending')}</strong></span>
+      <span style="font-size:0.73rem;color:var(--text-muted);">Status: <strong>${escapeHtml(srv.status || 'Pending')}</strong></span>
       <div style="display:flex;gap:6px;">
         <button type="button" class="btn btn-toggle" onclick="openSopEditorModal('${escapeHtml(proc.code)}')" title="Edit this SOP procedure">✏️ Edit</button>
         ${actionBtnHtml}
@@ -4997,7 +5436,7 @@ function renderHcDrawerContent(srv, tabsList) {
     `;
   } else {
     footerEl.innerHTML = `
-      <span style="font-size:0.73rem;color:#475569;">${allSops.length} SOP Procedures</span>
+      <span style="font-size:0.73rem;color:var(--text-muted);">${allSops.length} SOP Procedures</span>
       <div style="display:flex;gap:6px;">
         <button type="button" class="btn btn-add" onclick="openSopEditorModal('')">+ New SOP</button>
         <button type="button" class="btn btn-toggle" onclick="openSopEditorModal('${escapeHtml(proc.code)}')">✏️ Edit Current</button>
@@ -5110,7 +5549,7 @@ function addSopEditorStepRow(st = {}) {
   const container = document.getElementById('sopEditStepsContainer');
   const div = document.createElement('div');
   div.className = 'sop-edit-step-box';
-  div.style.cssText = 'border:1px solid #CBD5E1;border-radius:6px;padding:8px;background:#F8FAFC;display:flex;flex-direction:column;gap:5px;';
+  div.style.cssText = 'border:1px solid var(--border);border-radius:6px;padding:8px;background:var(--surface-subtle);display:flex;flex-direction:column;gap:5px;';
   div.innerHTML = `
     <div style="display:flex;gap:6px;align-items:center;">
       <input type="text" class="se-label" placeholder="Step Title *" value="${escapeHtml(st.label || '')}" style="flex:1;padding:5px 7px;font-size:0.78rem;border:1px solid #CBD5E1;border-radius:4px;" />
@@ -5192,8 +5631,8 @@ const COL_WIDTHS_KEY = 'patching_schedule_v40_col_widths';
 function syncStickyOffsets() {
   const widths = window._currentColWidths || DEFAULT_COL_WIDTHS;
   const col1W = widths[0] || 34, col2W = widths[1] || 36;
-  document.querySelectorAll('thead th.sticky-col-2, tbody td.sticky-col-2').forEach(el => { el.style.left = col1W + 'px'; });
-  document.querySelectorAll('thead th.sticky-col-3, tbody td.sticky-col-3').forEach(el => { el.style.left = (col1W + col2W) + 'px'; });
+  document.documentElement.style.setProperty('--sticky-col2-left', col1W + 'px');
+  document.documentElement.style.setProperty('--sticky-col3-left', (col1W + col2W) + 'px');
 }
 function applyColumnWidths(widths) {
   const cols = document.querySelectorAll('#scheduleColGroup col');
@@ -5244,7 +5683,13 @@ function initColumnResizers() {
 function resetColumnWidths() { localStorage.removeItem(COL_WIDTHS_KEY); applyColumnWidths([...DEFAULT_COL_WIDTHS]); showToast('↔ Reset column widths to default'); }
 
 window.addEventListener('unhandledrejection', (e) => { e.preventDefault(); });
-window.addEventListener('resize', () => { if (isExpandedMode) applyRowHeights(); });
+let _resizeTimer = null;
+window.addEventListener('resize', () => {
+  if (!isExpandedMode) return;
+  clearTimeout(_resizeTimer);
+  _resizeTimer = setTimeout(applyRowHeights, 150);
+});
+applyThemeUI(false);
 initColumnResizers();
 updateAuditUI();
 if (getFirebaseEndpoint()) {
@@ -5255,10 +5700,13 @@ if (getFirebaseEndpoint()) {
   renderTable();
 }
 
-// Auto-refresh live patching window highlights every 60 seconds when not actively editing a cell
+// Auto-refresh live patching window / overdue badges every 60s ONLY if a server's live/overdue state actually changed
 setInterval(() => {
   const tag = (document.activeElement && document.activeElement.tagName || '').toLowerCase();
-  if (tag !== 'input' && tag !== 'textarea' && tag !== 'select') {
+  if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+  const { enriched } = getSortedAndGrouped();
+  const nextSig = enriched.map(s => `${s.id}:${s.isLiveWindow?1:0}:${s.isOverdue?1:0}`).join('|');
+  if (nextSig !== window._lastLiveSig) {
     renderTable();
   }
 }, 60000);
