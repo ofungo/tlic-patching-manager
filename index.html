@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Windows Server Patching Schedule Manager (v5.29)</title>
+<title>Windows Server Patching Schedule Manager (v5.30)</title>
 <style>
   :root {
     --bg: #F1F5F9;
@@ -563,20 +563,23 @@
   .cycle-del-btn { background: rgba(239, 68, 68, 0.22); color: #FECACA; }
   .cycle-del-btn:hover { background: #DC2626; color: #FFFFFF; }
 
-  /* 1-Click Engineer Shift Focus Strip (v5.29) */
+  /* 1-Click Engineer Shift Focus Strip — Right-Aligned (v5.30) */
   .shift-focus-block {
     display: flex;
     flex-direction: column;
     justify-content: center;
+    align-items: flex-end;
     gap: 4px;
-    padding-right: 10px;
-    border-right: 1px solid var(--border-light);
+    padding-left: 10px;
+    margin-left: auto;
+    border-left: 1px solid var(--border-light);
     flex-shrink: 0;
   }
   .shift-focus-hdr {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    width: 100%;
     gap: 6px;
   }
   .shift-focus-hint {
@@ -592,6 +595,7 @@
   .shift-focus-pills {
     display: flex;
     align-items: center;
+    justify-content: flex-end;
     gap: 4px;
   }
   .sf-eng-btn {
@@ -621,7 +625,7 @@
   .sf-eng-operator:hover { background: #99F6E4; }
   .sf-eng-operator.active { background: #0D9488; color: #FFFFFF; border-color: #0F766E; box-shadow: 0 2px 8px rgba(13, 148, 136, 0.4); }
 
-  body.dark-mode .shift-focus-block { border-right-color: var(--border-light); }
+  body.dark-mode .shift-focus-block { border-left-color: var(--border-light); }
   body.dark-mode .sf-eng-andy { background: #0C3B57; color: #7DD3FC; border-color: #0369A1; }
   body.dark-mode .sf-eng-andy.active { background: #0284C7; color: #FFFFFF; border-color: #38BDF8; }
   body.dark-mode .sf-eng-don { background: #592410; color: #FDBA74; border-color: #C2410C; }
@@ -842,7 +846,7 @@
   .week-all-btn { border: 1px solid #CBD5E1; background: #F8FAFC; color: #334155; border-radius: 6px; padding: 3px 8px; font-size: 0.7rem; font-weight: 700; cursor: pointer; white-space: nowrap; transition: all 0.14s ease; }
   .week-all-btn:hover { border-color: var(--accent); background: #EFF6FF; }
   .week-all-btn.active { background: #1E3A5F; color: #FFFFFF; border-color: #1E3A5F; }
-  .week-pills { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px; flex: 1; }
+  .week-pills { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px; flex: 1; min-width: 0; }
   .week-batch-card {
     border: 1px solid #CBD5E1;
     border-radius: 7px;
@@ -1822,7 +1826,7 @@
   <div class="header-left-group">
     <div class="title-glass-card" title="Windows Server Patching Schedule Manager — TLIC Patch Ops">
       <h1>🛡️ Windows Server Patching Schedule Manager</h1>
-      <span class="ver-pill">v5.29</span>
+      <span class="ver-pill">v5.30</span>
     </div>
     <button type="button" class="btn btn-live-pill" id="syncStatusBtn" onclick="openSyncModal()" title="Configure or inspect Firebase Real-Time Sync">
       <span id="syncDot" class="live-dot-pulse" style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#10B981;"></span>
@@ -1972,6 +1976,11 @@
     </div>
     <div class="active-filters-strip" id="activeFiltersStrip"></div>
     <div class="week-strip-wrap">
+      <div class="week-strip-header">
+        <span class="week-pills-label">📅 Weekly Batches</span>
+        <button type="button" id="weekAllBtn" class="week-all-btn active" onclick="quickFilterWeek('')">All Weeks</button>
+      </div>
+      <div class="week-pills" id="weekPills"></div>
       <div class="shift-focus-block" title="Click any engineer to immediately enter 1-Click Weekend Shift Focus (click again to exit)">
         <div class="shift-focus-hdr">
           <span class="week-pills-label">🎯 Shift Focus</span>
@@ -1984,11 +1993,6 @@
           <button type="button" class="sf-eng-btn sf-eng-operator" data-eng="Operator" onclick="toggleEngineerShiftFocus('Operator')">Operator</button>
         </div>
       </div>
-      <div class="week-strip-header">
-        <span class="week-pills-label">📅 Weekly Batches</span>
-        <button type="button" id="weekAllBtn" class="week-all-btn active" onclick="quickFilterWeek('')">All Weeks</button>
-      </div>
-      <div class="week-pills" id="weekPills"></div>
     </div>
   </div>
 
