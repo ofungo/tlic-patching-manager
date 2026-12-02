@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Windows Server Patching Schedule Manager (v5.28)</title>
+<title>Windows Server Patching Schedule Manager (v5.29)</title>
 <style>
   :root {
     --bg: #F1F5F9;
@@ -379,7 +379,7 @@
     min-height: 44px;
     box-shadow: 0 2px 10px rgba(15, 23, 42, 0.22);
   }
-  .header-left-group, .header-center-group, .header-right-group {
+  .header-left-group, .header-right-group {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -511,6 +511,7 @@
   .hdr-seg-btn.icon-btn { width: 30px; padding: 0; font-size: 0.84rem; }
   .hdr-seg-btn.lock-btn:hover { background: rgba(239, 68, 68, 0.35); color: #FECACA; }
   .hdr-seg-btn.undo-btn { color: #FDE68A; }
+  .hdr-seg-btn.redo-btn { color: #7DD3FC; }
 
   .log-badge-pill {
     background: #F59E0B;
@@ -562,51 +563,73 @@
   .cycle-del-btn { background: rgba(239, 68, 68, 0.22); color: #FECACA; }
   .cycle-del-btn:hover { background: #DC2626; color: #FFFFFF; }
 
-  /* My Shift Focus Capsule (v5.28) */
-  .my-shift-capsule {
-    display: inline-flex;
-    align-items: center;
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(56, 189, 248, 0.38);
-    border-radius: 7px;
-    height: 30px;
-    padding: 0 4px 0 0;
+  /* 1-Click Engineer Shift Focus Strip (v5.29) */
+  .shift-focus-block {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
     gap: 4px;
-    transition: all 0.16s ease;
+    padding-right: 10px;
+    border-right: 1px solid var(--border-light);
+    flex-shrink: 0;
   }
-  .my-shift-capsule.active {
-    background: linear-gradient(135deg, #0D9488 0%, #0284C7 100%);
-    border-color: #7DD3FC;
-    box-shadow: 0 0 12px rgba(14, 165, 233, 0.42);
+  .shift-focus-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
   }
-  .my-shift-toggle-btn {
-    border: none;
-    background: transparent;
-    color: #E0F2FE;
-    height: 100%;
-    padding: 0 8px;
-    font-size: 0.74rem;
+  .shift-focus-hint {
+    font-size: 0.58rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    background: rgba(148, 163, 184, 0.16);
+    padding: 0px 5px;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.25px;
+  }
+  .shift-focus-pills {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .sf-eng-btn {
+    border: 1px solid #CBD5E1;
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 0.7rem;
     font-weight: 700;
     cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
     white-space: nowrap;
+    transition: all 0.14s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
   }
-  .my-shift-capsule.active .my-shift-toggle-btn { color: #FFFFFF; }
-  .my-shift-eng-select {
-    background: rgba(15, 23, 42, 0.45);
-    color: #FFFFFF;
-    border: 1px solid rgba(255, 255, 255, 0.28);
-    border-radius: 5px;
-    height: 22px;
-    padding: 0 5px;
-    font-size: 0.72rem;
-    font-weight: 700;
-    cursor: pointer;
-    outline: none;
-  }
-  .my-shift-eng-select option { background: #1E293B; color: #F8FAFC; }
+  .sf-eng-btn:hover { transform: translateY(-1px); box-shadow: 0 2px 5px rgba(15, 23, 42, 0.12); }
+  .sf-eng-andy { background: #E0F2FE; color: #0369A1; border-color: #7DD3FC; }
+  .sf-eng-andy:hover { background: #BAE6FD; }
+  .sf-eng-andy.active { background: #0284C7; color: #FFFFFF; border-color: #0369A1; box-shadow: 0 2px 8px rgba(2, 132, 199, 0.4); }
+  .sf-eng-don { background: #FFEDD5; color: #C2410C; border-color: #FDBA74; }
+  .sf-eng-don:hover { background: #FED7AA; }
+  .sf-eng-don.active { background: #EA580C; color: #FFFFFF; border-color: #C2410C; box-shadow: 0 2px 8px rgba(234, 88, 12, 0.4); }
+  .sf-eng-fung { background: #EDE9FE; color: #5B21B6; border-color: #C4B5FD; }
+  .sf-eng-fung:hover { background: #DDD6FE; }
+  .sf-eng-fung.active { background: #7C3AED; color: #FFFFFF; border-color: #5B21B6; box-shadow: 0 2px 8px rgba(124, 58, 237, 0.4); }
+  .sf-eng-operator { background: #CCFBF1; color: #0F766E; border-color: #5EEAD4; }
+  .sf-eng-operator:hover { background: #99F6E4; }
+  .sf-eng-operator.active { background: #0D9488; color: #FFFFFF; border-color: #0F766E; box-shadow: 0 2px 8px rgba(13, 148, 136, 0.4); }
+
+  body.dark-mode .shift-focus-block { border-right-color: var(--border-light); }
+  body.dark-mode .sf-eng-andy { background: #0C3B57; color: #7DD3FC; border-color: #0369A1; }
+  body.dark-mode .sf-eng-andy.active { background: #0284C7; color: #FFFFFF; border-color: #38BDF8; }
+  body.dark-mode .sf-eng-don { background: #592410; color: #FDBA74; border-color: #C2410C; }
+  body.dark-mode .sf-eng-don.active { background: #EA580C; color: #FFFFFF; border-color: #FB923C; }
+  body.dark-mode .sf-eng-fung { background: #3B1A70; color: #DDD6FE; border-color: #6D28D9; }
+  body.dark-mode .sf-eng-fung.active { background: #7C3AED; color: #FFFFFF; border-color: #A78BFA; }
+  body.dark-mode .sf-eng-operator { background: #103F3B; color: #5EEAD4; border-color: #0F766E; }
+  body.dark-mode .sf-eng-operator.active { background: #0D9488; color: #FFFFFF; border-color: #2DD4BF; }
 
   /* Slim My Shift Active Focus Banner */
   .my-shift-banner {
@@ -1794,12 +1817,12 @@
   </div>
 </div>
 
-<!-- Refined Single-Row Enterprise Command Header Bar (v5.28) -->
+<!-- 2-Zone Enterprise Command Header Bar (v5.29) -->
 <header>
   <div class="header-left-group">
     <div class="title-glass-card" title="Windows Server Patching Schedule Manager — TLIC Patch Ops">
-      <h1>🛡️ Patch Ops</h1>
-      <span class="ver-pill">v5.28</span>
+      <h1>🛡️ Windows Server Patching Schedule Manager</h1>
+      <span class="ver-pill">v5.29</span>
     </div>
     <button type="button" class="btn btn-live-pill" id="syncStatusBtn" onclick="openSyncModal()" title="Configure or inspect Firebase Real-Time Sync">
       <span id="syncDot" class="live-dot-pulse" style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#10B981;"></span>
@@ -1807,7 +1830,7 @@
     </button>
   </div>
 
-  <div class="header-center-group">
+  <div class="header-right-group">
     <div class="cycle-pill-box" title="Switch active quarter or roll over to the next quarter">
       <span style="font-size:0.76rem;">📆</span>
       <select id="cycleSelector" class="cycle-select" onchange="switchQuarterCycle(this.value)">
@@ -1817,24 +1840,11 @@
       <button type="button" class="cycle-sub-btn cycle-del-btn" onclick="deleteOrClearCurrentCycle()" title="Delete this quarter cycle or clear all servers inside it">🗑️</button>
     </div>
 
-    <div class="my-shift-capsule" id="myShiftCapsule" title="One-click Single-Engineer Focus Mode for weekend patching shifts">
-      <button type="button" class="my-shift-toggle-btn" id="myShiftToggleBtn" onclick="toggleMyShiftMode()">
-        🎯 My Shift
-      </button>
-      <select id="myShiftEngineerSelect" class="my-shift-eng-select" onchange="onMyShiftEngineerChange(this.value)" title="Choose your engineer profile for My Shift focus">
-        <option value="Andy">Andy</option>
-        <option value="Don">Don</option>
-        <option value="Fung" selected>Fung</option>
-        <option value="Operator">Operator</option>
-      </select>
-    </div>
-  </div>
-
-  <div class="header-right-group">
     <button type="button" class="btn btn-add" onclick="openAddModal()" title="Add a new server row">+ Add</button>
 
-    <div class="hdr-seg-group" title="Operations & Runbooks">
-      <button type="button" class="hdr-seg-btn undo-btn" id="undoBtn" onclick="performUndo()" disabled title="Undo last change (Ctrl+Z)">↩</button>
+    <div class="hdr-seg-group" title="Undo / Redo & Operations">
+      <button type="button" class="hdr-seg-btn undo-btn" id="undoBtn" onclick="performUndo()" disabled title="Nothing to undo (Ctrl+Z)">↩</button>
+      <button type="button" class="hdr-seg-btn redo-btn" id="redoBtn" onclick="performRedo()" disabled title="Nothing to redo (Ctrl+Y)">↪</button>
       <button type="button" class="hdr-seg-btn" onclick="openHealthCheckLibrary()" title="Browse & manage Post-Patch Health Check SOP procedures">🩺 SOP</button>
       <button type="button" class="hdr-seg-btn" onclick="openAuditDrawer()" title="View shift handover summary & recent change log">
         📋 <span class="log-badge-pill" id="logCountBadge">0</span>
@@ -1962,6 +1972,18 @@
     </div>
     <div class="active-filters-strip" id="activeFiltersStrip"></div>
     <div class="week-strip-wrap">
+      <div class="shift-focus-block" title="Click any engineer to immediately enter 1-Click Weekend Shift Focus (click again to exit)">
+        <div class="shift-focus-hdr">
+          <span class="week-pills-label">🎯 Shift Focus</span>
+          <span class="shift-focus-hint">1-Click</span>
+        </div>
+        <div class="shift-focus-pills" id="shiftFocusPills">
+          <button type="button" class="sf-eng-btn sf-eng-andy" data-eng="Andy" onclick="toggleEngineerShiftFocus('Andy')">Andy</button>
+          <button type="button" class="sf-eng-btn sf-eng-don" data-eng="Don" onclick="toggleEngineerShiftFocus('Don')">Don</button>
+          <button type="button" class="sf-eng-btn sf-eng-fung" data-eng="Fung" onclick="toggleEngineerShiftFocus('Fung')">Fung</button>
+          <button type="button" class="sf-eng-btn sf-eng-operator" data-eng="Operator" onclick="toggleEngineerShiftFocus('Operator')">Operator</button>
+        </div>
+      </div>
       <div class="week-strip-header">
         <span class="week-pills-label">📅 Weekly Batches</span>
         <button type="button" id="weekAllBtn" class="week-all-btn active" onclick="quickFilterWeek('')">All Weeks</button>
@@ -2487,6 +2509,8 @@ let selectedIds = new Set();
 let isExpandedMode = true;
 let chartsVisible = true;
 let undoStack = [];
+let redoStack = [];
+const MAX_HISTORY_STEPS = 15;
 const COLLAPSED_WKS_KEY = 'patching_schedule_v517_collapsed_wks';
 let collapsedWeeks = loadCollapsedWeeks();
 
@@ -2507,42 +2531,76 @@ function toggleWeekCollapse(wk) {
   renderTable();
 }
 
-function pushUndoSnapshot(actionLabel) {
-  undoStack.push({
+function captureCurrentSnapshot(actionLabel) {
+  return {
     label: actionLabel || 'Last change',
     servers: JSON.stringify(appState.servers || []),
     hcStepChecks: JSON.stringify(appState.hcStepChecks || {})
-  });
-  if (undoStack.length > 10) undoStack.shift();
+  };
+}
+function pushUndoSnapshot(actionLabel) {
+  undoStack.push(captureCurrentSnapshot(actionLabel));
+  if (undoStack.length > MAX_HISTORY_STEPS) undoStack.shift();
+  redoStack = [];
   updateUndoBtnUI();
 }
 function updateUndoBtnUI() {
-  const btn = document.getElementById('undoBtn');
-  if (!btn) return;
-  btn.disabled = undoStack.length === 0;
-  btn.textContent = undoStack.length > 0 ? `↩ ${undoStack.length}` : '↩';
-  btn.title = undoStack.length > 0 ? `Undo: ${undoStack[undoStack.length - 1].label} (Ctrl+Z)` : 'Nothing to undo';
+  const uBtn = document.getElementById('undoBtn');
+  if (uBtn) {
+    uBtn.disabled = undoStack.length === 0;
+    uBtn.textContent = undoStack.length > 0 ? `↩ ${undoStack.length}` : '↩';
+    uBtn.title = undoStack.length > 0 ? `Undo: ${undoStack[undoStack.length - 1].label} (Ctrl+Z)` : 'Nothing to undo (Ctrl+Z)';
+  }
+  const rBtn = document.getElementById('redoBtn');
+  if (rBtn) {
+    rBtn.disabled = redoStack.length === 0;
+    rBtn.textContent = redoStack.length > 0 ? `↪ ${redoStack.length}` : '↪';
+    rBtn.title = redoStack.length > 0 ? `Redo: ${redoStack[redoStack.length - 1].label} (Ctrl+Y)` : 'Nothing to redo (Ctrl+Y)';
+  }
+}
+function applyHistorySnapshot(snap) {
+  appState.servers = JSON.parse(snap.servers);
+  if (appState.cycles && appState.cycles[appState.activeCycle]) {
+    appState.cycles[appState.activeCycle].servers = appState.servers;
+  }
+  if (snap.hcStepChecks) {
+    appState.hcStepChecks = JSON.parse(snap.hcStepChecks);
+    _hcStepChecks = appState.hcStepChecks;
+    if (appState.cycles && appState.cycles[appState.activeCycle]) {
+      appState.cycles[appState.activeCycle].hcStepChecks = _hcStepChecks;
+    }
+  }
+  selectedIds.clear();
+  saveState();
 }
 function performUndo() {
   if (undoStack.length === 0) return;
   const snap = undoStack.pop();
   try {
-    appState.servers = JSON.parse(snap.servers);
-    if (appState.cycles && appState.cycles[appState.activeCycle]) {
-      appState.cycles[appState.activeCycle].servers = appState.servers;
-    }
-    if (snap.hcStepChecks) {
-      appState.hcStepChecks = JSON.parse(snap.hcStepChecks);
-      _hcStepChecks = appState.hcStepChecks;
-    }
-    selectedIds.clear();
-    saveState();
+    redoStack.push(captureCurrentSnapshot(snap.label));
+    if (redoStack.length > MAX_HISTORY_STEPS) redoStack.shift();
+    applyHistorySnapshot(snap);
     addAuditEntry(`Undid: ${snap.label}`);
     updateUndoBtnUI();
     renderTable();
     showToast(`↩ Undid: ${snap.label}`);
   } catch (e) {
     showToast('⚠️ Could not undo last change');
+  }
+}
+function performRedo() {
+  if (redoStack.length === 0) return;
+  const snap = redoStack.pop();
+  try {
+    undoStack.push(captureCurrentSnapshot(snap.label));
+    if (undoStack.length > MAX_HISTORY_STEPS) undoStack.shift();
+    applyHistorySnapshot(snap);
+    addAuditEntry(`Redid: ${snap.label}`);
+    updateUndoBtnUI();
+    renderTable();
+    showToast(`↪ Redid: ${snap.label}`);
+  } catch (e) {
+    showToast('⚠️ Could not redo last change');
   }
 }
 const THEME_KEY = 'patching_schedule_theme_v527';
@@ -2570,26 +2628,13 @@ function toggleThemeMode() {
 
 
 /* ============================================================================
-   COMPACT SINGLE-ENGINEER FOCUS MODE ("MY SHIFT") (v5.28)
+   1-CLICK ENGINEER SHIFT FOCUS MODE (v5.29)
    ============================================================================ */
-const MY_SHIFT_ENG_KEY = 'patching_schedule_my_shift_eng_v528';
 let isMyShiftMode = false;
+let activeShiftEngineer = '';
 let myShiftShowAllStatus = false;
 let myShiftAllWeeks = false;
 let _preShiftSnapshot = null;
-
-function getMyShiftEngineer() {
-  try {
-    const saved = localStorage.getItem(MY_SHIFT_ENG_KEY);
-    if (saved && ['Andy', 'Don', 'Fung', 'Operator'].includes(saved)) return saved;
-  } catch (e) {}
-  return 'Fung';
-}
-
-function initMyShiftUI() {
-  const sel = document.getElementById('myShiftEngineerSelect');
-  if (sel) sel.value = getMyShiftEngineer();
-}
 
 function pickBestShiftWeek(eng, enriched, uniqueWeeks) {
   // 1. Week containing a live PATCH NOW server assigned to this engineer
@@ -2618,8 +2663,7 @@ function pickBestShiftWeek(eng, enriched, uniqueWeeks) {
   return '';
 }
 
-function applyMyShiftFilters() {
-  const eng = document.getElementById('myShiftEngineerSelect').value || getMyShiftEngineer();
+function applyMyShiftFilters(eng) {
   const { enriched, uniqueWeeks } = getSortedAndGrouped();
   const targetWk = myShiftAllWeeks ? '' : pickBestShiftWeek(eng, enriched, uniqueWeeks);
 
@@ -2636,7 +2680,13 @@ function applyMyShiftFilters() {
   document.getElementById('toggleChartsBtn').classList.remove('active');
 }
 
-function toggleMyShiftMode() {
+function toggleEngineerShiftFocus(eng) {
+  // Clicking the already-active engineer pill exits Shift Focus immediately
+  if (isMyShiftMode && activeShiftEngineer === eng) {
+    exitMyShiftMode(true);
+    return;
+  }
+  // Save previous filters only when entering Shift Focus from normal view
   if (!isMyShiftMode) {
     _preShiftSnapshot = {
       search: document.getElementById('searchInput').value,
@@ -2647,20 +2697,19 @@ function toggleMyShiftMode() {
       status: document.getElementById('filterStatus').value,
       chartsVisible: chartsVisible
     };
-    isMyShiftMode = true;
-    myShiftShowAllStatus = false;
-    myShiftAllWeeks = false;
-    applyMyShiftFilters();
-    renderTable();
-    const eng = document.getElementById('myShiftEngineerSelect').value;
-    showToast(`🎯 My Shift Focus ON (${eng})`);
-  } else {
-    exitMyShiftMode(true);
   }
+  isMyShiftMode = true;
+  activeShiftEngineer = eng;
+  myShiftShowAllStatus = false;
+  myShiftAllWeeks = false;
+  applyMyShiftFilters(eng);
+  renderTable();
+  showToast(`🎯 Shift Focus ON → ${eng}`);
 }
 
 function exitMyShiftMode(restorePrev = true) {
   isMyShiftMode = false;
+  activeShiftEngineer = '';
   if (restorePrev && _preShiftSnapshot) {
     document.getElementById('searchInput').value = _preShiftSnapshot.search || '';
     document.getElementById('filterWeek').value = _preShiftSnapshot.week || '';
@@ -2674,16 +2723,7 @@ function exitMyShiftMode(restorePrev = true) {
   }
   _preShiftSnapshot = null;
   renderTable();
-  if (restorePrev) showToast('Exited My Shift Focus Mode');
-}
-
-function onMyShiftEngineerChange(eng) {
-  try { localStorage.setItem(MY_SHIFT_ENG_KEY, eng); } catch (e) {}
-  if (isMyShiftMode) {
-    applyMyShiftFilters();
-    renderTable();
-    showToast(`🎯 Switched My Shift Focus → ${eng}`);
-  }
+  if (restorePrev) showToast('Exited Shift Focus Mode');
 }
 
 function toggleMyShiftShowAllStatus() {
@@ -2694,44 +2734,57 @@ function toggleMyShiftShowAllStatus() {
 
 function toggleMyShiftAllWeeks() {
   myShiftAllWeeks = !myShiftAllWeeks;
-  const eng = document.getElementById('myShiftEngineerSelect').value || getMyShiftEngineer();
+  const eng = activeShiftEngineer;
+  if (!eng) return;
   const { enriched, uniqueWeeks } = getSortedAndGrouped();
   document.getElementById('filterWeek').value = myShiftAllWeeks ? '' : pickBestShiftWeek(eng, enriched, uniqueWeeks);
   renderTable();
 }
 
 function updateMyShiftBanner(enriched, weekLabelMap) {
-  const capsule = document.getElementById('myShiftCapsule');
-  const toggleBtn = document.getElementById('myShiftToggleBtn');
+  const pillBtns = document.querySelectorAll('#shiftFocusPills .sf-eng-btn');
   const banner = document.getElementById('myShiftBanner');
-  if (!capsule || !toggleBtn || !banner) return;
 
-  capsule.classList.toggle('active', isMyShiftMode);
+  // Update each engineer's 1-click pill state & live pending count tooltip
+  pillBtns.forEach(btn => {
+    const eName = btn.getAttribute('data-eng');
+    const isAct = isMyShiftMode && activeShiftEngineer === eName;
+    btn.classList.toggle('active', isAct);
+    const mine = enriched.filter(s => s.by === eName);
+    const remAll = mine.filter(s => s.status !== 'Patched' && s.status !== 'Skipped').length;
+    if (isAct) {
+      const activeWk = document.getElementById('filterWeek').value;
+      const scope = mine.filter(s => !activeWk || s.weekKey === activeWk);
+      const remScope = scope.filter(s => s.status !== 'Patched' && s.status !== 'Skipped').length;
+      btn.textContent = `${eName} · ${remScope}`;
+      btn.title = `Shift Focus active for ${eName} (${remScope} pending/failed in view) — Click again to exit`;
+    } else {
+      btn.textContent = eName;
+      btn.title = `Click to focus on ${eName}'s weekend shift (${remAll} pending/failed across cycle)`;
+    }
+  });
 
-  if (!isMyShiftMode) {
-    toggleBtn.textContent = '🎯 My Shift';
+  if (!banner) return;
+  if (!isMyShiftMode || !activeShiftEngineer) {
     banner.classList.remove('visible');
     banner.innerHTML = '';
     return;
   }
 
-  const eng = document.getElementById('myShiftEngineerSelect').value || getMyShiftEngineer();
+  const eng = activeShiftEngineer;
   const activeWk = document.getElementById('filterWeek').value;
   const scope = enriched.filter(s => s.by === eng && (!activeWk || s.weekKey === activeWk));
   const patchedCnt = scope.filter(s => s.status === 'Patched').length;
   const failedCnt = scope.filter(s => s.status === 'Failed').length;
   const skippedCnt = scope.filter(s => s.status === 'Skipped').length;
   const pendingCnt = scope.length - patchedCnt - failedCnt - skippedCnt;
-  const remainingCnt = pendingCnt + failedCnt;
   const liveCnt = scope.filter(s => s.isLiveWindow).length;
   const wkLabel = activeWk ? (weekLabelMap[activeWk] || activeWk) : 'All Weeks';
-
-  toggleBtn.textContent = `🎯 My Shift · ${remainingCnt}`;
 
   banner.classList.add('visible');
   banner.innerHTML = `
     <div class="msb-left">
-      <strong style="font-size:0.8rem;">🎯 My Shift Focus: ${escapeHtml(eng)}</strong>
+      <strong style="font-size:0.8rem;">🎯 Shift Focus: ${escapeHtml(eng)}</strong>
       <span style="opacity:0.55;">|</span>
       <span style="font-weight:700;">📅 ${escapeHtml(wkLabel)}</span>
       <span class="msb-pill" style="background:#DBEAFE;color:#1E40AF;">${pendingCnt} Pending</span>
@@ -2743,10 +2796,10 @@ function updateMyShiftBanner(enriched, weekLabelMap) {
       <button type="button" class="msb-btn ${!myShiftShowAllStatus ? 'active' : ''}" onclick="toggleMyShiftShowAllStatus()" title="Toggle between remaining work (Pending + Failed) and all statuses">
         ${myShiftShowAllStatus ? '👁️ Showing All Statuses' : '⚡ Pending & Failed Only'}
       </button>
-      <button type="button" class="msb-btn ${myShiftAllWeeks ? 'active' : ''}" onclick="toggleMyShiftAllWeeks()" title="Toggle between active shift week and all weeks assigned to you">
+      <button type="button" class="msb-btn ${myShiftAllWeeks ? 'active' : ''}" onclick="toggleMyShiftAllWeeks()" title="Toggle between active shift week and all weeks assigned to this engineer">
         ${myShiftAllWeeks ? '📅 All Weeks' : '📅 Shift Week Only'}
       </button>
-      <button type="button" class="msb-exit-btn" onclick="exitMyShiftMode(true)">✕ Exit My Shift</button>
+      <button type="button" class="msb-exit-btn" onclick="exitMyShiftMode(true)">✕ Exit Focus</button>
     </div>
   `;
 }
@@ -2766,12 +2819,19 @@ document.addEventListener('keydown', (e) => {
     closeHcQuickMenu();
     return;
   }
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
-    const tag = (document.activeElement && document.activeElement.tagName || '').toLowerCase();
-    if (tag !== 'input' && tag !== 'textarea' && tag !== 'select') {
+  const tag = (document.activeElement && document.activeElement.tagName || '').toLowerCase();
+  const isEditing = (tag === 'input' || tag === 'textarea' || tag === 'select');
+  if (!isEditing && (e.ctrlKey || e.metaKey)) {
+    const k = e.key.toLowerCase();
+    if (k === 'z' && !e.shiftKey) {
       if (undoStack.length > 0) {
         e.preventDefault();
         performUndo();
+      }
+    } else if (k === 'y' || (k === 'z' && e.shiftKey)) {
+      if (redoStack.length > 0) {
+        e.preventDefault();
+        performRedo();
       }
     }
   }
@@ -2925,6 +2985,9 @@ function lockAndForgetWorkspace() {
       appState = JSON.parse(JSON.stringify(DEFAULT_DATA));
       auditLogs = [];
       selectedIds.clear();
+      undoStack = [];
+      redoStack = [];
+      updateUndoBtnUI();
       if (window.location.hash.includes('fb=')) {
         history.replaceState(null, '', window.location.pathname + window.location.search);
       }
@@ -3895,6 +3958,7 @@ function switchQuarterCycle(cycleKey) {
   appState.hcStepChecks = _hcStepChecks;
   selectedIds.clear();
   undoStack = [];
+  redoStack = [];
   updateUndoBtnUI();
   localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
   updateAuditUI();
@@ -4017,6 +4081,7 @@ function deleteOrClearCurrentCycle() {
 
 function clearAllFilters() {
   isMyShiftMode = false;
+  activeShiftEngineer = '';
   _preShiftSnapshot = null;
   document.getElementById('searchInput').value = '';
   document.getElementById('filterWeek').value = '';
@@ -6063,7 +6128,6 @@ window.addEventListener('resize', () => {
   _resizeTimer = setTimeout(applyRowHeights, 150);
 });
 applyThemeUI(false);
-initMyShiftUI();
 initColumnResizers();
 updateAuditUI();
 if (getFirebaseEndpoint()) {
