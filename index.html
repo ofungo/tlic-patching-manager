@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Windows Server Patching Schedule Manager (v5.31)</title>
+<title>Windows Server Patching Schedule Manager (v5.32)</title>
 <style>
   :root {
     --bg: #F1F5F9;
@@ -1869,7 +1869,7 @@
   <div class="header-left-group">
     <div class="title-glass-card" title="Windows Server Patching Schedule Manager — TLIC Patch Ops">
       <h1>🛡️ Windows Server Patching Schedule Manager</h1>
-      <span class="ver-pill">v5.31</span>
+      <span class="ver-pill">v5.32</span>
     </div>
     <button type="button" class="btn btn-live-pill" id="syncStatusBtn" onclick="openSyncModal()" title="Configure or inspect Firebase Real-Time Sync">
       <span id="syncDot" class="live-dot-pulse" style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#10B981;"></span>
@@ -3775,17 +3775,54 @@ function buildSuggestedTimeWindow(anchorTimeWin, maintWin) {
   return all[0];
 }
 
+function hasSingleDateDayMismatch(twStr) {
+  const lines = String(twStr || '').split(/\r?\n/);
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].trim();
+    if (!line) continue;
+    const lineSpans = parseWeekendSpans(line);
+    if (lineSpans.length === 0 || !lineSpans[0].hasExplicitDay) continue;
+    const clean = line.replace(/[–—]/g, '-');
+    let year = null, monIdx = null, day1 = null, hasRange = false;
+    const mText = clean.match(/(\d{1,2})(?:\s*-\s*(\d{1,2}))?[\s/-]+([A-Za-z]{3,9})[\s,/-]+(\d{4})/i);
+    if (mText && (mText[3].toLowerCase() in MONTHS)) {
+      day1 = parseInt(mText[1], 10);
+      hasRange = !!mText[2];
+      monIdx = MONTHS[mText[3].toLowerCase()];
+      year = parseInt(mText[4], 10);
+    } else {
+      const mIso = clean.match(/(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+      if (mIso) {
+        year = parseInt(mIso[1], 10); monIdx = parseInt(mIso[2], 10) - 1; day1 = parseInt(mIso[3], 10);
+      } else {
+        const mDmy = clean.match(/(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+        if (mDmy) {
+          day1 = parseInt(mDmy[1], 10); monIdx = parseInt(mDmy[2], 10) - 1; year = parseInt(mDmy[3], 10);
+        }
+      }
+    }
+    if (hasRange || year === null || monIdx < 0 || monIdx > 11 || day1 < 1 || day1 > 31) continue;
+    const dow = new Date(year, monIdx, day1).getDay();
+    const dateOffset = dow === 5 ? -1440 : (dow === 6 ? 0 : (dow === 0 ? 1440 : (dow === 1 ? 2880 : null)));
+    if (dateOffset !== null && dateOffset !== lineSpans[0].startOffset) return true;
+  }
+  return false;
+}
+
 function hasPendingSuggestion(srv) {
   const list = Array.isArray(srv.suggestedTwList) ? srv.suggestedTwList : (srv.suggestedTw ? [srv.suggestedTw] : []);
   if (list.length === 0) return false;
   const firstNorm = normalizeForCompare(getFirstLine(srv.timeWin));
   if (list.some(sug => normalizeForCompare(sug) === firstNorm)) return false;
-  if (list.length > 1) {
-    const timeLines = String(srv.timeWin || '').split(/\r?\n/).map(l => l.trim()).filter(l => l && parseWeekendSpans(l).length > 0);
-    if (timeLines.length > 0 && timeLines.every(tl => list.some(sug => normalizeForCompare(sug) === normalizeForCompare(tl)))) {
-      return false;
-    }
-  }
+
+  const twSpans = parseWeekendSpans(srv.timeWin);
+  // If user entered only a date (no times yet), show ⚡ to auto-fill from Maintenance Windows
+  if (twSpans.length === 0) return true;
+  // If a single date contradicts its explicit weekday name (e.g. "5 Dec 2026 - Sunday ..."), show ⚡
+  if (hasSingleDateDayMismatch(srv.timeWin)) return true;
+  // If every scheduled Time Window already falls within an allowed Maintenance Window, no correction needed
+  if (isTimeMatchingMaint(srv.maintWin, srv.timeWin)) return false;
+
   return true;
 }
 
@@ -3945,10 +3982,8 @@ function refreshNewServerSuggestion() {
   const mw = document.getElementById('newMaint').value;
   const box = document.getElementById('newTimeSuggestBox');
   const options = buildSuggestedTimeWindows(tw, mw);
-  const twNorm = normalizeForCompare(tw);
-  const alreadyMatches = options.some(o => normalizeForCompare(o) === twNorm);
   _newServerSuggestions = options;
-  if (options.length > 0 && !alreadyMatches) {
+  if (hasPendingSuggestion({ timeWin: tw, maintWin: mw, suggestedTwList: options })) {
     box.style.display = 'flex';
     box.style.flexWrap = 'wrap';
     box.style.gap = '5px';
