@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Windows Server Patching Schedule Manager (v5.32)</title>
+<title>Windows Server Patching Schedule Manager (v5.33)</title>
 <style>
   :root {
     --bg: #F1F5F9;
@@ -338,6 +338,33 @@
   body.dark-mode .tw-new-suggest-btn:hover {
     background: #0284C7;
     color: #FFFFFF;
+  }
+  body.dark-mode .rollover-preview-box {
+    background: #1B2331;
+    border-color: #3B4A62;
+  }
+  body.dark-mode .rollover-preview-row {
+    border-bottom-color: #2B384E;
+  }
+  body.dark-mode .rollover-nudge-btn {
+    background: #2C384D;
+    color: #CBD5E1;
+    border-color: #42536E;
+  }
+  body.dark-mode .rollover-nudge-btn:hover {
+    background: #0284C7;
+    color: #FFFFFF;
+    border-color: #38BDF8;
+  }
+  body.dark-mode .rollover-overwrite-warn {
+    background: #4C2A10;
+    border-color: #D97706;
+    color: #FDE68A;
+  }
+  body.dark-mode .rollover-week-pill {
+    background: #1E3A5F;
+    color: #BAE6FD;
+    border-color: #38BDF8;
   }
   body.dark-mode .reason-preset-chip {
     background: #2C384D;
@@ -1807,6 +1834,86 @@
   .form-group label { font-size: 0.76rem; font-weight: 600; color: var(--text-muted); }
   .form-group input, .form-group select, .form-group textarea { padding: 8px 10px; border: 1px solid #CBD5E1; border-radius: 6px; font-size: 0.84rem; font-family: inherit; }
   .modal-actions { margin-top: 16px; display: flex; justify-content: flex-end; gap: 8px; }
+  .rollover-preview-box {
+    border: 1px solid var(--border-light);
+    border-radius: 7px;
+    background: var(--surface-subtle);
+    margin-bottom: 10px;
+    overflow: hidden;
+  }
+  .rollover-preview-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--border-light);
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.25px;
+  }
+  .rollover-preview-list {
+    max-height: 168px;
+    overflow-y: auto;
+  }
+  .rollover-preview-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 5px 10px;
+    border-bottom: 1px solid var(--border-light);
+    font-size: 0.75rem;
+  }
+  .rollover-preview-row:last-child { border-bottom: none; }
+  .rollover-preview-map {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    min-width: 0;
+  }
+  .rollover-nudge-grp {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    flex-shrink: 0;
+  }
+  .rollover-nudge-btn {
+    border: 1px solid #CBD5E1;
+    background: #FFFFFF;
+    color: #334155;
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .rollover-nudge-btn:hover { background: #0284C7; color: #FFFFFF; border-color: #0284C7; }
+  .rollover-week-pill {
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.69rem;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: #EFF6FF;
+    color: #1D4ED8;
+    border: 1px solid #BFDBFE;
+    white-space: nowrap;
+  }
+  .rollover-overwrite-warn {
+    display: none;
+    background: #FEF3C7;
+    border: 1px solid #F59E0B;
+    color: #92400E;
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
 
   .unlock-overlay { position: fixed; inset: 0; background: linear-gradient(135deg, #0F172A 0%, #1E3A5F 55%, #0F172A 100%); display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 16px; }
   .unlock-overlay.unlocked { display: none; }
@@ -1869,7 +1976,7 @@
   <div class="header-left-group">
     <div class="title-glass-card" title="Windows Server Patching Schedule Manager — TLIC Patch Ops">
       <h1>🛡️ Windows Server Patching Schedule Manager</h1>
-      <span class="ver-pill">v5.32</span>
+      <span class="ver-pill">v5.33</span>
     </div>
     <button type="button" class="btn btn-live-pill" id="syncStatusBtn" onclick="openSyncModal()" title="Configure or inspect Firebase Real-Time Sync">
       <span id="syncDot" class="live-dot-pulse" style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#10B981;"></span>
@@ -2289,33 +2396,61 @@
   </div>
 </div>
 
-<!-- Next Quarter Cycle Rollover Modal -->
+<!-- Next Quarter Cycle Rollover Modal (Enhanced v5.33) -->
 <div class="modal-backdrop" id="rolloverModal" style="z-index:1230;" onclick="if(event.target===this) closeRolloverModal()">
-  <div class="modal" style="width:520px;">
+  <div class="modal" style="width:620px;max-height:92vh;overflow-y:auto;">
     <h3 style="margin-bottom:6px;">🚀 Rollover / Clone Schedule to Next Quarter</h3>
-    <p style="margin:0 0 12px;font-size:0.81rem;color:var(--text-muted);line-height:1.45;">
-      Create a brand-new quarterly cycle (e.g. <strong>2027 Q1</strong>) from your current <strong><span id="rolloverSourceCount">0</span> servers</strong> while keeping <strong><span id="rolloverSourceName">2026 Q4</span></strong> archived and accessible anytime in the top dropdown.
+    <p style="margin:0 0 10px;font-size:0.8rem;color:var(--text-muted);line-height:1.45;">
+      Create a new quarterly cycle from <strong><span id="rolloverSourceName">2026 Q4</span></strong> (<strong><span id="rolloverSourceCount">0</span> servers</strong>) while keeping the current cycle archived in the dropdown.
     </p>
 
     <div class="form-grid" style="margin-bottom:10px;">
       <div class="form-group">
         <label>Target Quarter Name *</label>
-        <input type="text" id="rolloverTargetLabel" value="2027 Q1" placeholder="e.g. 2027 Q1" />
+        <input type="text" id="rolloverTargetLabel" value="2027 Q1" placeholder="e.g. 2027 Q1" oninput="updateRolloverPreview()" />
       </div>
       <div class="form-group">
         <label>Date Shift Strategy</label>
-        <select id="rolloverDateMode">
+        <select id="rolloverDateMode" onchange="onRolloverModeChange()">
+          <option value="start_date">Pick Start Date of 1st Week (Auto-Shift All Batches)</option>
           <option value="shift13w">Auto-Shift +13 Weeks (+91 Days, keeps Sat/Sun)</option>
-          <option value="clear_tw">Clear Time Windows (Set to TBD for fresh planning)</option>
+          <option value="clear_tw">Clear Time Windows (Set to TBC for fresh planning)</option>
           <option value="keep_tw">Keep Exact Same Time Windows</option>
         </select>
       </div>
     </div>
 
-    <div style="background:var(--surface-subtle);border:1px solid var(--border-light);border-radius:7px;padding:10px 12px;margin-bottom:12px;display:flex;flex-direction:column;gap:7px;font-size:0.8rem;">
+    <div id="rolloverOverwriteWarn" class="rollover-overwrite-warn"></div>
+
+    <div id="rolloverStartDateRow" class="form-grid" style="margin-bottom:10px;">
+      <div class="form-group">
+        <label style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+          <span>1st Week Start Date (Snaps to Weekend)</span>
+          <span id="rolloverFirstWeekBadge" class="rollover-week-pill"></span>
+        </label>
+        <input type="date" id="rolloverFirstWeekDate" onchange="resetRolloverNudges();updateRolloverPreview()" />
+      </div>
+      <div class="form-group">
+        <label>Batch Spacing Mode</label>
+        <select id="rolloverSpacingMode" onchange="resetRolloverNudges();updateRolloverPreview()">
+          <option value="preserve_gaps">Preserve original week gaps</option>
+          <option value="consecutive">Consecutive weekends (+1 week apart)</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="rolloverPreviewWrap" class="rollover-preview-box">
+      <div class="rollover-preview-hdr">
+        <span>📅 Weekly Batch Shift Preview (Click -1w / +1w to skip holidays)</span>
+        <button type="button" id="rolloverResetNudgeBtn" class="rollover-nudge-btn" style="display:none;" onclick="resetRolloverNudges();updateRolloverPreview()">↺ Reset Nudges</button>
+      </div>
+      <div id="rolloverPreviewList" class="rollover-preview-list"></div>
+    </div>
+
+    <div style="background:var(--surface-subtle);border:1px solid var(--border-light);border-radius:7px;padding:9px 12px;margin-bottom:12px;display:flex;flex-direction:column;gap:6px;font-size:0.79rem;">
       <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
         <input type="checkbox" id="rolloverResetStatus" checked />
-        <span>Reset <strong>Status</strong> to blank (Pending) for all cloned servers</span>
+        <span>Reset <strong>Status</strong> to blank (Pending), Status Reasons &amp; Health Check Passed flags</span>
       </label>
       <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
         <input type="checkbox" id="rolloverKeepEngineers" checked />
@@ -2325,11 +2460,23 @@
         <input type="checkbox" id="rolloverClearRemarks2" checked />
         <span>Clear temporary execution notes in <strong>Remarks</strong> (keep permanent notes in SOP Notes)</span>
       </label>
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+        <input type="checkbox" id="rolloverExcludeSkipped" onchange="updateRolloverPreview()" />
+        <span>Exclude <strong>Skipped</strong> servers (e.g., decommissioned / retired hosts)</span>
+      </label>
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+        <input type="checkbox" id="rolloverDeduplicate" onchange="updateRolloverPreview()" />
+        <span>Auto-deduplicate repeated <strong>Hostnames</strong> (keep 1st occurrence per host)</span>
+      </label>
+      <label id="rolloverFilteredOnlyWrap" style="display:none;align-items:center;gap:8px;cursor:pointer;">
+        <input type="checkbox" id="rolloverFilteredOnly" onchange="updateRolloverPreview()" />
+        <span id="rolloverFilteredOnlyLabel">Clone only currently filtered rows</span>
+      </label>
     </div>
 
     <div class="modal-actions">
-      <button type="button" class="btn btn-secondary"  onclick="closeRolloverModal()">Cancel</button>
-      <button type="button" class="btn btn-primary" onclick="executeQuarterRollover()">✨ Create New Quarter Cycle</button>
+      <button type="button" class="btn btn-secondary" onclick="closeRolloverModal()">Cancel</button>
+      <button type="button" class="btn btn-primary" id="rolloverCreateBtn" onclick="executeQuarterRollover()">✨ Create New Quarter Cycle</button>
     </div>
   </div>
 </div>
@@ -3759,7 +3906,11 @@ function buildSuggestedTimeWindow(anchorTimeWin, maintWin) {
   if (twSpans.length > 0 && mwSpans.length === all.length) {
     const tw0 = twSpans[0];
     // 1. Prefer a maintenance window that already contains the scheduled time window
-    const containedIdx = mwSpans.findIndex(m => tw0.startMin >= m.startMin && tw0.endMin <= m.endMin);
+    const containedIdx = mwSpans.findIndex(m =>
+      !tw0.endToken
+        ? (m.endMin > m.startMin ? (tw0.startMin >= m.startMin && tw0.startMin < m.endMin) : (tw0.startMin >= m.startMin && tw0.startMin <= m.endMin))
+        : (tw0.startMin >= m.startMin && tw0.endMin <= m.endMin)
+    );
     if (containedIdx !== -1) return all[containedIdx];
     // 2. Prefer a maintenance window on the same day of week (closest start time)
     let bestSameDayIdx = -1;
@@ -3818,6 +3969,8 @@ function hasPendingSuggestion(srv) {
   const twSpans = parseWeekendSpans(srv.timeWin);
   // If user entered only a date (no times yet), show ⚡ to auto-fill from Maintenance Windows
   if (twSpans.length === 0) return true;
+  // If any scheduled Time Window only has a start time (missing end time), show ⚡ so user can 1-click complete it
+  if (twSpans.some(sp => !sp.endToken)) return true;
   // If a single date contradicts its explicit weekday name (e.g. "5 Dec 2026 - Sunday ..."), show ⚡
   if (hasSingleDateDayMismatch(srv.timeWin)) return true;
   // If every scheduled Time Window already falls within an allowed Maintenance Window, no correction needed
@@ -4006,7 +4159,15 @@ function isTimeMatchingMaint(maintWin, timeWin) {
 
   if (mwSpans.length > 0 && twSpans.length > 0) {
     return twSpans.every(twSpan =>
-      mwSpans.some(mwSpan => twSpan.startMin >= mwSpan.startMin && twSpan.endMin <= mwSpan.endMin)
+      mwSpans.some(mwSpan => {
+        if (!twSpan.endToken) {
+          // Start-time-only entry: no end-time check — pass whenever start time falls within the Maintenance Window
+          return mwSpan.endMin > mwSpan.startMin
+            ? (twSpan.startMin >= mwSpan.startMin && twSpan.startMin < mwSpan.endMin)
+            : (twSpan.startMin >= mwSpan.startMin && twSpan.startMin <= mwSpan.endMin);
+        }
+        return twSpan.startMin >= mwSpan.startMin && twSpan.endMin <= mwSpan.endMin;
+      })
     );
   }
   return true;
@@ -4406,43 +4567,350 @@ function switchQuarterCycle(cycleKey) {
   renderTable();
   showToast(`📆 Switched to ${appState.cycles[cycleKey].label}`);
 }
+let _rolloverWeekNudges = {};
+
+function formatUtcDateInput(utcDate) {
+  const y = utcDate.getUTCFullYear();
+  const m = String(utcDate.getUTCMonth() + 1).padStart(2, '0');
+  const d = String(utcDate.getUTCDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+function parseIsoWeekKey(wk) {
+  const m = String(wk || '').match(/^(\d{4})-W(\d{2})$/);
+  if (!m || wk === '9999-W99') return null;
+  return { isoYear: parseInt(m[1], 10), isoWeek: parseInt(m[2], 10) };
+}
+function getRolloverSourceList() {
+  const all = appState.servers || [];
+  const filteredOnlyEl = document.getElementById('rolloverFilteredOnly');
+  const exclSkipEl = document.getElementById('rolloverExcludeSkipped');
+  const dedupEl = document.getElementById('rolloverDeduplicate');
+  const visIds = new Set(window._lastFilteredIds || []);
+  const hasFilter = visIds.size > 0 && visIds.size < all.length;
+
+  let list = (hasFilter && filteredOnlyEl && filteredOnlyEl.checked)
+    ? all.filter(s => visIds.has(s.id))
+    : all.slice();
+
+  if (exclSkipEl && exclSkipEl.checked) {
+    list = list.filter(s => s.status !== 'Skipped');
+  }
+  if (dedupEl && dedupEl.checked) {
+    const seen = new Set();
+    list = list.filter(s => {
+      const hNorm = String(s.hostname || '').split('(')[0].trim().toUpperCase();
+      if (!hNorm) return true;
+      if (seen.has(hNorm)) return false;
+      seen.add(hNorm);
+      return true;
+    });
+  }
+  return list;
+}
+function computeRolloverWeekPlan(sourceList) {
+  const mode = document.getElementById('rolloverDateMode').value;
+  const spacing = (document.getElementById('rolloverSpacingMode') || {}).value || 'preserve_gaps';
+  const dateInputVal = (document.getElementById('rolloverFirstWeekDate') || {}).value || '';
+
+  const weekBuckets = {};
+  sourceList.forEach(s => {
+    const meta = parseTimeWindowMeta(s.timeWin);
+    if (!weekBuckets[meta.weekKey]) {
+      weekBuckets[meta.weekKey] = {
+        weekKey: meta.weekKey,
+        isoYear: meta.isoYear,
+        isoWeek: meta.isoWeek,
+        shortWeek: meta.shortWeek,
+        weekLabel: meta.weekLabel,
+        count: 0
+      };
+    }
+    weekBuckets[meta.weekKey].count++;
+  });
+
+  const sortedKeys = Object.keys(weekBuckets).sort();
+  const datedKeys = sortedKeys.filter(k => k !== '9999-W99');
+
+  let targetFirstSat = null;
+  let targetFirstInfo = null;
+  if (dateInputVal) {
+    const parts = dateInputVal.split('-').map(Number);
+    if (parts.length === 3 && parts[0] > 1999) {
+      const info = getISOWeekInfo(new Date(parts[0], parts[1] - 1, parts[2]));
+      targetFirstInfo = info;
+      targetFirstSat = getWeekendDatesFromISO(info.isoYear, info.isoWeek).sat;
+    }
+  }
+
+  let sourceFirstSat = null;
+  if (datedKeys.length > 0) {
+    const firstP = parseIsoWeekKey(datedKeys[0]);
+    if (firstP) sourceFirstSat = getWeekendDatesFromISO(firstP.isoYear, firstP.isoWeek).sat;
+  }
+
+  const deltaByWeek = {};
+  const rows = [];
+  datedKeys.forEach((wk, idx) => {
+    const b = weekBuckets[wk];
+    const srcSat = getWeekendDatesFromISO(b.isoYear, b.isoWeek).sat;
+    const nudge = _rolloverWeekNudges[wk] || 0;
+    let baseDelta = 0;
+    if (mode === 'shift13w') {
+      baseDelta = 13;
+    } else if (mode === 'start_date' && targetFirstSat && sourceFirstSat) {
+      if (spacing === 'consecutive') {
+        const desiredSatMs = targetFirstSat.getTime() + idx * 7 * 86400000;
+        baseDelta = Math.round((desiredSatMs - srcSat.getTime()) / (7 * 86400000));
+      } else {
+        baseDelta = Math.round((targetFirstSat.getTime() - sourceFirstSat.getTime()) / (7 * 86400000));
+      }
+    }
+    const totalDelta = baseDelta + nudge;
+    deltaByWeek[wk] = totalDelta;
+
+    const tgtSat = new Date(srcSat.getTime() + totalDelta * 7 * 86400000);
+    const tgtInfo = getISOWeekInfo(new Date(tgtSat.getUTCFullYear(), tgtSat.getUTCMonth(), tgtSat.getUTCDate()));
+    const tgtWkPad = String(tgtInfo.isoWeek).padStart(2, '0');
+    const tgtRange = formatWeekendRange(tgtInfo.isoYear, tgtInfo.isoWeek);
+    rows.push({
+      weekKey: wk,
+      sourceShort: b.shortWeek,
+      sourceRange: formatWeekendRange(b.isoYear, b.isoWeek),
+      targetShort: `W${tgtWkPad}`,
+      targetRange: tgtRange,
+      count: b.count,
+      nudge,
+      totalDelta,
+      isTbc: false
+    });
+  });
+
+  if (weekBuckets['9999-W99']) {
+    rows.push({
+      weekKey: '9999-W99',
+      sourceShort: 'TBC',
+      sourceRange: 'Undated / TBC',
+      targetShort: 'TBC',
+      targetRange: 'Kept as TBC',
+      count: weekBuckets['9999-W99'].count,
+      nudge: 0,
+      totalDelta: 0,
+      isTbc: true
+    });
+  }
+
+  return { rows, deltaByWeek, targetFirstInfo };
+}
+function resetRolloverNudges() {
+  _rolloverWeekNudges = {};
+}
+function nudgeRolloverWeek(wk, delta) {
+  _rolloverWeekNudges[wk] = (_rolloverWeekNudges[wk] || 0) + delta;
+  if (_rolloverWeekNudges[wk] === 0) delete _rolloverWeekNudges[wk];
+  updateRolloverPreview();
+}
+function onRolloverModeChange() {
+  resetRolloverNudges();
+  updateRolloverPreview();
+}
+function updateRolloverPreview() {
+  const mode = document.getElementById('rolloverDateMode').value;
+  const startRow = document.getElementById('rolloverStartDateRow');
+  const prevWrap = document.getElementById('rolloverPreviewWrap');
+  const badgeEl = document.getElementById('rolloverFirstWeekBadge');
+  const listEl = document.getElementById('rolloverPreviewList');
+  const resetBtn = document.getElementById('rolloverResetNudgeBtn');
+  const warnEl = document.getElementById('rolloverOverwriteWarn');
+  const createBtn = document.getElementById('rolloverCreateBtn');
+
+  if (startRow) startRow.style.display = mode === 'start_date' ? 'grid' : 'none';
+  if (prevWrap) prevWrap.style.display = (mode === 'start_date' || mode === 'shift13w') ? 'block' : 'none';
+
+  const sourceList = getRolloverSourceList();
+  const { rows, targetFirstInfo } = computeRolloverWeekPlan(sourceList);
+
+  if (badgeEl) {
+    if (targetFirstInfo) {
+      const wkPad = String(targetFirstInfo.isoWeek).padStart(2, '0');
+      badgeEl.textContent = `W${wkPad} · ${formatWeekendRange(targetFirstInfo.isoYear, targetFirstInfo.isoWeek)}`;
+      badgeEl.style.display = 'inline-flex';
+    } else {
+      badgeEl.style.display = 'none';
+    }
+  }
+
+  const hasNudges = Object.keys(_rolloverWeekNudges).length > 0;
+  if (resetBtn) resetBtn.style.display = hasNudges ? 'inline-block' : 'none';
+
+  if (listEl && (mode === 'start_date' || mode === 'shift13w')) {
+    if (rows.length === 0) {
+      listEl.innerHTML = '<div style="padding:10px;text-align:center;color:var(--text-muted);font-size:0.75rem;">No servers match the selected cloning filters.</div>';
+    } else {
+      listEl.innerHTML = rows.map(r => {
+        if (r.isTbc) {
+          return `<div class="rollover-preview-row">
+            <div class="rollover-preview-map"><strong>${r.sourceShort}</strong> <span style="color:var(--text-muted);">(${r.count} svrs)</span> <span>→</span> <span style="color:var(--text-muted);">${r.targetRange}</span></div>
+          </div>`;
+        }
+        const nudgeTag = r.nudge !== 0
+          ? `<span class="smart-tag tag-warn" style="margin-left:2px;">${r.nudge > 0 ? '+' : ''}${r.nudge}w</span>`
+          : '';
+        return `<div class="rollover-preview-row">
+          <div class="rollover-preview-map">
+            <strong>${r.sourceShort}</strong> <span style="color:var(--text-muted);">${escapeHtml(r.sourceRange)}</span>
+            <span style="color:var(--text-muted);font-size:0.69rem;">(${r.count})</span>
+            <span style="font-weight:800;color:var(--accent);">→</span>
+            <strong>${r.targetShort}</strong> <span>${escapeHtml(r.targetRange)}</span>${nudgeTag}
+          </div>
+          <div class="rollover-nudge-grp">
+            <button type="button" class="rollover-nudge-btn" onclick="nudgeRolloverWeek('${r.weekKey}', -1)" title="Move this batch 1 week earlier">-1w</button>
+            <button type="button" class="rollover-nudge-btn" onclick="nudgeRolloverWeek('${r.weekKey}', 1)" title="Move this batch 1 week later (e.g. skip public holiday)">+1w</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+  }
+
+  const targetLabel = (document.getElementById('rolloverTargetLabel').value || '').trim();
+  const targetKey = targetLabel ? sanitizePathSegment(targetLabel.replace(/\s+/g, '_')) : '';
+  const existingCycle = targetKey && appState.cycles && appState.cycles[targetKey];
+  if (warnEl) {
+    if (existingCycle) {
+      const exCnt = (existingCycle.servers || []).length;
+      warnEl.textContent = `⚠️ Cycle "${existingCycle.label}" already exists (${exCnt} servers) — rename Target Quarter Name or confirm overwrite on create.`;
+      warnEl.style.display = 'block';
+    } else {
+      warnEl.style.display = 'none';
+    }
+  }
+  if (createBtn) {
+    createBtn.textContent = existingCycle
+      ? `⚠️ Overwrite "${targetLabel}" (${sourceList.length} servers)`
+      : `✨ Create Cycle (${sourceList.length} servers)`;
+  }
+}
+
 function openRolloverModal() {
   ensureCyclesStructure();
+  _rolloverWeekNudges = {};
   const cur = appState.cycles[appState.activeCycle];
+  const allServers = cur.servers || [];
   document.getElementById('rolloverSourceName').textContent = cur.label;
-  document.getElementById('rolloverSourceCount').textContent = (cur.servers || []).length;
+  document.getElementById('rolloverSourceCount').textContent = allServers.length;
   const m = cur.label.match(/(\d{4})\s*Q([1-4])/i);
   if (m) {
     let yr = parseInt(m[1], 10), q = parseInt(m[2], 10) + 1;
     if (q > 4) { q = 1; yr += 1; }
     document.getElementById('rolloverTargetLabel').value = `${yr} Q${q}`;
   }
+
+  // Default 1st Week Start Date to +13 weeks (Saturday) after current cycle's earliest dated batch
+  const datedWeeks = [...new Set(allServers.map(s => parseTimeWindowMeta(s.timeWin).weekKey))]
+    .filter(k => k !== '9999-W99')
+    .sort();
+  let defaultFirstSat;
+  if (datedWeeks.length > 0) {
+    const p = parseIsoWeekKey(datedWeeks[0]);
+    const srcSat = getWeekendDatesFromISO(p.isoYear, p.isoWeek).sat;
+    defaultFirstSat = new Date(srcSat.getTime() + 13 * 7 * 86400000);
+  } else {
+    const now = new Date();
+    const info = getISOWeekInfo(now);
+    defaultFirstSat = getWeekendDatesFromISO(info.isoYear, info.isoWeek).sat;
+  }
+  document.getElementById('rolloverFirstWeekDate').value = formatUtcDateInput(defaultFirstSat);
+  document.getElementById('rolloverDateMode').value = 'start_date';
+  document.getElementById('rolloverSpacingMode').value = 'preserve_gaps';
+  document.getElementById('rolloverExcludeSkipped').checked = false;
+  document.getElementById('rolloverDeduplicate').checked = false;
+
+  const visCount = (window._lastFilteredIds || []).length;
+  const filtWrap = document.getElementById('rolloverFilteredOnlyWrap');
+  const filtCb = document.getElementById('rolloverFilteredOnly');
+  const filtLbl = document.getElementById('rolloverFilteredOnlyLabel');
+  if (filtWrap && filtCb && filtLbl) {
+    if (visCount > 0 && visCount < allServers.length) {
+      filtWrap.style.display = 'flex';
+      filtCb.checked = false;
+      filtLbl.innerHTML = `Clone only currently filtered rows (<strong>${visCount}</strong> of ${allServers.length} servers)`;
+    } else {
+      filtWrap.style.display = 'none';
+      filtCb.checked = false;
+    }
+  }
+
+  updateRolloverPreview();
   document.getElementById('rolloverModal').classList.add('open');
 }
 function closeRolloverModal() { document.getElementById('rolloverModal').classList.remove('open'); }
 function shiftTimeWindowByWeeks(twStr, weeksToAdd) {
   const s = String(twStr || '').trim();
   if (!s) return '';
+  if (!weeksToAdd) return s;
   const daysDelta = weeksToAdd * 7;
-  const rx = /(\d{1,2})(?:\s*-\s*(\d{1,2}))?[\s/-]+([A-Za-z]{3,9})[\s,/-]+(\d{4})(.*)/i;
+  const rxCrossMon = /(\d{1,2})\s+([A-Za-z]{3,9})(?:\s+(\d{4}))?\s*-\s*(\d{1,2})\s+([A-Za-z]{3,9})[\s,/-]+(\d{4})(.*)/i;
+  const rxText = /(\d{1,2})(?:\s*-\s*(\d{1,2}))?[\s/-]+([A-Za-z]{3,9})[\s,/-]+(\d{4})(.*)/i;
+  const rxIso = /(\d{4})([-/.])(\d{1,2})\2(\d{1,2})(.*)/;
+  const rxDmy = /(\d{1,2})([-/.])(\d{1,2})\2(\d{4})(.*)/;
+
+  const formatShiftedRange = (startUtc, endUtc, tail) => {
+    const newD1 = startUtc.getUTCDate(), newMon1 = MONTH_NAMES[startUtc.getUTCMonth()], newYr1 = startUtc.getUTCFullYear();
+    if (!endUtc) return `${newD1} ${newMon1} ${newYr1}${tail}`;
+    const newD2 = endUtc.getUTCDate(), newMon2 = MONTH_NAMES[endUtc.getUTCMonth()], newYr2 = endUtc.getUTCFullYear();
+    if (newMon1 === newMon2 && newYr1 === newYr2) return `${newD1}-${newD2} ${newMon1} ${newYr1}${tail}`;
+    if (newYr1 === newYr2) return `${newD1} ${newMon1}-${newD2} ${newMon2} ${newYr2}${tail}`;
+    return `${newD1} ${newMon1} ${newYr1}-${newD2} ${newMon2} ${newYr2}${tail}`;
+  };
+
   const shiftLine = (line, isFirst) => {
     const trimmed = line.trim();
     if (!trimmed) return '';
-    const m = trimmed.match(rx);
-    if (!m) return isFirst ? trimmed + ' (Next Qtr)' : trimmed;
-    const d1 = parseInt(m[1], 10), d2 = m[2] ? parseInt(m[2], 10) : null, monKey = m[3].toLowerCase(), yr = parseInt(m[4], 10), tail = m[5] || '';
-    if (!(monKey in MONTHS)) return trimmed;
-    const baseDate = new Date(Date.UTC(yr, MONTHS[monKey], d1));
-    baseDate.setUTCDate(baseDate.getUTCDate() + daysDelta);
-    const newD1 = baseDate.getUTCDate(), newMon = MONTH_NAMES[baseDate.getUTCMonth()], newYr = baseDate.getUTCFullYear();
-    if (d2 !== null) {
-      const endDate = new Date(Date.UTC(yr, MONTHS[monKey], d2));
-      endDate.setUTCDate(endDate.getUTCDate() + daysDelta);
-      const newD2 = endDate.getUTCDate(), endMon = MONTH_NAMES[endDate.getUTCMonth()], endYr = endDate.getUTCFullYear();
-      if (newMon === endMon && newYr === endYr) return `${newD1}-${newD2} ${newMon} ${newYr}${tail}`;
-      return `${newD1} ${newMon}-${newD2} ${endMon} ${endYr}${tail}`;
+    const norm = trimmed.replace(/[–—]/g, '-');
+
+    const mCross = norm.match(rxCrossMon);
+    if (mCross && (mCross[2].toLowerCase() in MONTHS) && (mCross[5].toLowerCase() in MONTHS)) {
+      const d1 = parseInt(mCross[1], 10), m1 = MONTHS[mCross[2].toLowerCase()];
+      const d2 = parseInt(mCross[4], 10), m2 = MONTHS[mCross[5].toLowerCase()];
+      const yr2 = parseInt(mCross[6], 10);
+      const yr1 = mCross[3] ? parseInt(mCross[3], 10) : (m1 > m2 ? yr2 - 1 : yr2);
+      const tail = mCross[7] || '';
+      const startUtc = new Date(Date.UTC(yr1, m1, d1));
+      startUtc.setUTCDate(startUtc.getUTCDate() + daysDelta);
+      const endUtc = new Date(Date.UTC(yr2, m2, d2));
+      endUtc.setUTCDate(endUtc.getUTCDate() + daysDelta);
+      return formatShiftedRange(startUtc, endUtc, tail);
     }
-    return `${newD1} ${newMon} ${newYr}${tail}`;
+
+    const mText = norm.match(rxText);
+    if (mText && (mText[3].toLowerCase() in MONTHS)) {
+      const d1 = parseInt(mText[1], 10), d2 = mText[2] ? parseInt(mText[2], 10) : null;
+      const monIdx = MONTHS[mText[3].toLowerCase()], yr = parseInt(mText[4], 10), tail = mText[5] || '';
+      const startUtc = new Date(Date.UTC(yr, monIdx, d1));
+      startUtc.setUTCDate(startUtc.getUTCDate() + daysDelta);
+      let endUtc = null;
+      if (d2 !== null) {
+        endUtc = new Date(Date.UTC(yr, monIdx, d2));
+        if (d2 < d1) endUtc.setUTCMonth(endUtc.getUTCMonth() + 1);
+        endUtc.setUTCDate(endUtc.getUTCDate() + daysDelta);
+      }
+      return formatShiftedRange(startUtc, endUtc, tail);
+    }
+
+    const mIso = norm.match(rxIso);
+    if (mIso) {
+      const sep = mIso[2], dt = new Date(Date.UTC(parseInt(mIso[1], 10), parseInt(mIso[3], 10) - 1, parseInt(mIso[4], 10)));
+      dt.setUTCDate(dt.getUTCDate() + daysDelta);
+      return `${dt.getUTCFullYear()}${sep}${String(dt.getUTCMonth() + 1).padStart(2, '0')}${sep}${String(dt.getUTCDate()).padStart(2, '0')}${mIso[5] || ''}`;
+    }
+
+    const mDmy = norm.match(rxDmy);
+    if (mDmy) {
+      const sep = mDmy[2], dt = new Date(Date.UTC(parseInt(mDmy[4], 10), parseInt(mDmy[3], 10) - 1, parseInt(mDmy[1], 10)));
+      dt.setUTCDate(dt.getUTCDate() + daysDelta);
+      return `${String(dt.getUTCDate()).padStart(2, '0')}${sep}${String(dt.getUTCMonth() + 1).padStart(2, '0')}${sep}${dt.getUTCFullYear()}${mDmy[5] || ''}`;
+    }
+
+    return isFirst ? trimmed + ' (Next Qtr)' : trimmed;
   };
   return s.split(/\r?\n/).map((line, idx) => shiftLine(line, idx === 0)).filter(Boolean).join('\n');
 }
@@ -4452,40 +4920,76 @@ function executeQuarterRollover() {
   if (!targetLabel) { showToast('⚠️ Please enter a Target Quarter Name'); return; }
   const targetKey = sanitizePathSegment(targetLabel.replace(/\s+/g, '_'));
   const dateMode = document.getElementById('rolloverDateMode').value;
-  const resetStatus = document.getElementById('rolloverResetStatus').checked;
-  const keepEngineers = document.getElementById('rolloverKeepEngineers').checked;
-  const clearRem2 = document.getElementById('rolloverClearRemarks2').checked;
+  if (dateMode === 'start_date' && !document.getElementById('rolloverFirstWeekDate').value) {
+    showToast('⚠️ Please pick a Start Date for the 1st Week');
+    return;
+  }
 
-  const clonedServers = (appState.servers || []).map((srv, idx) => {
-    let nextTw = srv.timeWin;
-    if (dateMode === 'shift13w') nextTw = shiftTimeWindowByWeeks(srv.timeWin, 13);
-    else if (dateMode === 'clear_tw') nextTw = 'TBC - ' + targetLabel;
-    return {
-      ...JSON.parse(JSON.stringify(srv)),
-      id: idx + 1, timeWin: nextTw,
-      status: resetStatus ? '' : srv.status,
-      statusReason: resetStatus ? '' : (srv.statusReason || ''),
-      hcPassed: resetStatus ? [] : (Array.isArray(srv.hcPassed) ? srv.hcPassed : []),
-      by: keepEngineers ? srv.by : '',
-      remarks2: clearRem2 ? '' : srv.remarks2
+  const runClone = () => {
+    const resetStatus = document.getElementById('rolloverResetStatus').checked;
+    const keepEngineers = document.getElementById('rolloverKeepEngineers').checked;
+    const clearRem2 = document.getElementById('rolloverClearRemarks2').checked;
+    const sourceList = getRolloverSourceList();
+    const { deltaByWeek } = computeRolloverWeekPlan(sourceList);
+
+    const clonedServers = sourceList.map((srv, idx) => {
+      let nextTw = srv.timeWin;
+      if (dateMode === 'start_date' || dateMode === 'shift13w') {
+        const meta = parseTimeWindowMeta(srv.timeWin);
+        if (meta.weekKey !== '9999-W99') {
+          const wDelta = (meta.weekKey in deltaByWeek) ? deltaByWeek[meta.weekKey] : 13;
+          nextTw = shiftTimeWindowByWeeks(srv.timeWin, wDelta);
+        }
+      } else if (dateMode === 'clear_tw') {
+        nextTw = 'TBC - ' + targetLabel;
+      }
+      return {
+        ...JSON.parse(JSON.stringify(srv)),
+        id: idx + 1,
+        timeWin: nextTw,
+        status: resetStatus ? '' : srv.status,
+        statusReason: resetStatus ? '' : (srv.statusReason || ''),
+        hcPassed: resetStatus ? [] : (Array.isArray(srv.hcPassed) ? srv.hcPassed : []),
+        by: keepEngineers ? srv.by : '',
+        remarks2: clearRem2 ? '' : srv.remarks2
+      };
+    });
+
+    appState.cycles[targetKey] = {
+      label: targetLabel,
+      servers: clonedServers,
+      hcStepChecks: {},
+      auditLogs: [{ ts: new Date().toLocaleDateString('en-GB', { day:'2-digit', month:'short' }), msg: `Created ${targetLabel} cycle by cloning ${clonedServers.length} servers` }]
     };
-  });
-
-  appState.cycles[targetKey] = {
-    label: targetLabel,
-    servers: clonedServers,
-    auditLogs: [{ ts: new Date().toLocaleDateString('en-GB', { day:'2-digit', month:'short' }), msg: `Created ${targetLabel} cycle by cloning ${clonedServers.length} servers` }]
+    appState.activeCycle = targetKey;
+    appState.servers = clonedServers;
+    auditLogs = appState.cycles[targetKey].auditLogs;
+    _hcStepChecks = {};
+    appState.hcStepChecks = _hcStepChecks;
+    selectedIds.clear();
+    undoStack = [];
+    redoStack = [];
+    updateUndoBtnUI();
+    saveState();
+    updateAuditUI();
+    updateCycleSelectorUI();
+    closeRolloverModal();
+    renderTable();
+    showToast(`✨ Created ${targetLabel} with ${clonedServers.length} servers!`);
   };
-  appState.activeCycle = targetKey;
-  appState.servers = clonedServers;
-  auditLogs = appState.cycles[targetKey].auditLogs;
-  selectedIds.clear();
-  saveState();
-  updateAuditUI();
-  updateCycleSelectorUI();
-  closeRolloverModal();
-  renderTable();
-  showToast(`✨ Created ${targetLabel} with ${clonedServers.length} servers!`);
+
+  if (appState.cycles[targetKey]) {
+    const existing = appState.cycles[targetKey];
+    showCustomConfirm(
+      `Overwrite Existing Cycle "${existing.label}"?`,
+      `"${existing.label}" already exists with ${(existing.servers || []).length} servers. Replace it with the newly cloned schedule?`,
+      `Overwrite "${existing.label}"`,
+      '#D97706',
+      runClone
+    );
+    return;
+  }
+  runClone();
 }
 function deleteOrClearCurrentCycle() {
   ensureCyclesStructure();
