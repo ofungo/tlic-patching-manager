@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Windows Server Patching Schedule Manager (v5.34)</title>
+<title>Windows Server Patching Schedule Manager (v5.35)</title>
 <style>
   :root {
     --bg: #F1F5F9;
@@ -1946,6 +1946,23 @@
     align-items: center;
   }
   .hc-open-mini:hover { background: #0369A1; }
+  .hc-open-mini.hc-open-remaining {
+    background: #D97706;
+    border-color: #FBBF24;
+    color: #FFFFFF;
+  }
+  .hc-open-mini.hc-open-remaining:hover { background: #B45309; }
+  .hc-popup-warn {
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 0.68rem;
+    line-height: 1.38;
+    color: #FDE68A;
+    background: rgba(217, 119, 6, 0.22);
+    border: 1px solid rgba(251, 191, 36, 0.45);
+    border-radius: 4px;
+    padding: 4px 7px;
+    margin-bottom: 3px;
+  }
 
   .del-btn { background: transparent; border: none; color: #94A3B8; cursor: pointer; font-size: 0.85rem; padding: 2px 4px; border-radius: 4px; }
   .del-btn:hover { background: #FEE2E2; color: #DC2626; }
@@ -2147,7 +2164,7 @@
   <div class="header-left-group">
     <div class="title-glass-card" title="Windows Server Patching Schedule Manager — TLIC Patch Ops">
       <h1>🛡️ Windows Server Patching Schedule Manager</h1>
-      <span class="ver-pill">v5.34</span>
+      <span class="ver-pill">v5.35</span>
     </div>
     <button type="button" class="btn btn-live-pill" id="syncStatusBtn" onclick="openSyncModal()" title="Configure or inspect Firebase Real-Time Sync">
       <span id="syncDot" class="live-dot-pulse" style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#10B981;"></span>
@@ -7077,11 +7094,53 @@ function setAllHcStepsChecked(procCode, checkVal) {
 }
 
 function openAllStepUrls(btnEl) {
-  const raw = btnEl.getAttribute('data-open-urls') || '';
-  const urls = raw.split('\n').map(u => u.trim()).filter(u => /^https?:\/\//i.test(u));
-  if (!urls.length) return;
-  urls.forEach(u => window.open(u, '_blank', 'noopener,noreferrer'));
-  showToast(`↗ Opening ${urls.length} URLs in new tabs (allow popups if prompted)`);
+  const allRaw = btnEl.getAttribute('data-open-urls') || '';
+  const allUrls = allRaw.split(/\|\||\r?\n/).map(u => u.trim()).filter(u => /^https?:\/\//i.test(u));
+  const remRaw = btnEl.getAttribute('data-remaining-urls') || '';
+  const targetUrls = remRaw
+    ? remRaw.split(/\|\||\r?\n/).map(u => u.trim()).filter(u => /^https?:\/\//i.test(u))
+    : allUrls;
+  if (!targetUrls.length) return;
+
+  let openedCount = 0;
+  const blockedUrls = [];
+  targetUrls.forEach(u => {
+    const win = window.open(u, '_blank');
+    if (win) {
+      try { win.opener = null; } catch (e) {}
+      openedCount++;
+    } else {
+      blockedUrls.push(u);
+    }
+  });
+
+  const cmdBox = btnEl.closest('.hc-cmd-box');
+  if (cmdBox) {
+    const oldWarn = cmdBox.querySelector('.hc-popup-warn');
+    if (oldWarn) oldWarn.remove();
+  }
+
+  if (blockedUrls.length === 0) {
+    btnEl.removeAttribute('data-remaining-urls');
+    btnEl.classList.remove('hc-open-remaining');
+    btnEl.textContent = `↗ Open All (${allUrls.length})`;
+    btnEl.title = `Open all ${allUrls.length} URLs in new tabs`;
+    showToast(`↗ Opened ${openedCount} URL${openedCount > 1 ? 's' : ''} in new tabs`);
+  } else {
+    btnEl.setAttribute('data-remaining-urls', blockedUrls.join('||'));
+    btnEl.classList.add('hc-open-remaining');
+    btnEl.textContent = `↗ Open Remaining (${blockedUrls.length})`;
+    btnEl.title = `Click to open remaining ${blockedUrls.length} URL(s), or allow pop-ups in address bar`;
+    if (cmdBox) {
+      const toolbar = cmdBox.querySelector('.hc-cmd-toolbar');
+      const warnDiv = document.createElement('div');
+      warnDiv.className = 'hc-popup-warn';
+      warnDiv.textContent = `🚫 Browser pop-up blocker blocked ${blockedUrls.length} of ${targetUrls.length} tab(s). Click the pop-up icon in your address bar → "Always allow pop-ups" to open all at once, or click "Open Remaining (${blockedUrls.length})" again.`;
+      if (toolbar && toolbar.nextSibling) cmdBox.insertBefore(warnDiv, toolbar.nextSibling);
+      else cmdBox.appendChild(warnDiv);
+    }
+    showToast(`⚠️ Opened ${openedCount} tab; browser blocked ${blockedUrls.length} — allow pop-ups or click Open Remaining`);
+  }
 }
 
 function copyHcChecklistSummary(procCode) {
@@ -7175,7 +7234,7 @@ function renderHcDrawerContent(srv, tabsList) {
           ? `${entries.length} URLs`
           : (urlEntries.length > 0 ? `${entries.length} Entries (${urlEntries.length} URLs)` : `${entries.length} Commands`);
         const openAllBtn = urlEntries.length >= 2
-          ? `<button type="button" class="hc-open-mini" data-open-urls="${escapeHtml(urlEntries.map(u => u.text).join('\n'))}" onclick="openAllStepUrls(this)" title="Open all ${urlEntries.length} URLs in new tabs">↗ Open All (${urlEntries.length})</button>`
+          ? `<button type="button" class="hc-open-mini" data-open-urls="${escapeHtml(urlEntries.map(u => u.text).join('||'))}" onclick="openAllStepUrls(this)" title="Open all ${urlEntries.length} URLs in new tabs">↗ Open All (${urlEntries.length})</button>`
           : '';
         const copyAllText = entries.map(e => e.text).join('\n');
         toolbarHtml = `
