@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Windows Server Patching Schedule Manager (v5.33)</title>
+<title>Windows Server Patching Schedule Manager (v5.34)</title>
 <style>
   :root {
     --bg: #F1F5F9;
@@ -321,6 +321,52 @@
   body.dark-mode .hc-expected-tag {
     background: #143628;
     color: #86EFAC;
+  }
+  body.dark-mode .hc-drawer-search {
+    background: var(--input-bg);
+    color: var(--text-main);
+    border-color: var(--border);
+  }
+  body.dark-mode .hc-progress-bar-wrap {
+    background: #1E2736;
+    border-color: #334155;
+  }
+  body.dark-mode .hc-progress-track {
+    background: #334155;
+  }
+  body.dark-mode .hc-step-card.host-relevant {
+    border-color: #38BDF8;
+    box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35), inset 3px 0 0 #38BDF8;
+  }
+  body.dark-mode .hc-host-match-badge {
+    background: #0C4A6E;
+    color: #7DD3FC;
+    border-color: #0284C7;
+  }
+  body.dark-mode .hc-custom-override-badge {
+    background: #423315;
+    color: #FDE68A;
+    border-color: #D97706;
+  }
+  body.dark-mode .sop-edit-step-box {
+    background: #1E2736 !important;
+    border-color: #3B4A62 !important;
+  }
+  body.dark-mode .sop-edit-step-box input,
+  body.dark-mode .sop-edit-step-box textarea {
+    background: #18202D !important;
+    color: #E2E8F0 !important;
+    border-color: #3B4A62 !important;
+  }
+  body.dark-mode .sop-step-order-btn {
+    background: #2C384D;
+    color: #CBD5E1;
+    border-color: #42536E;
+  }
+  body.dark-mode .sop-step-order-btn:hover {
+    background: #0284C7;
+    color: #FFFFFF;
+    border-color: #38BDF8;
   }
   body.dark-mode .hc-qm-item {
     border-bottom-color: #2F3C52;
@@ -1419,10 +1465,135 @@
     padding: 5px 8px;
     border-radius: 5px;
     display: flex;
+    flex-direction: column;
+    gap: 4px;
+    word-break: break-all;
+  }
+  .hc-cmd-line {
+    display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 6px;
-    word-break: break-all;
+    padding: 2px 0;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+  }
+  .hc-cmd-line:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+  .hc-cmd-line-text {
+    flex: 1;
+    min-width: 0;
+    line-height: 1.35;
+  }
+  .hc-cmd-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    padding-bottom: 4px;
+    margin-bottom: 2px;
+    border-bottom: 1px dashed rgba(148, 163, 184, 0.28);
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 0.65rem;
+    color: #94A3B8;
+  }
+  .hc-drawer-search-wrap {
+    position: relative;
+    margin-top: 8px;
+  }
+  .hc-drawer-search {
+    width: 100%;
+    padding: 6px 26px 6px 9px;
+    font-size: 0.76rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--input-bg);
+    color: var(--text-main);
+    outline: none;
+  }
+  .hc-drawer-search:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.15);
+  }
+  .hc-progress-bar-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    background: var(--surface-subtle);
+    border: 1px solid var(--border-light);
+    border-radius: 7px;
+    padding: 7px 10px;
+    margin-bottom: 9px;
+  }
+  .hc-progress-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+  }
+  .hc-progress-track {
+    width: 100%;
+    height: 6px;
+    background: #E2E8F0;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .hc-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #0284C7, #10B981);
+    border-radius: 999px;
+    transition: width 0.2s ease;
+  }
+  .hc-step-card.host-relevant {
+    border-color: #0284C7;
+    box-shadow: 0 0 0 1px rgba(2, 132, 199, 0.18), inset 3px 0 0 #0284C7;
+  }
+  .hc-host-match-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 0.63rem;
+    font-weight: 700;
+    background: #E0F2FE;
+    color: #0369A1;
+    border: 1px solid #7DD3FC;
+    border-radius: 999px;
+    padding: 0 6px;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+  .hc-custom-override-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 0.66rem;
+    font-weight: 700;
+    background: #FEF3C7;
+    color: #92400E;
+    border: 1px solid #F59E0B;
+    border-radius: 999px;
+    padding: 1px 7px;
+    margin-left: 6px;
+  }
+  .sop-step-order-btn {
+    border: 1px solid #CBD5E1;
+    background: #FFFFFF;
+    color: #475569;
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    cursor: pointer;
+    line-height: 1.4;
+  }
+  .sop-step-order-btn:hover {
+    background: #0284C7;
+    color: #FFFFFF;
+    border-color: #0284C7;
   }
   .hc-copy-mini {
     background: #1E293B;
@@ -1976,7 +2147,7 @@
   <div class="header-left-group">
     <div class="title-glass-card" title="Windows Server Patching Schedule Manager — TLIC Patch Ops">
       <h1>🛡️ Windows Server Patching Schedule Manager</h1>
-      <span class="ver-pill">v5.33</span>
+      <span class="ver-pill">v5.34</span>
     </div>
     <button type="button" class="btn btn-live-pill" id="syncStatusBtn" onclick="openSyncModal()" title="Configure or inspect Firebase Real-Time Sync">
       <span id="syncDot" class="live-dot-pulse" style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#10B981;"></span>
@@ -2336,7 +2507,7 @@
 </datalist>
 
 <!-- Custom Confirm Modal -->
-<div class="modal-backdrop" id="confirmModal" style="z-index:1200;">
+<div class="modal-backdrop" id="confirmModal" style="z-index:1280;">
   <div class="modal" style="width:410px;">
     <h3 id="confirmTitle" style="margin-bottom:8px;">Confirm Action</h3>
     <p id="confirmMessage" style="margin:0 0 18px;font-size:0.86rem;color:var(--text-main);line-height:1.45;"></p>
@@ -2506,20 +2677,24 @@
 
 <!-- Interactive Post-Patch Health Check Runbook & SOP Library Drawer -->
 <div class="drawer-backdrop" id="hcDrawer" onclick="if(event.target===this) closeHcDrawer()">
-  <div class="drawer" style="width:520px;max-width:96vw;">
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;border-bottom:1px solid #E2E8F0;padding-bottom:10px;">
-      <div>
-        <div style="font-size:0.68rem;font-weight:800;text-transform:uppercase;color:#0284C7;letter-spacing:0.3px;" id="hcDrawerSub">Post-Patch Verification Runbook</div>
-        <h3 id="hcDrawerTitle" style="margin:2px 0 0;font-size:1.05rem;color:var(--text-main);">Health Check SOP</h3>
+  <div class="drawer" style="width:580px;max-width:96vw;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;border-bottom:1px solid var(--border-light);padding-bottom:10px;">
+      <div style="min-width:0;">
+        <div style="font-size:0.68rem;font-weight:800;text-transform:uppercase;color:var(--accent);letter-spacing:0.3px;" id="hcDrawerSub">Post-Patch Verification Runbook</div>
+        <h3 id="hcDrawerTitle" style="margin:2px 0 0;font-size:1.03rem;color:var(--text-main);">Health Check SOP</h3>
       </div>
-      <button type="button" class="del-btn" style="font-size:1.15rem;" onclick="closeHcDrawer()">✕</button>
+      <button type="button" class="del-btn" style="font-size:1.15rem;" onclick="closeHcDrawer()" title="Close drawer">✕</button>
     </div>
 
-    <div id="hcDrawerTabs" style="display:flex;flex-wrap:wrap;gap:5px;margin-top:10px;"></div>
+    <div class="hc-drawer-search-wrap" id="hcDrawerSearchWrap">
+      <input type="text" id="hcDrawerSearchInput" class="hc-drawer-search" placeholder="🔍 Filter SOPs by code, system, hostname, IP, or service..." oninput="onHcDrawerSearchInput()" />
+    </div>
+
+    <div id="hcDrawerTabs" style="display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;max-height:92px;overflow-y:auto;"></div>
 
     <div id="hcDrawerBody" class="log-list" style="background:var(--surface-subtle);padding:10px;margin:10px 0;"></div>
 
-    <div id="hcDrawerFooter" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border-top:1px solid #E2E8F0;padding-top:10px;"></div>
+    <div id="hcDrawerFooter" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border-top:1px solid var(--border-light);padding-top:10px;"></div>
   </div>
 </div>
 
@@ -2538,10 +2713,13 @@
   </div>
 </div>
 
-<!-- In-App Health Check SOP Editor Modal -->
-<div class="modal-backdrop" id="sopEditorModal" style="z-index:1240;" onclick="if(event.target===this) closeSopEditorModal()">
-  <div class="modal" style="width:620px;max-height:90vh;overflow-y:auto;">
-    <h3 id="sopEditorModalTitle" style="margin-bottom:10px;">🩺 Add / Edit Health Check SOP</h3>
+<!-- In-App Health Check SOP Editor Modal (Static Backdrop — Never Closes on Accidental Outside Click) -->
+<div class="modal-backdrop" id="sopEditorModal" style="z-index:1240;">
+  <div class="modal" style="width:680px;max-height:92vh;overflow-y:auto;">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+      <h3 id="sopEditorModalTitle" style="margin:0;">🩺 Add / Edit Health Check SOP</h3>
+      <button type="button" class="del-btn" style="font-size:1.15rem;" onclick="requestCloseSopEditorModal()" title="Close editor">✕</button>
+    </div>
     <div class="form-grid">
       <div class="form-group">
         <label>SOP Code * (e.g. HC-CUSTOM-01)</label>
@@ -2578,7 +2756,7 @@
     <div class="modal-actions" style="justify-content:space-between;">
       <button type="button" id="sopEditDeleteBtn" class="btn btn-toggle" style="color:#DC2626;display:none;" onclick="deleteCustomSop()">🗑️ Delete / Reset</button>
       <div style="display:flex;gap:8px;margin-left:auto;">
-        <button type="button" class="btn btn-secondary" onclick="closeSopEditorModal()">Cancel</button>
+        <button type="button" class="btn btn-secondary" onclick="requestCloseSopEditorModal()">Cancel</button>
         <button type="button" class="btn btn-primary" onclick="saveSopFromEditor()">💾 Save SOP</button>
       </div>
     </div>
@@ -3008,9 +3186,9 @@ function updateMyShiftBanner(enriched, weekLabelMap) {
 
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
-    if (document.getElementById('statusReasonModal').classList.contains('open')) { cancelStatusReasonModal(); return; }
     if (document.getElementById('confirmModal').classList.contains('open')) { closeConfirmModal(false); return; }
-    if (document.getElementById('sopEditorModal').classList.contains('open')) { closeSopEditorModal(); return; }
+    if (document.getElementById('statusReasonModal').classList.contains('open')) { cancelStatusReasonModal(); return; }
+    if (document.getElementById('sopEditorModal').classList.contains('open')) { requestCloseSopEditorModal(); return; }
     if (document.getElementById('importConfirmModal').classList.contains('open')) { closeImportConfirmModal(); return; }
     if (document.getElementById('copyFallbackModal').classList.contains('open')) { document.getElementById('copyFallbackModal').classList.remove('open'); return; }
     if (document.getElementById('addModal').classList.contains('open')) { closeAddModal(); return; }
@@ -6271,34 +6449,40 @@ function exportExcel() {
 
 
 /* ============================================================================
-   POST-PATCH HEALTH CHECK SOP KNOWLEDGE BASE (FROM UPLOADED GUIDES)
+   POST-PATCH HEALTH CHECK SOP KNOWLEDGE BASE (AUDITED AGAINST OFFICIAL GUIDES)
    ============================================================================ */
 const HEALTH_CHECK_SOP_CATALOG = [
   {
     code: "HC-L21-SCP",
-    title: "Life21 SCP Servers Health Check (v1.1)",
-    system: "Life21 SCP / Tectia SSH",
+    title: "Life21 SCP Servers Health Check (v1.1 · 01-Dec-2025)",
+    system: "Life21 SCP / Tectia SSH & IBM Workload Scheduler (TWS)",
     hosts: ["PRDVSCPSRV01", "PRDVSCPSRV02", "PRDVSCPSRV03"],
-    keywords: ["hc-l21-scp", "life21 scp", "scp", "prdvscpsrv01", "prdvscpsrv02", "prdvscpsrv03", "tectia", "sshtectiaserver"],
-    summary: "Verify SSHTectiaServer & TWS services and external SSH port 22 connectivity on active Life21 SCP servers.",
+    keywords: ["hc-l21-scp", "life21 scp", "scp", "prdvscpsrv01", "prdvscpsrv02", "prdvscpsrv03", "tectia", "sshtectiaserver", "tws_maestro_twsuser"],
+    summary: "Verify all 5 required Tectia SSH & TWS services and external SSH port 22 connectivity on PRDVSCPSRV01 & PRDVSCPSRV02 (PRDVSCPSRV03 is Standby).",
     steps: [
       {
-        label: "PRDVSCPSRV01 (10.19.32.84) — Verify Windows Services",
-        detail: "Open Task Manager → Services tab and confirm 'SSHTectiaServer' (Tectia Server) and TWS services are automatically started and Running.",
-        cmd: "sc query SSHTectiaServer",
-        expected: "STATE: RUNNING (Startup Type: Automatic)"
+        label: "PRDVSCPSRV01 (10.19.32.84) — Verify 5 Required Services Running",
+        detail: "Open Task Manager → Services tab and confirm all 5 highlighted services are automatically started and Running:\n• SSHTectiaServer (Tectia Server)\n• tws_maestro_twsuser (IBM Workload Scheduler for twsuser)\n• tws_netman_twsuser (IBM Workload Scheduler Netman)\n• tws_ssm_agent_twsuser (IBM Workload Scheduler SSM Agent)\n• tws_tokensrv_twsuser (IBM Workload Scheduler Token Service)\n(Note: tws_cpa_agent_twsuser & tws_cpa_ssm_agent_twsuser remain Stopped.)",
+        cmd: "sc query SSHTectiaServer\nnet start | findstr /I \"SSHTectiaServer tws_\"",
+        expected: "All 5 services (SSHTectiaServer + 4 TWS services) in RUNNING state"
       },
       {
-        label: "PRDVSCPSRV01 — External Port 22 Connectivity Test",
-        detail: "From an external jump host / outside network, verify SSH port 22 reachability.",
+        label: "PRDVSCPSRV01 (10.19.32.84) — External Port 22 Connectivity Test",
+        detail: "Check from OUTSIDE network / jump host to ensure SSH port 22 connectivity on 10.19.32.84.",
         cmd: "telnet 10.19.32.84 22",
         expected: "SSH banner returned / TCP port 22 connected"
       },
       {
-        label: "PRDVSCPSRV02 (10.19.1.242) — Verify Services & Port 22",
-        detail: "Confirm 'SSHTectiaServer' and TWS services are Running, then test port 22 from outside.",
+        label: "PRDVSCPSRV02 (10.19.1.242) — Verify 5 Required Services Running",
+        detail: "Open Task Manager → Services tab and confirm all 5 highlighted services are automatically started and Running:\n• SSHTectiaServer (Tectia Server)\n• tws_maestro_twsuser (IBM Workload Scheduler for twsuser)\n• tws_netman_twsuser (IBM Workload Scheduler Netman)\n• tws_ssm_agent_twsuser (IBM Workload Scheduler SSM Agent)\n• tws_tokensrv_twsuser (IBM Workload Scheduler Token Service)\n(Note: tws_cpa_agent_twsuser & tws_cpa_ssm_agent_twsuser remain Stopped.)",
+        cmd: "sc query SSHTectiaServer\nnet start | findstr /I \"SSHTectiaServer tws_\"",
+        expected: "All 5 services (SSHTectiaServer + 4 TWS services) in RUNNING state"
+      },
+      {
+        label: "PRDVSCPSRV02 (10.19.1.242) — External Port 22 Connectivity Test",
+        detail: "Check from OUTSIDE network / jump host to ensure SSH port 22 connectivity on 10.19.1.242.",
         cmd: "telnet 10.19.1.242 22",
-        expected: "SSHTectiaServer = Running & Port 22 reachable"
+        expected: "SSH banner returned / TCP port 22 connected"
       },
       {
         label: "PRDVSCPSRV03 (10.19.1.243) — Standby Node",
@@ -6310,110 +6494,122 @@ const HEALTH_CHECK_SOP_CATALOG = [
   },
   {
     code: "HC-L21-REBOOT",
-    title: "Life21 System Reboot Log Sheet (TAHOE-L21SYSRB.xls)",
-    system: "Life21 / MLife21 Core Reboot",
+    title: "Life21 System Reboot Log Sheet (v1.5 · 19-Nov-2026)",
+    system: "Life21 Core Reboot (TAHOE-L21SYSRB.xls)",
     hosts: ["PRDPL21DBS03", "PRDPL21DBS04", "PRDPL21WEB03", "PRDPL21WEB04", "PRDVL21DOC03", "PRDVL21PRT03"],
-    keywords: ["hc-l21-reboot", "tahoe-l21sysrb", "l21sysrb", "sysrb", "life21 reboot", "ds_tahoe-l21sysrb002", "ds_tahoe-l21sysrb019"],
-    summary: "Mandatory ATOS Operation reboot log sheet verification when any core Life21 DB, Web, DOC, or PRT server is rebooted.",
+    keywords: ["hc-l21-reboot", "tahoe-l21sysrb", "l21sysrb", "sysrb", "life21 reboot", "ds_tahoe-l21sysrb002", "ds_tahoe-l21sysrb013", "ds_tahoe-l21sysrb019"],
+    summary: "Mandatory ATOS Operation reboot log sheet verification when any core Life21 DB, Web, DOC, or PRT server reboots (Guide v1.5 updated Task 2 to DS_TAHOE-L21SYSRB013).",
     steps: [
       {
         label: "Execute Log Sheet TAHOE-L21SYSRB.xls (ATOS Operation)",
         detail: "Required whenever any of prdpl21dbs03, prdpl21dbs04, prdpl21web03, prdpl21web04, PRDVL21DOC03, or PRDVL21PRT03 reboots.",
-        cmd: "Log Sheet: TAHOE-L21SYSRB.xls",
+        cmd: "TAHOE-L21SYSRB.xls",
         expected: "Complete ATOS Operation reboot checklist"
       },
       {
         label: "Screen Capture Task 1: DS_TAHOE-L21SYSRB002",
         detail: "Ensure ATOS Operation captures verification screenshot for task DS_TAHOE-L21SYSRB002.",
-        cmd: "Task ID: DS_TAHOE-L21SYSRB002",
+        cmd: "DS_TAHOE-L21SYSRB002",
         expected: "Screenshot captured and attached for verification"
       },
       {
-        label: "Screen Capture Task 2: DS_TAHOE-L21SYSRB019",
-        detail: "Ensure ATOS Operation captures verification screenshot for task DS_TAHOE-L21SYSRB019. (Note: If completed, Section A3 App Log-on check is not required.)",
-        cmd: "Task ID: DS_TAHOE-L21SYSRB019",
+        label: "Screen Capture Task 2: DS_TAHOE-L21SYSRB013 (Updated in Guide v1.5)",
+        detail: "Ensure ATOS Operation captures verification screenshot for task DS_TAHOE-L21SYSRB013 (updated from 019 in v1.5). Note: If TAHOE-L21SYSRB.xls is completed, HC-L21-APP Log-on check is not required.",
+        cmd: "DS_TAHOE-L21SYSRB013",
         expected: "Screenshot captured and verified"
       }
     ]
   },
   {
     code: "HC-L21-INFRA",
-    title: "Life21 & MLife21 Production Servers Health Check",
-    system: "Life21 / MLife21 Servers (NFS, Ports & FreeFlow eCompose)",
+    title: "Life21 Production Servers Health Check (v1.5 · 19-Nov-2026)",
+    system: "Life21 Servers (NFS Mounts, DB/SSH Ports & FreeFlow eCompose)",
     hosts: ["PRDVL21DBS03", "PRDVL21WEB03", "PRDVL21WEB04", "PRDVL21PRT03", "PRDVL21FPS03", "PRDVL21DOC03"],
     keywords: ["hc-l21-infra", "prdvl21dbs03", "prdvl21web03", "prdvl21web04", "prdvl21prt03", "prdvl21fps03", "prdvl21doc03", "freeflow", "ecompose", "watched_folder"],
-    summary: "Verify NFS mount points, Oracle/SSH ports (1521/1527/22), FreeFlow eCompose services, and _Watched_Folder_._Active_ files.",
+    summary: "Verify NFS mount points, Oracle/SSH ports (1521/1527/22), _Watched_Folder_._Active_ files, and 3 FreeFlow VI eCompose services per host.",
     steps: [
       {
         label: "prdvl21dbs03 (10.19.32.134) — Check 4 NFS Mount Points",
-        detail: "Verify all 4 filesystems are mounted and readable: prdvl21doc03:documents -> /u01/documents, prdvl21prt03:Life21_Report -> /archive/life21/Report, prdvl21prt03:MLife21_Report -> /archive/mlife21/Report, prdvl21doc03:vipo -> /u01/vipo.",
+        detail: "Verify all 4 filesystems are mounted and readable:\n• prdvl21doc03:documents → /u01/documents\n• prdvl21prt03:Life21_Report → /archive/life21/Report\n• prdvl21prt03:MLife21_Report → /archive/mlife21/Report\n• prdvl21doc03:vipo → /u01/vipo",
         cmd: "df -h /u01/documents /archive/life21/Report /archive/mlife21/Report /u01/vipo",
-        expected: "All 4 mount points mounted and readable"
+        expected: "All 4 NFS mount points mounted and readable"
       },
       {
-        label: "prdvl21web03 (10.19.32.130) & prdvl21web04 (10.19.32.140) — Check Mount Point",
-        detail: "Verify prdvl21doc03:documents is mounted on /u01/documents and readable on both web nodes.",
+        label: "prdvl21web03 (10.19.32.130) — Check NFS Mount Point",
+        detail: "Verify prdvl21doc03:documents is mounted on /u01/documents and readable.",
         cmd: "df -h /u01/documents",
-        expected: "prdvl21doc03:documents mounted on /u01/documents"
+        expected: "prdvl21doc03:documents mounted on /u01/documents and readable"
       },
       {
-        label: "PRDVL21PRT03 (10.19.32.121) & PRDVL21FPS03 (10.19.32.118) — Port Checks",
-        detail: "From PRDVL21PRT03 test DB ports 1521 & 1527 to 10.19.32.134; from PRDVL21FPS03 test SSH port 22 to 10.19.32.134.",
-        cmd: "telnet 10.19.32.134 1521 && telnet 10.19.32.134 1527 && telnet 10.19.32.134 22",
-        expected: "All target ports connect cleanly"
+        label: "prdvl21web04 (10.19.32.140) — Check NFS Mount Point",
+        detail: "Verify prdvl21doc03:documents is mounted on /u01/documents and readable.",
+        cmd: "df -h /u01/documents",
+        expected: "prdvl21doc03:documents mounted on /u01/documents and readable"
       },
       {
-        label: "PRDVL21DOC03 (10.19.32.120) — Watched Folders & FreeFlow Services",
-        detail: "1) Screen capture C:\\xvtp\\users\\default_user\\monitor_folder\\dsla\\, \\image\\, and \\macau\\ to confirm '_Watched_Folder_._Active_' exists.\n2) Screen capture Task Manager → Services confirming 'FreeFlow VI eCompose Dispatch Service', 'FreeFlow VI eCompose Service', and 'FreeFlow VI eCompose Watched Folders Service' are Running.",
-        cmd: "dir C:\\xvtp\\users\\default_user\\monitor_folder\\*\\_Watched_Folder_._Active_",
-        expected: "All 3 _Watched_Folder_._Active_ files exist & 3 FreeFlow services Running"
+        label: "PRDVL21PRT03 (10.19.32.121) — Check Oracle DB Ports (1521 & 1527)",
+        detail: "From PRDVL21PRT03, verify TCP connectivity to 10.19.32.134 on ports 1521 and 1527.",
+        cmd: "telnet 10.19.32.134 1521\ntelnet 10.19.32.134 1527",
+        expected: "Both ports (1521 and 1527) connect cleanly"
+      },
+      {
+        label: "PRDVL21FPS03 (10.19.32.118) — Check SSH Port (22)",
+        detail: "From PRDVL21FPS03, verify TCP connectivity to 10.19.32.134 on port 22.",
+        cmd: "telnet 10.19.32.134 22",
+        expected: "Port 22 connects cleanly"
+      },
+      {
+        label: "PRDVL21DOC03 (10.19.32.120) — Screen Capture 3 Watched Folders",
+        detail: "Screen capture all 3 folders to confirm '_Watched_Folder_._Active_' file exists in each:\n• C:\\xvtp\\users\\default_user\\monitor_folder\\dsla\\\n• C:\\xvtp\\users\\default_user\\monitor_folder\\image\\\n• C:\\xvtp\\users\\default_user\\monitor_folder\\macau\\",
+        cmd: "dir C:\\xvtp\\users\\default_user\\monitor_folder\\dsla\\_Watched_Folder_._Active_\ndir C:\\xvtp\\users\\default_user\\monitor_folder\\image\\_Watched_Folder_._Active_\ndir C:\\xvtp\\users\\default_user\\monitor_folder\\macau\\_Watched_Folder_._Active_",
+        expected: "_Watched_Folder_._Active_ exists in dsla, image, and macau folders"
+      },
+      {
+        label: "PRDVL21DOC03 (10.19.32.120) — Screen Capture 3 FreeFlow VI eCompose Services",
+        detail: "Screen capture Task Manager → Services tab confirming the 3 highlighted (Yellow) services are Running:\n• FreeFlow VI eCompose Dispatch Service\n• FreeFlow VI eCompose Service\n• FreeFlow VI eCompose Watched Folders Service\n(Note: FreeFlow VI eCompose Secure Web Service & Web Service remain Stopped.)",
+        cmd: "net start | findstr /I \"FreeFlow\"",
+        expected: "All 3 required FreeFlow VI eCompose services in Running state"
       }
     ]
   },
   {
     code: "HC-L21-APP",
-    title: "Life21 & MLife21 Application Log-on Health Check",
-    system: "Life21 (HK) & MLife21 (Macau) Web Application",
+    title: "Life21 Application Log-on Health Check (v1.5 · 19-Nov-2026)",
+    system: "Life21 (HK) Web Application",
     hosts: ["PRDPL21WEB03", "PRDPL21WEB04", "PRDVL21WEB03", "PRDVL21WEB04"],
-    keywords: ["hc-l21-app", "life21 app", "mlife21", "oper01", "moper01", "ebaotech", "life21.tahoelife.com.hk", "mlife21.tahoelife.com.mo"],
-    summary: "Verify Life21 & MLife21 login portals (skipped if HC-L21-REBOOT Log Sheet was already performed).",
+    keywords: ["hc-l21-app", "life21 app", "mlife21", "oper01", "oper02", "ebaotech", "life21.tahoelife.com.hk", "10.19.32.132"],
+    summary: "Verify Life21 HK web login portal (skipped if HC-L21-REBOOT Log Sheet TAHOE-L21SYSRB.xls was already performed; MLife21 removed in Guide v1.4/v1.5).",
     steps: [
       {
         label: "Check Prerequisite: Skip if Life21 Reboot Log Sheet (Item 1) Already Done",
-        detail: "If TAHOE-L21SYSRB.xls has already been executed, this Application Log-on check is not required.",
+        detail: "If TAHOE-L21SYSRB.xls has already been executed, this Application Log-on check is not required. Either ATOS Operation OR Non-ATOS Operation performs the check below.",
         cmd: "",
         expected: "Proceed only if Reboot Log Sheet was not run"
       },
       {
-        label: "Life21 Application Login Check (HK)",
-        detail: "Browse https://life21.tahoelife.com.hk/ls/ (or https://10.19.32.132/ls). ATOS Ops: login with 'oper01' or 'oper02' and verify main menu. Non-ATOS Ops: enter dummy credentials and confirm red error 'Sorry, your username and password are incorrect - please try again'.",
-        cmd: "https://life21.tahoelife.com.hk/ls/",
-        expected: "Main menu loads (oper01) OR invalid password prompt appears (dummy login)"
-      },
-      {
-        label: "MLife21 Application Login Check (Macau)",
-        detail: "Browse https://mlife21.tahoelife.com.mo/ls/ (or https://10.19.32.133/ls). ATOS Ops: login with 'moper01' or 'moper02'. Non-ATOS Ops: enter dummy credentials and verify login error message.",
-        cmd: "https://mlife21.tahoelife.com.mo/ls/",
-        expected: "Main menu loads (moper01) OR invalid password prompt appears (dummy login)"
+        label: "Life21 Application Login Check (HK — Domain & Direct IP)",
+        detail: "Open Life21 via domain or direct IP URL below:\n• ATOS Operation: Log in with 'oper01' or 'oper02' and verify main menu loads (Collection, Billing, Batch, System Administration).\n• Non-ATOS Operation: Enter DUMMY login & password and press [Login] → confirm red error message 'Sorry, your username and password are incorrect - please try again'.",
+        cmd: "https://life21.tahoelife.com.hk/ls/\nhttps://10.19.32.132/ls",
+        expected: "Main menu loads (oper01/oper02) OR red invalid-credentials error prompt appears (dummy login)"
       }
     ]
   },
   {
     code: "HC-CHEQUE21",
-    title: "Cheque21 System Health Check",
+    title: "Cheque21 System Health Check (v1.5)",
     system: "Cheque21 Application Server",
     hosts: ["PRDVC21APP12"],
     keywords: ["hc-cheque21", "cheque21", "prdvc21app12", "10.19.32.122"],
     summary: "Verify internal Oracle DB port 1521 and external RDP port 3389 connectivity on PRDVC21APP12.",
     steps: [
       {
-        label: "PRDVC21APP12 (10.19.32.122) — Internal DB Port Check",
+        label: "PRDVC21APP12 (10.19.32.122) — Internal Oracle DB Port 1521 Check",
         detail: "From PRDVC21APP12, verify Oracle DB port 1521 connectivity to 10.19.32.134.",
         cmd: "telnet 10.19.32.134 1521",
         expected: "Port 1521 connected"
       },
       {
-        label: "PRDVC21APP12 — External RDP Port 3389 Check",
+        label: "PRDVC21APP12 (10.19.32.122) — External RDP Port 3389 Check",
         detail: "Check from OUTSIDE to ensure RDP port 3389 connectivity on 10.19.32.122.",
         cmd: "telnet 10.19.32.122 3389",
         expected: "Port 3389 connected"
@@ -6422,69 +6618,75 @@ const HEALTH_CHECK_SOP_CATALOG = [
   },
   {
     code: "HC-SUNGL",
-    title: "SUN GL System Health Check",
-    system: "SunSystems / MSSQL Database & QAS Web Server",
+    title: "SUN GL System Health Check (v1.5 · SunSystems 6.4)",
+    system: "SunSystems 6.4 / MSSQL Database & QAS Web Server",
     hosts: ["PRDVSGLDBS02", "PRDVSGLQAS02"],
     keywords: ["hc-sungl", "sun gl", "sungl", "prdvsgldbs02", "prdvsglqas02", "10.19.32.72", "10.19.32.73", "sunsystems"],
-    summary: "Verify 12 SQL/SunSystems services & 7 ports on PRDVSGLDBS02 (10.19.32.72), plus WAS/W3SVC services & 2 ports on PRDVSGLQAS02 (10.19.32.73).",
+    summary: "Verify 12 SQL/SunSystems services & 7 external ports on PRDVSGLDBS02 (10.19.32.72), plus 2 IIS services (WAS, W3SVC) & 2 external ports on PRDVSGLQAS02 (10.19.32.73).",
     steps: [
       {
-        label: "PRDVSGLDBS02 (10.19.32.72) — Verify 12 Core Services Automatically Started",
-        detail: "Open Task Manager → Services and verify all 12 services are Running:\n• SQL Server: MSSQLSERVER, SQLSERVERAGENT, SQLTELEMETRY, SQLServerReportingServices, SQLWriter\n• SunSystems: SunSystems Api Service, SunSystems Application Server, SunSystems Configuration Service, SunSystems Connect Server, SunSystems Report Manager Service, SunSystems Security Service, SunSystemsWeb",
+        label: "PRDVSGLDBS02 (10.19.32.72) — Verify 12 Core Services Running",
+        detail: "Open Task Manager → Services and verify all 12 services are automatically started and Running:\n• SQL Server (5): MSSQLSERVER, SQLSERVERAGENT, SQLTELEMETRY, SQLServerReportingServices, SQLWriter\n• SunSystems (7): SunSystems Api Service, SunSystems Application Server, SunSystems Configuration Service, SunSystems Connect Server, SunSystems Report Manager Service, SunSystems Security Service, SunSystemsWeb",
         cmd: "net start | findstr /I \"SQL SunSystems\"",
         expected: "All 12 SQL & SunSystems services in Running state"
       },
       {
         label: "PRDVSGLDBS02 (10.19.32.72) — External Port Connectivity Checks (7 Ports)",
-        detail: "Check from OUTSIDE to ensure all 7 ports on 10.19.32.72 are listening: 3389, 1433, 40000, 40001, 40003, 40004, 443.",
-        cmd: "telnet 10.19.32.72 3389 && telnet 10.19.32.72 1433 && telnet 10.19.32.72 40000 && telnet 10.19.32.72 40001 && telnet 10.19.32.72 40003 && telnet 10.19.32.72 40004 && telnet 10.19.32.72 443",
+        detail: "Check from OUTSIDE to ensure all 7 ports on 10.19.32.72 are listening (3389, 1433, 40000, 40001, 40003, 40004, 443).",
+        cmd: "telnet 10.19.32.72 3389\ntelnet 10.19.32.72 1433\ntelnet 10.19.32.72 40000\ntelnet 10.19.32.72 40001\ntelnet 10.19.32.72 40003\ntelnet 10.19.32.72 40004\ntelnet 10.19.32.72 443",
         expected: "All 7 ports (3389, 1433, 40000, 40001, 40003, 40004, 443) connect cleanly"
       },
       {
-        label: "PRDVSGLQAS02 (10.19.32.73) — Verify IIS Services Automatically Started",
+        label: "PRDVSGLQAS02 (10.19.32.73) — Verify 2 IIS Services Running",
         detail: "Open Task Manager → Services and verify both IIS services are Running:\n• WAS (Windows Process Activation Service)\n• W3SVC (World Wide Web Publishing Service)",
-        cmd: "sc query WAS && sc query W3SVC",
+        cmd: "sc query WAS\nsc query W3SVC",
         expected: "WAS and W3SVC both in RUNNING state"
       },
       {
         label: "PRDVSGLQAS02 (10.19.32.73) — External Port Connectivity Checks (2 Ports)",
         detail: "Check from OUTSIDE to ensure ports 3389 and 443 on 10.19.32.73 are listening.",
-        cmd: "telnet 10.19.32.73 3389 && telnet 10.19.32.73 443",
+        cmd: "telnet 10.19.32.73 3389\ntelnet 10.19.32.73 443",
         expected: "Both ports (3389, 443) connect cleanly"
       }
     ]
   },
   {
     code: "HC-PRD-WEB",
-    title: "PRD IIS, CS Log, Corporate Website & WeChat Health Check (v20260225)",
-    system: "PRD IIS / Redmine CS Log / OpenCms / WeChat CMS",
+    title: "PRD IIS, CS Log, Corporate Website, OpenCms & WeChat (v20260225)",
+    system: "PRD IIS-1 / Redmine CS Log-1 / Website / OpenCms / WeChat CMS",
     hosts: ["PRDVIISAPP11", "PRDVCWSAPP11"],
-    keywords: ["hc-prd-web", "prdviisapp11", "prdvcwsapp11", "cs log", "cslog", "corporate website", "wechat", "opencms", "inforce illustration"],
-    summary: "Verify PRD IIS-1 (8443), CS Log-1 (/cs/), Corporate Website + Fund Price, OpenCms, and Tahoe WeChat CMS.",
+    keywords: ["hc-prd-web", "prdviisapp11", "prdvcwsapp11", "10.19.32.77", "10.19.2.17", "cs log", "cslog", "corporate website", "wechat", "opencms", "inforce illustration"],
+    summary: "Verify PRD IIS-1 (8443), LOG-1 (all 3 URLs), Corporate Website + Fund Price (both URLs), OpenCms (/tl/system/login), and WeChat CMS.",
     steps: [
       {
-        label: "IIS-1 (Inforce Illustration System — prdviisapp11 / 10.19.32.77)",
-        detail: "Visit https://prdviisapp11:8443/iis/admin/login from staging/jump host and submit random login/password.",
+        label: "IIS-1 (Inforce Illustration System — prdviisapp11 / 10.19.32.77:8443)",
+        detail: "Visit from staging server or any machine that can access prdviisapp11 (10.19.32.77) on port 8443. Input random login & password and click Login.",
         cmd: "https://prdviisapp11:8443/iis/admin/login",
-        expected: "Returns: 'Invalid Username, Please try again'"
+        expected: "Returns: 'Invalid Username. Please try again'"
       },
       {
-        label: "LOG-1 (Customer Services Logging System — 10.19.32.77)",
-        detail: "Visit https://log.tahoelife.com.hk/cs/ (or https://10.19.32.77/cs/) and submit random login/password.",
-        cmd: "https://log.tahoelife.com.hk/cs/",
+        label: "LOG-1 (Customer Services Logging System — prdviisapp11 / 10.19.32.77:443)",
+        detail: "Visit any of the 3 URLs below from staging server / machine with port 443 access to 10.19.32.77. Input random login & password and click Login.",
+        cmd: "https://log.tahoelife.com.hk/cs/\nhttps://prdviisapp11/cs/\nhttps://10.19.32.77/cs/",
         expected: "Returns Redmine banner: 'Invalid user or password'"
       },
       {
         label: "Corporate Website & Fund Price Page (Internet)",
-        detail: "From internet browser, verify https://www.tahoelife.com.hk/ and https://www.tahoelife.com.hk/fundprice.asp?lang=0 load properly.",
-        cmd: "https://www.tahoelife.com.hk/fundprice.asp?lang=0",
-        expected: "Main page and Unit Price (單位價格) page render normally"
+        detail: "From an internet browser, verify BOTH the main Corporate Website and the Fund Price page load properly.",
+        cmd: "https://www.tahoelife.com.hk/\nhttps://www.tahoelife.com.hk/fundprice.asp?lang=0",
+        expected: "Main corporate page and Unit Price (單位價格) page both render normally"
       },
       {
-        label: "OpenCms & WeChat CMS (prdvcwsapp11 / 10.19.2.17)",
-        detail: "1) Visit https://10.19.2.17/tl/system/login (OpenCms login prompt appears).\n2) Visit https://10.19.2.17/tahoe-wechat-cms/#/pages/custom-menu and test invalid login.",
+        label: "OpenCms Login Page (prdvcwsapp11 / 10.19.2.17:443)",
+        detail: "Visit from staging server or machine with port 443 access to prdvcwsapp11 (10.19.2.17) and confirm the OpenCms login prompt loads.",
+        cmd: "https://10.19.2.17/tl/system/login",
+        expected: "OpenCms 'Please Login' prompt renders normally"
+      },
+      {
+        label: "WeChat CMS Login Test (prdvcwsapp11 / 10.19.2.17:443)",
+        detail: "Visit from staging server or machine with port 443 access to prdvcwsapp11 (10.19.2.17). Input random login & password and click Login.",
         cmd: "https://10.19.2.17/tahoe-wechat-cms/#/pages/custom-menu",
-        expected: "OpenCms login loads; WeChat CMS returns '登入失敗，請檢查用戶名密碼'"
+        expected: "Returns error: '登入失敗，請檢查用戶名密碼'"
       }
     ]
   },
@@ -6494,17 +6696,17 @@ const HEALTH_CHECK_SOP_CATALOG = [
     system: "HR ESS Portal",
     hosts: [],
     keywords: ["hc-hr", "hr_healthcheck", "hr health", "wiseworkflow", "ess.tahoelife.com.hk", "hr page"],
-    summary: "Verify HR WiseWorkflow ESS login page and test invalid account error handling.",
+    summary: "Verify HR WiseWorkflow ESS login page and test non-existent account error handling.",
     steps: [
       {
         label: "Open HR WiseWorkflow Login Page",
-        detail: "Navigate to https://ess.tahoelife.com.hk/WiseWorkflow/html/login.jsp and verify Tahoe Life WiseWorkflow login screen loads.",
+        detail: "Navigate to the WiseWorkflow ESS portal and verify the Tahoe Life login screen appears.",
         cmd: "https://ess.tahoelife.com.hk/WiseWorkflow/html/login.jsp",
         expected: "WiseWorkflow login screen renders"
       },
       {
         label: "Test Non-Existent Account Login ('Testing123')",
-        detail: "Input User ID 'Testing123' with password 'xxx' and click Login.",
+        detail: "Log in using non-existent User ID 'Testing123' with password 'xxx' and click Login.",
         cmd: "User: Testing123 / Pass: xxx",
         expected: "Displays 'ERROR — Invalid Account. 無效賬戶。'"
       }
@@ -6512,17 +6714,29 @@ const HEALTH_CHECK_SOP_CATALOG = [
   },
   {
     code: "HC-INVESTMENT",
-    title: "Investment System (FM) Health Check",
-    system: "Investment FM Portal",
-    hosts: ["PRDVLGHSRV01"],
-    keywords: ["hc-investment", "investment", "prdvlghsrv01", "/fm"],
-    summary: "Verify Investment FM endpoint on prdvlghsrv01:443 prompts for Windows Basic Authentication.",
+    title: "Investment System (FM) Health Check (Updated 19-Nov-2026)",
+    system: "Investment FM Portal & FMR7 / Oracle Services",
+    hosts: ["PRDVLGHSRV01", "PRDVLGHSRV02"],
+    keywords: ["hc-investment", "investment", "prdvlghsrv01", "prdvlghsrv02", "fmr7", "/fm"],
+    summary: "Verify Investment FM login prompt on PRDVLGHSRV01 (:443/FM), and verify all 24 Oracle/Apache/FMR7 services + local /FM login prompt on PRDVLGHSRV02.",
     steps: [
       {
-        label: "Access Investment FM Endpoint on prdvlghsrv01",
-        detail: "Open http://prdvlghsrv01:443/FM in browser and verify Windows Security authentication popup appears (401 Authorization Required).",
+        label: "PRDVLGHSRV01 — Access Investment FM Endpoint (:443/FM)",
+        detail: "Open http://prdvlghsrv01:443/FM in browser and verify the Windows Security / Authorization Required login dialog appears.",
         cmd: "http://prdvlghsrv01:443/FM",
-        expected: "Windows Security login dialog ('The server prdvlghsrv01 is asking for your user name and password')"
+        expected: "Windows Security dialog ('The server prdvlghsrv01 is asking for your user name and password. The server reports that it is from FM.')"
+      },
+      {
+        label: "PRDVLGHSRV02 — Verify 24 Oracle, Apache & FMR7 Services Running",
+        detail: "Open Task Manager → Services on PRDVLGHSRV02 and confirm all 24 required services are Running:\n• Oracle / Apache (3): OracleOraDB19Home1TNSListener, OracleProcessManager_Apache, OracleServiceFM\n  (Stopped OK: OracleJobSchedulerFM, OracleOraDB19Home1MTSRecoveryService, OracleRemExecServiceV2, OracleVssWriterFM)\n• FMR7 (21): FMR7_BBDL_CLOSE, FMR7_BBDL_SNAP, FMR7_CDBS, FMR7_CDB_DAEMON, FMR7_DISCO_SERVER, FMR7_FMD_ADMIN, FMR7_FP_BBDL, FMR7_FTP_S, FMR7_GATEWAY, FMR7_LGH_BACKEND, FMR7_LGH_CORE, FMR7_LGH_NGINX, FMR7_MTW:8440, FMR7_RFQ_SERVER_DL, FMR7_SCHEDULER, FMR7_SIGMA_SERVER, FMR7_SMTP_MAILER, FMR7_TBS, FMR7_V_SERVER_DL, FMR7_WATCHDOG, FMR7_WFS\n  (Stopped OK: FMR7_BBDL_PERIODIC, FMR7_BBDL_RETRO, FMR7_FTP_R)",
+        cmd: "net start | findstr /I \"Oracle FMR7\"",
+        expected: "All 3 Oracle/Apache services and all 21 FMR7 services in Running state (24 total)"
+      },
+      {
+        label: "PRDVLGHSRV02 — Access Investment System (Test IN Server Only)",
+        detail: "From a browser inside PRDVLGHSRV02, open http://prdvlghsrv02/FM and verify the login alert box appears.",
+        cmd: "http://prdvlghsrv02/FM",
+        expected: "Browser prompt: 'Sign in to access this site' (Authorization required by http://prdvlghsrv02)"
       }
     ]
   },
@@ -6536,13 +6750,13 @@ const HEALTH_CHECK_SOP_CATALOG = [
     steps: [
       {
         label: "UAT IIS-1 (Inforce Illustration System — uatviisapp11:8443)",
-        detail: "Visit https://uatviisapp11:8443/iis/admin/login (bypass cert warning) and submit random login/password.",
+        detail: "Visit https://uatviisapp11:8443/iis/admin/login (bypass cert error if prompted). Input random login & password and click Login.",
         cmd: "https://uatviisapp11:8443/iis/admin/login",
-        expected: "Login rejected / unable to log in (returns to login form)"
+        expected: "Invalid Username — unable to log in (no error message shown, returns to login form)"
       },
       {
         label: "UAT CS LOG-1 (Customer Services Logging System)",
-        detail: "Visit https://loguat.tahoelife.com.hk/csuat and submit random login/password.",
+        detail: "Visit https://loguat.tahoelife.com.hk/csuat, input random login & password, and click Login.",
         cmd: "https://loguat.tahoelife.com.hk/csuat",
         expected: "Returns Redmine banner: 'Invalid user or password'"
       }
@@ -6550,33 +6764,39 @@ const HEALTH_CHECK_SOP_CATALOG = [
   },
   {
     code: "HC-UAT-WEB",
-    title: "Website UAT Health Check (Domain, OpenCms & Web Nodes 1 & 2)",
+    title: "Website UAT Health Check (Domain, OpenCms, Web 1 & 2, Fund Upload)",
     system: "UAT Corporate Website / OpenCms / Fund Upload",
     hosts: [],
     keywords: ["hc-uat-web", "website_uat", "website uat", "wwwuat.tahoelife.com.hk", "10.19.250.17", "10.19.249.136", "10.19.249.147"],
-    summary: "Verify UAT website via Domain, OpenCms (10.19.250.17), Web Server 1 (10.19.249.136), Web Server 2 (10.19.249.147), and Fund Upload (8443).",
+    summary: "Verify all 8 UAT website endpoints: Domain (main + fund price), OpenCms (10.19.250.17), Web Server 1 (10.19.249.136), Web Server 2 (10.19.249.147), and Fund Upload (8443).",
     steps: [
       {
-        label: "UAT Main Page & Fund Price Page (via Domain)",
-        detail: "Verify https://wwwuat.tahoelife.com.hk/tl/tc/ and https://wwwuat.tahoelife.com.hk/fundprice.asp?lang=0 load properly.",
-        cmd: "https://wwwuat.tahoelife.com.hk/tl/tc/",
-        expected: "UAT main page and fund price table load"
+        label: "UAT Website Main Page & Fund Price Page (via Domain)",
+        detail: "Open BOTH URLs below via UAT domain and confirm main page and fund price page load properly.",
+        cmd: "https://wwwuat.tahoelife.com.hk/tl/tc/\nhttps://wwwuat.tahoelife.com.hk/fundprice.asp?lang=0",
+        expected: "UAT main page and fund price table both load cleanly"
       },
       {
-        label: "UAT OpenCms Login Test (10.19.250.17)",
-        detail: "Visit https://10.19.250.17/tl/system/login and test invalid login ('Testing123').",
+        label: "UAT Website CMS / OpenCms Login Test (10.19.250.17)",
+        detail: "Bypass cert warning, open OpenCms login page, and submit invalid login ('Testing123').",
         cmd: "https://10.19.250.17/tl/system/login",
         expected: "Returns: 'Login failed! The given user name / password combination is not valid.'"
       },
       {
-        label: "Direct Web Server 1 (10.19.249.136) & Web Server 2 (10.19.249.147)",
-        detail: "Bypass cert warning and verify /tl/tc and /fundprice.asp?lang=0 on both 10.19.249.136 and 10.19.249.147.",
-        cmd: "https://10.19.249.136/tl/tc  |  https://10.19.249.147/tl/tc",
-        expected: "Both backend web nodes serve main page & fund price page"
+        label: "Direct Web Server 1 (10.19.249.136) — Main & Fund Price",
+        detail: "Bypass cert warning and verify BOTH main page (/tl/tc) and fund price page (/fundprice.asp?lang=0) on Web Server 1.",
+        cmd: "https://10.19.249.136/tl/tc\nhttps://10.19.249.136/fundprice.asp?lang=0",
+        expected: "Web Server 1 serves both main page & fund price page normally"
+      },
+      {
+        label: "Direct Web Server 2 (10.19.249.147) — Main & Fund Price",
+        detail: "Bypass cert warning and verify BOTH main page (/tl/tc) and fund price page (/fundprice.asp?lang=0) on Web Server 2.",
+        cmd: "https://10.19.249.147/tl/tc\nhttps://10.19.249.147/fundprice.asp?lang=0",
+        expected: "Web Server 2 serves both main page & fund price page normally"
       },
       {
         label: "Fund Uploading Portal (10.19.250.17:8443)",
-        detail: "Visit https://10.19.250.17:8443 and confirm 'Tahoe Life Content Management System (New DC)' login screen loads.",
+        detail: "Bypass cert warning and confirm 'Tahoe Life Content Management System (New DC)' login screen loads.",
         cmd: "https://10.19.250.17:8443",
         expected: "Administration Corner login screen loads"
       }
@@ -6592,7 +6812,7 @@ const HEALTH_CHECK_SOP_CATALOG = [
     steps: [
       {
         label: "Open UAT WeChat CMS & Test Invalid Credentials",
-        detail: "Visit https://10.19.250.17/tahoe-wechat-cms/#/login and enter invalid user ('Testing123').",
+        detail: "Visit https://10.19.250.17/tahoe-wechat-cms/#/login and enter invalid login ('Testing123').",
         cmd: "https://10.19.250.17/tahoe-wechat-cms/#/login",
         expected: "Returns toast: '登入失敗，請檢查用戶名密碼'"
       }
@@ -6721,21 +6941,81 @@ document.addEventListener('click', (e) => {
 /* Interactive Post-Patch Health Check Runbook Drawer & SOP Library */
 let _activeHcServerId = null;
 let _activeHcCode = null;
+let _hcDrawerSearch = '';
+let _hcHostFilterOnly = false;
 let _hcStepChecks = (appState && appState.hcStepChecks) ? appState.hcStepChecks : {};
+
+function parseSopCmdEntries(rawCmd) {
+  if (!rawCmd) return [];
+  const rawLines = String(rawCmd).split(/\r?\n/);
+  const entries = [];
+  rawLines.forEach(line => {
+    const trimmed = line.trim();
+    if (!trimmed) return;
+    // Support legacy "url1 | url2" format
+    if (/https?:\/\/\S+\s*\|\s*https?:\/\//i.test(trimmed)) {
+      trimmed.split(/\s*\|\s*/).forEach(part => {
+        const p = part.trim();
+        if (p) entries.push(p);
+      });
+    // Support legacy "telnet ... && telnet ..." or "sc query ... && sc query ..." chained format
+    } else if (/^(?:telnet|sc\s+query)\b/i.test(trimmed) && trimmed.includes(' && ')) {
+      trimmed.split(/\s*&&\s*/).forEach(part => {
+        const p = part.trim();
+        if (p) entries.push(p);
+      });
+    } else {
+      entries.push(trimmed);
+    }
+  });
+  return entries.map(text => ({
+    text,
+    isUrl: /^https?:\/\/\S+$/i.test(text)
+  }));
+}
+
+function isStepRelevantToServer(st, srv) {
+  if (!srv) return false;
+  const hostCore = String(srv.hostname || '').split('(')[0].trim().toLowerCase();
+  const ipCore = String(srv.ip || '').trim().toLowerCase();
+  const hay = `${st.label || ''} ${st.detail || ''} ${st.cmd || ''}`.toLowerCase();
+  if (hostCore && hostCore.length >= 4 && hay.includes(hostCore)) return true;
+  if (ipCore && ipCore.length >= 7 && hay.includes(ipCore)) return true;
+  return false;
+}
+
+function getActiveHcTabsList(srv) {
+  const allSops = getAllSopProcedures();
+  const baseList = srv ? (matchHealthCheckProcedures(srv).length ? matchHealthCheckProcedures(srv) : allSops) : allSops;
+  const q = (_hcDrawerSearch || '').trim().toLowerCase();
+  if (!q) return baseList;
+  const pool = srv ? allSops : baseList;
+  return pool.filter(p => {
+    const stepText = (p.steps || []).map(s => `${s.label} ${s.detail} ${s.cmd} ${s.expected}`).join(' ');
+    const hay = `${p.code} ${p.title} ${p.system} ${p.summary} ${(p.hosts || []).join(' ')} ${(p.keywords || []).join(' ')} ${stepText}`.toLowerCase();
+    return hay.includes(q);
+  });
+}
 
 function openHealthCheckDrawer(serverId, code) {
   _activeHcServerId = serverId;
+  _hcDrawerSearch = '';
+  _hcHostFilterOnly = false;
+  const searchInp = document.getElementById('hcDrawerSearchInput');
+  if (searchInp) searchInp.value = '';
   const srv = appState.servers.find(s => s.id === serverId);
-  const allSops = getAllSopProcedures();
-  const matched = srv ? matchHealthCheckProcedures(srv) : allSops;
-  const tabsList = matched.length > 0 ? matched : allSops;
-  _activeHcCode = code || tabsList[0].code;
+  const tabsList = getActiveHcTabsList(srv);
+  _activeHcCode = code || (tabsList[0] ? tabsList[0].code : '');
   renderHcDrawerContent(srv, tabsList);
   document.getElementById('hcDrawer').classList.add('open');
 }
 
 function openHealthCheckLibrary() {
   _activeHcServerId = null;
+  _hcDrawerSearch = '';
+  _hcHostFilterOnly = false;
+  const searchInp = document.getElementById('hcDrawerSearchInput');
+  if (searchInp) searchInp.value = '';
   const allSops = getAllSopProcedures();
   _activeHcCode = allSops[0] ? allSops[0].code : '';
   renderHcDrawerContent(null, allSops);
@@ -6746,12 +7026,28 @@ function closeHcDrawer() {
   document.getElementById('hcDrawer').classList.remove('open');
 }
 
+function onHcDrawerSearchInput() {
+  const inp = document.getElementById('hcDrawerSearchInput');
+  _hcDrawerSearch = inp ? inp.value : '';
+  const srv = _activeHcServerId ? appState.servers.find(s => s.id === _activeHcServerId) : null;
+  const tabsList = getActiveHcTabsList(srv);
+  if (tabsList.length && !tabsList.some(p => p.code === _activeHcCode)) {
+    _activeHcCode = tabsList[0].code;
+  }
+  renderHcDrawerContent(srv, tabsList);
+}
+
 function switchActiveHcTab(code) {
   _activeHcCode = code;
-  const allSops = getAllSopProcedures();
+  _hcHostFilterOnly = false;
   const srv = _activeHcServerId ? appState.servers.find(s => s.id === _activeHcServerId) : null;
-  const tabsList = srv ? (matchHealthCheckProcedures(srv).length ? matchHealthCheckProcedures(srv) : allSops) : allSops;
-  renderHcDrawerContent(srv, tabsList);
+  renderHcDrawerContent(srv, getActiveHcTabsList(srv));
+}
+
+function toggleHcHostFilterOnly() {
+  _hcHostFilterOnly = !_hcHostFilterOnly;
+  const srv = _activeHcServerId ? appState.servers.find(s => s.id === _activeHcServerId) : null;
+  renderHcDrawerContent(srv, getActiveHcTabsList(srv));
 }
 
 function toggleHcStepCheck(key, checked) {
@@ -6759,62 +7055,191 @@ function toggleHcStepCheck(key, checked) {
   else delete _hcStepChecks[key];
   appState.hcStepChecks = _hcStepChecks;
   saveState();
-  const allSops = getAllSopProcedures();
   const srv = _activeHcServerId ? appState.servers.find(s => s.id === _activeHcServerId) : null;
-  const tabsList = srv ? (matchHealthCheckProcedures(srv).length ? matchHealthCheckProcedures(srv) : allSops) : allSops;
-  renderHcDrawerContent(srv, tabsList);
+  renderHcDrawerContent(srv, getActiveHcTabsList(srv));
+}
+
+function setAllHcStepsChecked(procCode, checkVal) {
+  const allSops = getAllSopProcedures();
+  const proc = allSops.find(p => p.code === procCode);
+  if (!proc) return;
+  const prefix = `${_activeHcServerId || 'lib'}_${proc.code}_`;
+  proc.steps.forEach((_, idx) => {
+    const key = prefix + idx;
+    if (checkVal) _hcStepChecks[key] = true;
+    else delete _hcStepChecks[key];
+  });
+  appState.hcStepChecks = _hcStepChecks;
+  saveState();
+  const srv = _activeHcServerId ? appState.servers.find(s => s.id === _activeHcServerId) : null;
+  renderHcDrawerContent(srv, getActiveHcTabsList(srv));
+  showToast(checkVal ? `✓ Checked all steps in ${proc.code}` : `↺ Reset steps in ${proc.code}`);
+}
+
+function openAllStepUrls(btnEl) {
+  const raw = btnEl.getAttribute('data-open-urls') || '';
+  const urls = raw.split('\n').map(u => u.trim()).filter(u => /^https?:\/\//i.test(u));
+  if (!urls.length) return;
+  urls.forEach(u => window.open(u, '_blank', 'noopener,noreferrer'));
+  showToast(`↗ Opening ${urls.length} URLs in new tabs (allow popups if prompted)`);
+}
+
+function copyHcChecklistSummary(procCode) {
+  const allSops = getAllSopProcedures();
+  const proc = allSops.find(p => p.code === procCode);
+  if (!proc) return;
+  const srv = _activeHcServerId ? appState.servers.find(s => s.id === _activeHcServerId) : null;
+  const prefix = `${_activeHcServerId || 'lib'}_${proc.code}_`;
+  const lines = [
+    `[Health Check Summary] ${proc.code} — ${proc.title}`,
+    srv ? `Server: ${srv.hostname}${srv.ip ? ' (' + srv.ip + ')' : ''} | Status: ${srv.status || 'Pending'}` : `System: ${proc.system}`,
+    `Timestamp: ${new Date().toLocaleString()}`,
+    ''
+  ];
+  proc.steps.forEach((st, idx) => {
+    const done = !!_hcStepChecks[prefix + idx];
+    lines.push(`${done ? '[x]' : '[ ]'} Step ${idx + 1}: ${st.label}`);
+    if (st.expected) lines.push(`    Expected: ${st.expected}`);
+  });
+  sharePointSafeCopy(lines.join('\n'), '📋 Health Check summary copied!', 'Copy Health Check Summary');
 }
 
 function renderHcDrawerContent(srv, tabsList) {
   const allSops = getAllSopProcedures();
-  const proc = allSops.find(p => p.code === _activeHcCode) || tabsList[0];
+  const searchWrap = document.getElementById('hcDrawerSearchWrap');
+  if (searchWrap) searchWrap.style.display = (allSops.length > 1) ? 'block' : 'none';
+
+  const tabsEl = document.getElementById('hcDrawerTabs');
+  const bodyEl = document.getElementById('hcDrawerBody');
+  const footerEl = document.getElementById('hcDrawerFooter');
+
+  if (!tabsList || tabsList.length === 0) {
+    document.getElementById('hcDrawerSub').textContent = srv
+      ? `Post-Patch Health Check · ${srv.hostname} (${srv.ip || 'No IP'})`
+      : 'Master Post-Patch Health Check SOP Library';
+    document.getElementById('hcDrawerTitle').textContent = 'No Matching SOP';
+    tabsEl.innerHTML = '';
+    bodyEl.innerHTML = `<div style="padding:22px;text-align:center;color:var(--text-muted);font-size:0.8rem;">No health check SOP matches "<strong>${escapeHtml(_hcDrawerSearch)}</strong>".<br/><button type="button" class="btn btn-toggle" style="margin-top:10px;" onclick="document.getElementById('hcDrawerSearchInput').value='';onHcDrawerSearchInput();">Clear Filter</button></div>`;
+    footerEl.innerHTML = `
+      <span style="font-size:0.73rem;color:var(--text-muted);">0 of ${allSops.length} SOPs shown</span>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="btn btn-add" onclick="openSopEditorModal('')">+ New SOP</button>
+        <button type="button" class="btn btn-secondary" onclick="closeHcDrawer()">Close</button>
+      </div>
+    `;
+    return;
+  }
+
+  const proc = tabsList.find(p => p.code === _activeHcCode) || allSops.find(p => p.code === _activeHcCode) || tabsList[0];
+  _activeHcCode = proc.code;
+
   document.getElementById('hcDrawerSub').textContent = srv
     ? `Post-Patch Health Check · ${srv.hostname} (${srv.ip || 'No IP'})`
     : 'Master Post-Patch Health Check SOP Library';
-  document.getElementById('hcDrawerTitle').textContent = `[${proc.code}] ${proc.title}`;
+  document.getElementById('hcDrawerTitle').innerHTML = `[${escapeHtml(proc.code)}] ${escapeHtml(proc.title)}${proc._overridesBuiltIn ? '<span class="hc-custom-override-badge" title="Custom Firebase/local override active — click Edit → Reset to Built-In to restore latest built-in steps">✏️ Custom Override</span>' : ''}`;
 
-  document.getElementById('hcDrawerTabs').innerHTML = tabsList.map(t => `
+  tabsEl.innerHTML = tabsList.map(t => `
     <button type="button" class="btn btn-toggle ${t.code === proc.code ? 'active' : ''}" style="height:26px;font-size:0.71rem;" onclick="switchActiveHcTab('${escapeHtml(t.code)}')">
       🩺 ${escapeHtml(t.code)}
     </button>
   `).join('');
 
+  const totalSteps = proc.steps.length;
+  let checkedCount = 0;
+  let hostMatchCount = 0;
+  proc.steps.forEach((st, idx) => {
+    const chkKey = `${_activeHcServerId || 'lib'}_${proc.code}_${idx}`;
+    if (_hcStepChecks[chkKey]) checkedCount++;
+    if (isStepRelevantToServer(st, srv)) hostMatchCount++;
+  });
+  const pct = totalSteps ? Math.round((checkedCount / totalSteps) * 100) : 0;
+
+  const hostFilterBtnHtml = (srv && hostMatchCount > 0 && hostMatchCount < totalSteps)
+    ? `<button type="button" class="btn btn-toggle ${_hcHostFilterOnly ? 'active' : ''}" style="height:22px;padding:0 7px;font-size:0.68rem;" onclick="toggleHcHostFilterOnly()" title="Show only steps matching ${escapeHtml(srv.hostname)}">🎯 ${_hcHostFilterOnly ? 'Showing ' + hostMatchCount + ' for ' + escapeHtml(srv.hostname) : 'This Server Only (' + hostMatchCount + '/' + totalSteps + ')'}</button>`
+    : '';
+
+  const stepsHtml = proc.steps.map((st, idx) => {
+    const isHostMatch = isStepRelevantToServer(st, srv);
+    if (_hcHostFilterOnly && hostMatchCount > 0 && !isHostMatch) return '';
+
+    const chkKey = `${_activeHcServerId || 'lib'}_${proc.code}_${idx}`;
+    const isChecked = !!_hcStepChecks[chkKey];
+    const entries = parseSopCmdEntries(st.cmd);
+    const urlEntries = entries.filter(e => e.isUrl);
+
+    let cmdHtml = '';
+    if (entries.length > 0) {
+      let toolbarHtml = '';
+      if (entries.length > 1) {
+        const labelTxt = urlEntries.length === entries.length
+          ? `${entries.length} URLs`
+          : (urlEntries.length > 0 ? `${entries.length} Entries (${urlEntries.length} URLs)` : `${entries.length} Commands`);
+        const openAllBtn = urlEntries.length >= 2
+          ? `<button type="button" class="hc-open-mini" data-open-urls="${escapeHtml(urlEntries.map(u => u.text).join('\n'))}" onclick="openAllStepUrls(this)" title="Open all ${urlEntries.length} URLs in new tabs">↗ Open All (${urlEntries.length})</button>`
+          : '';
+        const copyAllText = entries.map(e => e.text).join('\n');
+        toolbarHtml = `
+          <div class="hc-cmd-toolbar">
+            <span>${labelTxt}</span>
+            <div style="display:flex;gap:4px;">
+              ${openAllBtn}
+              <button type="button" class="hc-copy-mini" data-copy-cmd="${escapeHtml(copyAllText)}" onclick="sharePointSafeCopy(this.getAttribute('data-copy-cmd'), '📋 All ${entries.length} lines copied!', 'Copy All')">Copy All</button>
+            </div>
+          </div>`;
+      }
+      const linesHtml = entries.map(entry => {
+        const openLinkHtml = entry.isUrl
+          ? `<a class="hc-open-mini" href="${escapeHtml(entry.text)}" target="_blank" rel="noopener noreferrer" title="Open URL in new tab">↗ Open</a>`
+          : '';
+        return `
+          <div class="hc-cmd-line">
+            <span class="hc-cmd-line-text">${escapeHtml(entry.text)}</span>
+            <div style="display:flex;gap:4px;flex-shrink:0;">
+              ${openLinkHtml}
+              <button type="button" class="hc-copy-mini" data-copy-cmd="${escapeHtml(entry.text)}" onclick="sharePointSafeCopy(this.getAttribute('data-copy-cmd'), '📋 Copied to clipboard!', 'Copy Command / URL')">Copy</button>
+            </div>
+          </div>`;
+      }).join('');
+      cmdHtml = `<div class="hc-cmd-box">${toolbarHtml}${linesHtml}</div>`;
+    }
+
+    const hostBadgeHtml = isHostMatch ? '<span class="hc-host-match-badge">🎯 This Server</span>' : '';
+    return `
+      <div class="hc-step-card ${isChecked ? 'checked' : ''} ${isHostMatch ? 'host-relevant' : ''}">
+        <label class="hc-step-top">
+          <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleHcStepCheck('${chkKey}', this.checked)" />
+          <div style="flex:1;min-width:0;">
+            <div style="font-weight:700;font-size:0.79rem;color:var(--text-main);">Step ${idx + 1}: ${escapeHtml(st.label)}${hostBadgeHtml}</div>
+            <div style="font-size:0.74rem;color:var(--text-muted);margin-top:2px;white-space:pre-line;">${escapeHtml(st.detail)}</div>
+          </div>
+        </label>
+        ${cmdHtml}
+        <div class="hc-expected-tag"><strong>Expected:</strong> ${escapeHtml(st.expected)}</div>
+      </div>
+    `;
+  }).join('');
+
   const bodyHtml = `
-    <div style="background:var(--info-box-bg);border:1px solid var(--info-box-border);border-radius:6px;padding:8px 10px;margin-bottom:10px;font-size:0.77rem;color:var(--info-box-text);">
-      <strong>System:</strong> ${escapeHtml(proc.system)}<br/>
+    <div style="background:var(--info-box-bg);border:1px solid var(--info-box-border);border-radius:6px;padding:8px 10px;margin-bottom:9px;font-size:0.77rem;color:var(--info-box-text);">
+      <strong>System:</strong> ${escapeHtml(proc.system)}${(proc.hosts && proc.hosts.length) ? `<br/><strong>Target Hosts:</strong> ${escapeHtml(proc.hosts.join(', '))}` : ''}<br/>
       <span>${escapeHtml(proc.summary)}</span>
     </div>
-    ${proc.steps.map((st, idx) => {
-      const chkKey = `${_activeHcServerId || 'lib'}_${proc.code}_${idx}`;
-      const isChecked = !!_hcStepChecks[chkKey];
-      const urlMatch = st.cmd ? String(st.cmd).match(/^https?:\/\/[^\s|]+$/i) : null;
-      const openLinkHtml = urlMatch ? `<a class="hc-open-mini" href="${escapeHtml(urlMatch[0])}" target="_blank" rel="noopener noreferrer">↗ Open</a>` : '';
-      const cmdHtml = st.cmd ? `
-        <div class="hc-cmd-box">
-          <span>${escapeHtml(st.cmd)}</span>
-          <div style="display:flex;gap:4px;flex-shrink:0;">
-            ${openLinkHtml}
-            <button type="button" class="hc-copy-mini" data-copy-cmd="${escapeHtml(st.cmd)}" onclick="sharePointSafeCopy(this.getAttribute('data-copy-cmd'), '📋 Command / URL copied!', 'Copy Command')">Copy</button>
-          </div>
-        </div>` : '';
-      return `
-        <div class="hc-step-card ${isChecked ? 'checked' : ''}">
-          <label class="hc-step-top">
-            <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleHcStepCheck('${chkKey}', this.checked)" />
-            <div style="flex:1;">
-              <div style="font-weight:700;font-size:0.79rem;color:var(--text-main);">Step ${idx + 1}: ${escapeHtml(st.label)}</div>
-              <div style="font-size:0.74rem;color:var(--text-muted);margin-top:2px;white-space:pre-line;">${escapeHtml(st.detail)}</div>
-            </div>
-          </label>
-          ${cmdHtml}
-          <div class="hc-expected-tag"><strong>Expected:</strong> ${escapeHtml(st.expected)}</div>
+    <div class="hc-progress-bar-wrap">
+      <div class="hc-progress-row">
+        <span><strong>Checklist Progress:</strong> ${checkedCount} / ${totalSteps} (${pct}%)</span>
+        <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;">
+          ${hostFilterBtnHtml}
+          <button type="button" class="btn btn-toggle" style="height:22px;padding:0 7px;font-size:0.68rem;" onclick="setAllHcStepsChecked('${escapeHtml(proc.code)}', true)" title="Mark all steps checked">✓ Check All</button>
+          <button type="button" class="btn btn-toggle" style="height:22px;padding:0 7px;font-size:0.68rem;" onclick="setAllHcStepsChecked('${escapeHtml(proc.code)}', false)" title="Reset all checkboxes for this SOP">↺ Reset</button>
+          <button type="button" class="btn btn-toggle" style="height:22px;padding:0 7px;font-size:0.68rem;" onclick="copyHcChecklistSummary('${escapeHtml(proc.code)}')" title="Copy checklist results for shift handover or ticket">📋 Copy Summary</button>
         </div>
-      `;
-    }).join('')}
+      </div>
+      <div class="hc-progress-track"><div class="hc-progress-fill" style="width:${pct}%;"></div></div>
+    </div>
+    ${stepsHtml}
   `;
-  document.getElementById('hcDrawerBody').innerHTML = bodyHtml;
+  bodyEl.innerHTML = bodyHtml;
 
-  const footerEl = document.getElementById('hcDrawerFooter');
   if (srv) {
     const alreadyPassed = isHcPassed(srv, proc.code);
     const actionBtnHtml = alreadyPassed
@@ -6822,7 +7247,7 @@ function renderHcDrawerContent(srv, tabsList) {
       : `<button type="button" class="btn btn-primary" onclick="markHealthCheckPassed(${srv.id}, '${escapeHtml(proc.code)}')">✅ Mark HC Passed</button>`;
     footerEl.innerHTML = `
       <span style="font-size:0.73rem;color:var(--text-muted);">Status: <strong>${escapeHtml(srv.status || 'Pending')}</strong></span>
-      <div style="display:flex;gap:6px;">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
         <button type="button" class="btn btn-toggle" onclick="openSopEditorModal('${escapeHtml(proc.code)}')" title="Edit this SOP procedure">✏️ Edit</button>
         ${actionBtnHtml}
         <button type="button" class="btn btn-secondary" onclick="closeHcDrawer()">Close</button>
@@ -6830,8 +7255,8 @@ function renderHcDrawerContent(srv, tabsList) {
     `;
   } else {
     footerEl.innerHTML = `
-      <span style="font-size:0.73rem;color:var(--text-muted);">${allSops.length} SOP Procedures</span>
-      <div style="display:flex;gap:6px;">
+      <span style="font-size:0.73rem;color:var(--text-muted);">${tabsList.length}${tabsList.length !== allSops.length ? ' of ' + allSops.length : ''} SOP Procedures</span>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
         <button type="button" class="btn btn-add" onclick="openSopEditorModal('')">+ New SOP</button>
         <button type="button" class="btn btn-toggle" onclick="openSopEditorModal('${escapeHtml(proc.code)}')">✏️ Edit Current</button>
         <button type="button" class="btn btn-secondary" onclick="closeHcDrawer()">Close</button>
@@ -6902,6 +7327,28 @@ function toggleServerUem(serverId) {
 
 /* In-App SOP Editor (Synced to Firebase & LocalStorage) */
 let _editingSopOrigCode = null;
+let _sopEditorInitialSnapshot = '';
+
+function getSopEditorFormSnapshot() {
+  const steps = [];
+  document.querySelectorAll('#sopEditStepsContainer .sop-edit-step-box').forEach(box => {
+    steps.push({
+      label: box.querySelector('.se-label')?.value || '',
+      detail: box.querySelector('.se-detail')?.value || '',
+      cmd: box.querySelector('.se-cmd')?.value || '',
+      expected: box.querySelector('.se-exp')?.value || ''
+    });
+  });
+  return JSON.stringify({
+    code: document.getElementById('sopEditCode')?.value || '',
+    system: document.getElementById('sopEditSystem')?.value || '',
+    title: document.getElementById('sopEditTitle')?.value || '',
+    hosts: document.getElementById('sopEditHosts')?.value || '',
+    keywords: document.getElementById('sopEditKeywords')?.value || '',
+    summary: document.getElementById('sopEditSummary')?.value || '',
+    steps
+  });
+}
 
 function openSopEditorModal(code) {
   _editingSopOrigCode = code || null;
@@ -6931,31 +7378,75 @@ function openSopEditorModal(code) {
   const steps = (proc && proc.steps && proc.steps.length) ? proc.steps : [{ label: '', detail: '', cmd: '', expected: '' }];
   steps.forEach(st => addSopEditorStepRow(st));
 
+  _sopEditorInitialSnapshot = getSopEditorFormSnapshot();
   document.getElementById('sopEditorModal').classList.add('open');
+}
+
+function requestCloseSopEditorModal() {
+  const isDirty = getSopEditorFormSnapshot() !== _sopEditorInitialSnapshot;
+  if (!isDirty) {
+    closeSopEditorModal();
+    return;
+  }
+  showCustomConfirm(
+    'Discard Unsaved SOP Changes?',
+    'You have unsaved edits in this Health Check SOP. Are you sure you want to discard them and close?',
+    'Discard & Close',
+    '#EF4444',
+    () => closeSopEditorModal()
+  );
 }
 
 function closeSopEditorModal() {
   document.getElementById('sopEditorModal').classList.remove('open');
   _editingSopOrigCode = null;
+  _sopEditorInitialSnapshot = '';
+}
+
+function renumberSopEditorSteps() {
+  const boxes = document.querySelectorAll('#sopEditStepsContainer .sop-edit-step-box');
+  boxes.forEach((box, idx) => {
+    const numEl = box.querySelector('.sop-step-num');
+    if (numEl) numEl.textContent = `Step ${idx + 1}`;
+  });
+}
+
+function moveSopEditorStep(btnEl, dir) {
+  const box = btnEl.closest('.sop-edit-step-box');
+  if (!box) return;
+  const parent = box.parentElement;
+  if (dir < 0 && box.previousElementSibling) {
+    parent.insertBefore(box, box.previousElementSibling);
+  } else if (dir > 0 && box.nextElementSibling) {
+    parent.insertBefore(box.nextElementSibling, box);
+  }
+  renumberSopEditorSteps();
 }
 
 function addSopEditorStepRow(st = {}) {
   const container = document.getElementById('sopEditStepsContainer');
+  const stepNum = container.children.length + 1;
+  const cmdLineCount = String(st.cmd || '').split(/\r?\n/).length;
+  const cmdRows = Math.min(5, Math.max(2, cmdLineCount));
   const div = document.createElement('div');
   div.className = 'sop-edit-step-box';
   div.style.cssText = 'border:1px solid var(--border);border-radius:6px;padding:8px;background:var(--surface-subtle);display:flex;flex-direction:column;gap:5px;';
   div.innerHTML = `
-    <div style="display:flex;gap:6px;align-items:center;">
-      <input type="text" class="se-label" placeholder="Step Title *" value="${escapeHtml(st.label || '')}" style="flex:1;padding:5px 7px;font-size:0.78rem;border:1px solid #CBD5E1;border-radius:4px;" />
-      <button type="button" class="del-btn" onclick="this.closest('.sop-edit-step-box').remove()" title="Remove step">✕</button>
+    <div style="display:flex;gap:5px;align-items:center;">
+      <span class="sop-step-num" style="font-size:0.7rem;font-weight:800;color:var(--accent);min-width:44px;">Step ${stepNum}</span>
+      <input type="text" class="se-label" placeholder="Step Title *" value="${escapeHtml(st.label || '')}" style="flex:1;padding:5px 7px;font-size:0.78rem;border:1px solid var(--border);border-radius:4px;" />
+      <button type="button" class="sop-step-order-btn" onclick="moveSopEditorStep(this, -1)" title="Move step up">↑</button>
+      <button type="button" class="sop-step-order-btn" onclick="moveSopEditorStep(this, 1)" title="Move step down">↓</button>
+      <button type="button" class="del-btn" onclick="this.closest('.sop-edit-step-box').remove();renumberSopEditorSteps();" title="Remove step">✕</button>
     </div>
-    <textarea class="se-detail" rows="2" placeholder="Step instructions / details..." style="padding:5px 7px;font-size:0.76rem;border:1px solid #CBD5E1;border-radius:4px;font-family:inherit;">${escapeHtml(st.detail || '')}</textarea>
+    <textarea class="se-detail" rows="2" placeholder="Step instructions / details..." style="padding:5px 7px;font-size:0.76rem;border:1px solid var(--border);border-radius:4px;font-family:inherit;resize:vertical;">${escapeHtml(st.detail || '')}</textarea>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
-      <input type="text" class="se-cmd" placeholder="Command or https:// URL (optional)" value="${escapeHtml(st.cmd || '')}" style="padding:5px 7px;font-size:0.76rem;border:1px solid #CBD5E1;border-radius:4px;font-family:Consolas,monospace;" />
-      <input type="text" class="se-exp" placeholder="Expected result..." value="${escapeHtml(st.expected || '')}" style="padding:5px 7px;font-size:0.76rem;border:1px solid #CBD5E1;border-radius:4px;" />
+      <textarea class="se-cmd" rows="${cmdRows}" placeholder="Commands or https:// URLs (one per line for multiple Open/Copy buttons)" style="padding:5px 7px;font-size:0.74rem;border:1px solid var(--border);border-radius:4px;font-family:Consolas,monospace;resize:vertical;">${escapeHtml(st.cmd || '')}</textarea>
+      <textarea class="se-exp" rows="${cmdRows}" placeholder="Expected result..." style="padding:5px 7px;font-size:0.75rem;border:1px solid var(--border);border-radius:4px;font-family:inherit;resize:vertical;">${escapeHtml(st.expected || '')}</textarea>
     </div>
   `;
   container.appendChild(div);
+  renumberSopEditorSteps();
 }
 
 function saveSopFromEditor() {
@@ -7005,17 +7496,31 @@ function saveSopFromEditor() {
 function deleteCustomSop() {
   if (!_editingSopOrigCode || !appState.customSops) return;
   const code = _editingSopOrigCode;
-  delete appState.customSops[code];
-  saveState();
-  addAuditEntry(`Reset / removed custom SOP [${code}]`);
-  closeSopEditorModal();
-  renderTable();
-  if (document.getElementById('hcDrawer').classList.contains('open')) {
-    const allSops = getAllSopProcedures();
-    _activeHcCode = allSops[0] ? allSops[0].code : '';
-    renderHcDrawerContent(null, allSops);
-  }
-  showToast(`🗑️ Removed custom override for [${code}]`);
+  const isBuiltIn = HEALTH_CHECK_SOP_CATALOG.some(p => p.code === code);
+  showCustomConfirm(
+    isBuiltIn ? `Reset [${code}] to Built-In?` : `Delete Custom SOP [${code}]?`,
+    isBuiltIn
+      ? `This removes your custom override for ${code} and restores the latest built-in SOP procedure.`
+      : `This permanently deletes the custom SOP [${code}] from your workspace.`,
+    isBuiltIn ? '↩ Reset to Built-In' : '🗑️ Delete SOP',
+    '#EF4444',
+    () => {
+      delete appState.customSops[code];
+      saveState();
+      addAuditEntry(`Reset / removed custom SOP [${code}]`);
+      closeSopEditorModal();
+      renderTable();
+      if (document.getElementById('hcDrawer').classList.contains('open')) {
+        const srv = _activeHcServerId ? appState.servers.find(s => s.id === _activeHcServerId) : null;
+        const tabsList = getActiveHcTabsList(srv);
+        if (!tabsList.some(p => p.code === code)) {
+          _activeHcCode = tabsList[0] ? tabsList[0].code : '';
+        }
+        renderHcDrawerContent(srv, tabsList);
+      }
+      showToast(isBuiltIn ? `↩ Reset [${code}] to built-in SOP` : `🗑️ Deleted custom SOP [${code}]`);
+    }
+  );
 }
 
 /* Column Drag-Resizing + Sticky Offset Sync */
