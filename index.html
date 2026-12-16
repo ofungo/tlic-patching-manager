@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Windows Server Patching Schedule Manager (v5.36)</title>
+<title>Windows Server Patching Schedule Manager (v5.36.1)</title>
 <style>
   :root {
     --bg: #F1F5F9;
@@ -2377,7 +2377,7 @@
   <div class="header-left-group">
     <div class="title-glass-card" title="Windows Server Patching Schedule Manager — TLIC Patch Ops">
       <h1>🛡️ Windows Server Patching Schedule Manager</h1>
-      <span class="ver-pill">v5.36</span>
+      <span class="ver-pill">v5.36.1</span>
     </div>
     <button type="button" class="btn btn-live-pill" id="syncStatusBtn" onclick="openSyncModal()" title="Configure or inspect Firebase Real-Time Sync">
       <span id="syncDot" class="live-dot-pulse" style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#10B981;"></span>
@@ -7163,48 +7163,80 @@ const HEALTH_CHECK_SOP_CATALOG = [
   }
 ];
 
+function normalizeSopProcedure(raw, fallbackBase) {
+  const b = (fallbackBase && typeof fallbackBase === 'object') ? fallbackBase : {};
+  const r = (raw && typeof raw === 'object') ? raw : {};
+  const toArr = (v, fb) => {
+    if (Array.isArray(v)) return v;
+    if (v && typeof v === 'object') return Object.values(v);
+    return Array.isArray(fb) ? fb : [];
+  };
+  return {
+    code: String(r.code || b.code || '').trim(),
+    title: String(r.title || b.title || '').trim(),
+    system: String(r.system || b.system || '').trim(),
+    sourceDoc: String(r.sourceDoc !== undefined ? r.sourceDoc : (b.sourceDoc || '')),
+    sourceVersion: String(r.sourceVersion !== undefined ? r.sourceVersion : (b.sourceVersion || '')),
+    sourceUrl: String(r.sourceUrl !== undefined ? r.sourceUrl : (b.sourceUrl || '')),
+    updatedAt: String(r.updatedAt || b.updatedAt || ''),
+    hosts: toArr(r.hosts, []).map(x => String(x || '').trim().toUpperCase()).filter(Boolean),
+    keywords: toArr(r.keywords, b.keywords).map(x => String(x || '').trim().toLowerCase()).filter(Boolean),
+    summary: String(r.summary !== undefined ? r.summary : (b.summary || '')),
+    steps: toArr(r.steps, b.steps).filter(st => st && typeof st === 'object').map(st => ({
+      label: String(st.label || ''),
+      detail: String(st.detail || ''),
+      cmd: String(st.cmd || ''),
+      expected: String(st.expected || '')
+    }))
+  };
+}
+
 function getAllSopProcedures() {
-  const customMap = (appState && appState.customSops) ? appState.customSops : {};
+  const customMap = (appState && appState.customSops && typeof appState.customSops === 'object') ? appState.customSops : {};
   const merged = [];
   const seen = new Set();
   HEALTH_CHECK_SOP_CATALOG.forEach(base => {
     if (customMap[base.code] === '__DELETED__') return;
-    if (customMap[base.code]) {
+    if (customMap[base.code] && typeof customMap[base.code] === 'object') {
       merged.push({
-        sourceDoc: base.sourceDoc || '',
-        sourceVersion: base.sourceVersion || '',
-        sourceUrl: base.sourceUrl || '',
-        ...customMap[base.code],
+        ...normalizeSopProcedure(customMap[base.code], base),
         _isCustom: true,
         _overridesBuiltIn: true
       });
     } else {
-      merged.push(base);
+      merged.push(normalizeSopProcedure(base, base));
     }
     seen.add(base.code);
   });
   Object.entries(customMap).forEach(([code, obj]) => {
-    if (!seen.has(code) && obj && obj !== '__DELETED__') {
-      merged.push({ ...obj, _isCustom: true });
+    if (!seen.has(code) && obj && obj !== '__DELETED__' && typeof obj === 'object') {
+      const norm = normalizeSopProcedure(obj, { code });
+      if (norm.code) merged.push({ ...norm, _isCustom: true });
     }
   });
   return merged;
 }
 
 function matchHealthCheckProcedures(srv) {
-  const sopText = String(srv.remarks1 || '').toLowerCase();
-  const hostUpper = String(srv.hostname || '').split('(')[0].trim().toUpperCase();
+  const sopText = String((srv && srv.remarks1) || '').toLowerCase();
+  const hostUpper = String((srv && srv.hostname) || '').split('(')[0].trim().toUpperCase();
   const matches = [];
   const seenCodes = new Set();
 
   getAllSopProcedures().forEach(proc => {
-    const codeHit = sopText.includes(proc.code.toLowerCase());
-    const kwHit = proc.keywords.some(kw => kw.length >= 4 && sopText.includes(kw));
-    const hostHit = hostUpper && proc.hosts.includes(hostUpper);
-    if ((codeHit || kwHit || hostHit) && !seenCodes.has(proc.code)) {
-      seenCodes.add(proc.code);
-      matches.push(proc);
-    }
+    try {
+      const codeLower = String(proc.code || '').toLowerCase();
+      if (!codeLower) return;
+      const keywords = Array.isArray(proc.keywords) ? proc.keywords : [];
+      const hosts = Array.isArray(proc.hosts) ? proc.hosts : [];
+      const codeHit = sopText.includes(codeLower);
+      const kwHit = keywords.some(kw => kw && kw.length >= 4 && sopText.includes(kw));
+      const hostHit = !!(hostUpper && hosts.includes(hostUpper));
+      if ((codeHit || kwHit || hostHit) && !seenCodes.has(proc.code)) {
+        seenCodes.add(proc.code);
+        matches.push(proc);
+      }
+    } catch (e) {}
   });
   return matches;
 }
@@ -7237,14 +7269,17 @@ function renderHcQuickMenuList() {
   const q = (document.getElementById('hcQmSearchInput').value || '').trim().toLowerCase();
   const listEl = document.getElementById('hcQmList');
   const items = getAllSopProcedures().filter(p =>
-    !q || p.code.toLowerCase().includes(q) || p.title.toLowerCase().includes(q) || p.system.toLowerCase().includes(q) || p.hosts.join(' ').toLowerCase().includes(q)
+    !q || String(p.code || '').toLowerCase().includes(q) || String(p.title || '').toLowerCase().includes(q) || String(p.system || '').toLowerCase().includes(q) || (Array.isArray(p.hosts) ? p.hosts : []).join(' ').toLowerCase().includes(q)
   );
-  listEl.innerHTML = items.map(p => `
+  listEl.innerHTML = items.map(p => {
+    const hostsArr = Array.isArray(p.hosts) ? p.hosts : [];
+    return `
     <div class="hc-qm-item" onclick="insertHcCodeIntoServer(${_hcQuickTargetServerId}, '${escapeHtml(p.code)}')">
       <div class="hc-qm-title">🩺 [${escapeHtml(p.code)}] ${escapeHtml(p.title)}</div>
-      <div class="hc-qm-sub">${escapeHtml(p.system)}${p.hosts.length ? ' · ' + p.hosts.slice(0,3).join(', ') : ''}</div>
+      <div class="hc-qm-sub">${escapeHtml(p.system)}${hostsArr.length ? ' · ' + hostsArr.slice(0,3).join(', ') : ''}</div>
     </div>
-  `).join('') || '<div style="padding:12px;text-align:center;color:#64748B;font-size:0.75rem;">No matching health check procedure</div>';
+  `;
+  }).join('') || '<div style="padding:12px;text-align:center;color:#64748B;font-size:0.75rem;">No matching health check procedure</div>';
 }
 function insertHcCodeIntoServer(serverId, code) {
   const srv = appState.servers.find(s => s.id === serverId);
