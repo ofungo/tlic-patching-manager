@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Windows Server Patching Schedule Manager (v5.37)</title>
+<title>Windows Server Patching Schedule Manager (v5.38)</title>
 <style>
   :root {
     --bg: #F1F5F9;
@@ -429,6 +429,34 @@
   }
   body.dark-mode .kb-pill-btn.kb-override {
     box-shadow: 0 0 0 1px #C084FC;
+  }
+  body.dark-mode .kb-pill-btn.kb-dotnet {
+    background: #312554;
+    color: #DDD6FE;
+    border-color: #8B5CF6;
+  }
+  body.dark-mode .kb-pill-btn.kb-dotnet:hover {
+    background: #7C3AED;
+    color: #FFFFFF;
+    border-color: #A78BFA;
+  }
+  body.dark-mode .kb-pill-btn.kb-ssu {
+    background: #1B3A4B;
+    color: #7DD3FC;
+    border-color: #0EA5E9;
+  }
+  body.dark-mode .kb-pill-btn.kb-ssu:hover {
+    background: #0284C7;
+    color: #FFFFFF;
+  }
+  body.dark-mode .kb-plan-col-hdr {
+    color: #94A3B8;
+    border-bottom-color: #334155;
+  }
+  body.dark-mode .kb-ssu-na {
+    background: #18212F;
+    color: #64748B;
+    border-color: #2D3B50;
   }
   body.dark-mode .kb-add-micro-btn {
     background: #243044;
@@ -1873,20 +1901,23 @@
   .kb-badge-row {
     display: flex;
     align-items: center;
-    flex-wrap: wrap;
-    gap: 4px;
+    flex-wrap: nowrap;
+    gap: 3px;
     padding-left: 2px;
+    min-width: 0;
+    overflow: hidden;
   }
   .kb-pill-btn {
     display: inline-flex;
     align-items: center;
     gap: 3px;
-    max-width: 100%;
-    padding: 1px 6px;
+    min-width: 0;
+    flex-shrink: 1;
+    padding: 1px 5px;
     border-radius: 4px;
-    font-size: 0.65rem;
+    font-size: 0.63rem;
     font-weight: 700;
-    line-height: 1.35;
+    line-height: 1.3;
     cursor: pointer;
     border: 1px solid #93C5FD;
     background: #EFF6FF;
@@ -1895,6 +1926,22 @@
     overflow: hidden;
     text-overflow: ellipsis;
     transition: all 0.12s ease;
+  }
+  .kb-pill-btn.kb-micro {
+    flex-shrink: 0;
+    padding: 1px 4px;
+    font-size: 0.59rem;
+    letter-spacing: 0.15px;
+  }
+  .kb-pill-btn.kb-ssu {
+    background: #E0F2FE;
+    color: #0369A1;
+    border-color: #7DD3FC;
+  }
+  .kb-pill-btn.kb-ssu:hover {
+    background: #0284C7;
+    color: #FFFFFF;
+    border-color: #0284C7;
   }
   .kb-pill-btn:hover {
     background: #0284C7;
@@ -1924,6 +1971,16 @@
   .kb-pill-btn.kb-override {
     box-shadow: 0 0 0 1px #A855F7;
   }
+  .kb-pill-btn.kb-dotnet {
+    background: #F5F3FF;
+    color: #6D28D9;
+    border-color: #C4B5FD;
+  }
+  .kb-pill-btn.kb-dotnet:hover {
+    background: #7C3AED;
+    color: #FFFFFF;
+    border-color: #7C3AED;
+  }
   .kb-add-micro-btn {
     opacity: 0;
     display: inline-flex;
@@ -1949,12 +2006,26 @@
     border-color: #0284C7;
     border-style: solid;
   }
+  .kb-plan-col-hdr {
+    display: grid;
+    grid-template-columns: 1fr 0.95fr 0.95fr 1.25fr;
+    gap: 8px;
+    padding: 0 10px 5px;
+    margin-bottom: 6px;
+    border-bottom: 1px solid var(--border-light);
+    font-size: 0.67rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    color: var(--text-muted);
+  }
   .kb-plan-list {
     display: flex;
     flex-direction: column;
     gap: 8px;
-    max-height: 52vh;
+    max-height: 50vh;
     overflow-y: auto;
+    overflow-x: hidden;
     padding-right: 2px;
   }
   .kb-plan-row {
@@ -1975,11 +2046,31 @@
   }
   .kb-plan-inputs {
     display: grid;
-    grid-template-columns: 1.05fr 1fr 1.35fr auto;
-    gap: 6px;
+    grid-template-columns: 1fr 0.95fr 0.95fr 1.25fr;
+    gap: 8px;
     align-items: center;
   }
+  .kb-ssu-na {
+    height: 29px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    font-style: italic;
+    color: #94A3B8;
+    background: #F1F5F9;
+    border: 1px dashed #CBD5E1;
+    border-radius: 5px;
+    user-select: none;
+  }
+  .kb-catalog-hdr-btn.kb-cat-remaining {
+    background: #D97706 !important;
+    border-color: #FBBF24 !important;
+    color: #FFFFFF !important;
+  }
   .kb-plan-inputs input {
+    min-width: 0;
+    width: 100%;
     padding: 5px 8px;
     font-size: 0.77rem;
     border: 1px solid var(--border);
@@ -2579,7 +2670,7 @@
   <div class="header-left-group">
     <div class="title-glass-card" title="Windows Server Patching Schedule Manager — TLIC Patch Ops">
       <h1>🛡️ Windows Server Patching Schedule Manager</h1>
-      <span class="ver-pill">v5.37</span>
+      <span class="ver-pill">v5.38</span>
     </div>
     <button type="button" class="btn btn-live-pill" id="syncStatusBtn" onclick="openSyncModal()" title="Configure or inspect Firebase Real-Time Sync">
       <span id="syncDot" class="live-dot-pulse" style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#10B981;"></span>
@@ -2604,7 +2695,7 @@
       <button type="button" class="hdr-seg-btn redo-btn" id="redoBtn" onclick="performRedo()" disabled title="Nothing to redo (Ctrl+Y)">↪</button>
       <button type="button" class="hdr-seg-btn" onclick="openHealthCheckLibrary()" title="Browse & manage Post-Patch Health Check SOP procedures">🩺 SOP</button>
       <button type="button" class="hdr-seg-btn" id="kbPlanHdrBtn" onclick="openKbPlanModal()" title="Configure & view Quarter Patch KB Baseline per OS version">
-        🛡️ KBs <span class="log-badge-pill" id="kbCountBadge" style="display:none;">0</span>
+        📦 KBs <span class="log-badge-pill" id="kbCountBadge" style="display:none;">0</span>
       </button>
       <button type="button" class="hdr-seg-btn" onclick="openAuditDrawer()" title="View shift handover summary & recent change log">
         📋 <span class="log-badge-pill" id="logCountBadge">0</span>
@@ -3308,21 +3399,27 @@
 
 <!-- Global Non-Overlapping Hover Tooltip for Patch KB -->
 <div class="tw-global-tooltip" id="kbGlobalTooltip" style="border-color:#38BDF8;max-width:340px;">
-  <div class="pop-hdr" id="kbGlobalTooltipHdr">🛡️ Patch KB Baseline</div>
+  <div class="pop-hdr" id="kbGlobalTooltipHdr">📦 Patch KB Baseline</div>
   <div class="pop-val" id="kbGlobalTooltipVal" style="white-space:pre-wrap;font-weight:500;"></div>
   <div class="pop-hint">Click pill to copy, open MS Catalog, or set per-server override</div>
 </div>
 
-<!-- Quarter Patch KB Baseline Modal (v5.37 — Static Backdrop) -->
+<!-- Quarter Patch KB Baseline Modal (v5.38 — Static Backdrop) -->
 <div class="modal-backdrop" id="kbPlanModal" style="z-index:1235;">
-  <div class="modal" style="width:740px;max-height:92vh;overflow-y:auto;">
+  <div class="modal" style="width:780px;max-height:92vh;overflow-y:auto;">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
-      <h3 id="kbPlanModalTitle" style="margin:0;">🛡️ Quarter Patch KB Baseline</h3>
+      <h3 id="kbPlanModalTitle" style="margin:0;">📦 Quarter Patch KB Baseline</h3>
       <button type="button" class="del-btn" style="font-size:1.15rem;" onclick="closeKbPlanModal()" title="Close">✕</button>
     </div>
     <p style="margin:0 0 10px;font-size:0.78rem;color:var(--text-muted);line-height:1.45;">
-      Define the target Windows Update <strong>KB / Cumulative Update + SSU</strong> once per OS version for <strong><span id="kbPlanCycleLabel">2026 Q4</span></strong>. All matching servers inherit it automatically (including mixed-OS servers inside <em>Ripen Infra SVR</em>), and individual servers can still set a custom override.
+      Define the target Windows Update <strong>CU + SSU (where applicable) + .NET Framework KB</strong> once per OS version for <strong><span id="kbPlanCycleLabel">2026 Q4</span></strong>. All matching servers inherit it automatically (including mixed-OS servers inside <em>Ripen Infra SVR</em>), and individual servers can still set a custom override.
     </p>
+    <div class="kb-plan-col-hdr">
+      <span>Primary KB (CU)</span>
+      <span>SSU KB</span>
+      <span>.NET Framework KB</span>
+      <span>Extra KBs / Notes</span>
+    </div>
     <div id="kbPlanRowsContainer" class="kb-plan-list"></div>
     <div style="display:flex;gap:6px;align-items:center;margin-top:10px;padding-top:8px;border-top:1px dashed var(--border-light);">
       <input type="text" id="kbPlanNewOsInput" placeholder="+ Add custom OS version (e.g. Win 2008 R2, Win 11, RHEL 8)..." style="flex:1;padding:6px 9px;font-size:0.77rem;border:1px solid var(--border);border-radius:5px;background:var(--input-bg);color:var(--text-main);" onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomKbOsRow();}" />
@@ -3338,11 +3435,11 @@
   </div>
 </div>
 
-<!-- Per-Server Patch KB Inspector & Override Modal (v5.37) -->
+<!-- Per-Server Patch KB Inspector & Override Modal (v5.38) -->
 <div class="modal-backdrop" id="serverKbModal" style="z-index:1255;" onclick="if(event.target===this) closeServerKbModal()">
-  <div class="modal" style="width:520px;max-height:92vh;overflow-y:auto;">
+  <div class="modal" style="width:540px;max-height:92vh;overflow-y:auto;">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
-      <h3 id="serverKbModalTitle" style="margin:0;">🛡️ Server Patch KB</h3>
+      <h3 id="serverKbModalTitle" style="margin:0;">📦 Server Patch KB</h3>
       <button type="button" class="del-btn" style="font-size:1.15rem;" onclick="closeServerKbModal()" title="Close">✕</button>
     </div>
     <div id="serverKbModalMeta" style="font-size:0.78rem;color:var(--text-muted);margin-bottom:10px;line-height:1.45;"></div>
@@ -3359,13 +3456,17 @@
         <label>Primary KB (CU / Rollup)</label>
         <input type="text" id="srvKbCuInput" placeholder="e.g. KB5126868" style="font-family:Consolas,monospace;" />
       </div>
-      <div class="form-group">
+      <div class="form-group" id="srvKbSsuGroup">
         <label>SSU KB (Optional)</label>
         <input type="text" id="srvKbSsuInput" placeholder="e.g. KB5126649" style="font-family:Consolas,monospace;" />
       </div>
+      <div class="form-group" id="srvKbDotnetGroup">
+        <label>.NET Framework KB (Optional)</label>
+        <input type="text" id="srvKbDotnetInput" placeholder="e.g. KB5044030" style="font-family:Consolas,monospace;" />
+      </div>
       <div class="form-group full">
         <label>Extra KBs / Notes (Optional)</label>
-        <input type="text" id="srvKbExtraInput" placeholder="e.g. SQL KB50xxxxx, .NET KB50xxxxx, SSU already installed" />
+        <input type="text" id="srvKbExtraInput" placeholder="e.g. SQL KB50xxxxx, SSU already installed" />
       </div>
     </div>
 
@@ -5304,6 +5405,22 @@ function renderCharts(enriched, uniqueWeeks, weekLabelMap, weekShortMap) {
 function quickFilterSheet(sh) { const el = document.getElementById('filterSheet'); el.value = (el.value === sh) ? '' : sh; renderTable(); }
 function quickFilterChart(type, val) { const el = document.getElementById(type === 'env' ? 'filterEnv' : 'filterBy'); el.value = (el.value === val) ? '' : val; renderTable(); }
 
+function cleanOsLabel(osStr) {
+  return String(osStr || '').replace(/\s*\(\s*64\s*-?\s*bit\s*\)/gi, '').replace(/[ \t]{2,}/g, ' ').trim();
+}
+function sanitizeAllServerOsLabels() {
+  if (!appState) return;
+  if (Array.isArray(appState.servers)) {
+    appState.servers.forEach(s => { if (s && s.os) s.os = cleanOsLabel(s.os); });
+  }
+  if (appState.cycles && typeof appState.cycles === 'object') {
+    Object.values(appState.cycles).forEach(cyc => {
+      if (cyc && Array.isArray(cyc.servers)) {
+        cyc.servers.forEach(s => { if (s && s.os) s.os = cleanOsLabel(s.os); });
+      }
+    });
+  }
+}
 function ensureCyclesStructure() {
   if (!appState.cycles) {
     appState.cycles = {
@@ -5318,6 +5435,7 @@ function ensureCyclesStructure() {
     activeCycObj.kbPlan = {};
   }
   appState.servers = activeCycObj.servers;
+  sanitizeAllServerOsLabels();
   updateCycleSelectorUI();
   if (typeof updateKbHeaderBadge === 'function') updateKbHeaderBadge();
 }
@@ -6135,13 +6253,26 @@ function renderTable() {
     let kbBadgeHtml = '';
     if (kbInfo.hasKb) {
       const kbStateCls = srv.status === 'Patched' ? 'kb-applied' : (srv.status === 'Failed' ? 'kb-failed' : (srv.status === 'Skipped' ? 'kb-skipped' : 'kb-planned'));
-      const kbIcon = srv.status === 'Patched' ? '✓' : (srv.status === 'Failed' ? '!' : (srv.status === 'Skipped' ? '⏭' : '🛡️'));
+      const kbIcon = srv.status === 'Patched' ? '✓' : (srv.status === 'Failed' ? '!' : (srv.status === 'Skipped' ? '⏭' : '📦'));
       const ovCls = kbInfo.isOverride ? ' kb-override' : '';
       const ovMark = kbInfo.isOverride ? ' ✏️' : '';
-      kbBadgeHtml = `
-        <div class="kb-badge-row">
-          <button type="button" class="kb-pill-btn ${kbStateCls}${ovCls}" data-kb-srv-id="${srv.id}" onmouseenter="showKbTooltip(this)" onmouseleave="hideKbTooltip()" onfocus="showKbTooltip(this)" onblur="hideKbTooltip()" onclick="hideKbTooltip();openServerKbModal(${srv.id})">${kbIcon} ${escapeHtml(kbInfo.shortLabel)}${ovMark}</button>
-        </div>`;
+      const primaryText = kbInfo.cu || (kbInfo.ssu && !kbInfo.dotnet ? kbInfo.ssu : (kbInfo.extra && !kbInfo.dotnet ? (kbInfo.extra.length > 16 ? kbInfo.extra.slice(0, 14) + '…' : kbInfo.extra) : ''));
+      const mainPillHtml = primaryText
+        ? `<button type="button" class="kb-pill-btn ${kbStateCls}${ovCls}" data-kb-srv-id="${srv.id}" onmouseenter="showKbTooltip(this)" onmouseleave="hideKbTooltip()" onfocus="showKbTooltip(this)" onblur="hideKbTooltip()" onclick="hideKbTooltip();openServerKbModal(${srv.id})">${kbIcon} ${escapeHtml(primaryText)}${ovMark}</button>`
+        : '';
+      const ssuCls = srv.status === 'Patched' ? 'kb-applied' : (srv.status === 'Failed' ? 'kb-failed' : (srv.status === 'Skipped' ? 'kb-skipped' : 'kb-ssu'));
+      const ssuChipHtml = (kbInfo.ssu && primaryText !== kbInfo.ssu)
+        ? `<button type="button" class="kb-pill-btn kb-micro ${ssuCls}" data-kb-srv-id="${srv.id}" onmouseenter="showKbTooltip(this)" onmouseleave="hideKbTooltip()" onfocus="showKbTooltip(this)" onblur="hideKbTooltip()" onclick="hideKbTooltip();openServerKbModal(${srv.id})">SSU</button>`
+        : '';
+      const dotnetCls = srv.status === 'Patched' ? 'kb-applied' : (srv.status === 'Failed' ? 'kb-failed' : (srv.status === 'Skipped' ? 'kb-skipped' : 'kb-dotnet'));
+      const dotnetLabel = primaryText ? '.NET' : `${kbIcon} .NET ${kbInfo.dotnet}`;
+      const dotnetChipHtml = kbInfo.dotnet
+        ? `<button type="button" class="kb-pill-btn ${primaryText ? 'kb-micro ' : ''}${dotnetCls}${!primaryText ? ovCls : ''}" data-kb-srv-id="${srv.id}" onmouseenter="showKbTooltip(this)" onmouseleave="hideKbTooltip()" onfocus="showKbTooltip(this)" onblur="hideKbTooltip()" onclick="hideKbTooltip();openServerKbModal(${srv.id})">${escapeHtml(dotnetLabel)}${(!primaryText && kbInfo.isOverride) ? ' ✏️' : ''}</button>`
+        : '';
+      const extraChipHtml = (kbInfo.extra && primaryText && !kbInfo.extra.startsWith(primaryText))
+        ? `<button type="button" class="kb-pill-btn kb-micro ${kbStateCls}" data-kb-srv-id="${srv.id}" onmouseenter="showKbTooltip(this)" onmouseleave="hideKbTooltip()" onfocus="showKbTooltip(this)" onblur="hideKbTooltip()" onclick="hideKbTooltip();openServerKbModal(${srv.id})" title="${escapeHtml(kbInfo.extra)}">+</button>`
+        : '';
+      kbBadgeHtml = `<div class="kb-badge-row">${mainPillHtml}${ssuChipHtml}${dotnetChipHtml}${extraChipHtml}</div>`;
     } else {
       kbBadgeHtml = `
         <div class="kb-badge-row">
@@ -6162,7 +6293,7 @@ function renderTable() {
         <td><input class="editable-cell center mono" value="${escapeHtml(srv.ip)}" onchange="updateField(${srv.id}, 'ip', this.value)" /></td>
         <td>
           <div class="os-cell-wrap">
-            <textarea rows="1" class="editable-cell editable-textarea" onchange="updateField(${srv.id}, 'os', this.value)">${escapeHtml(srv.os)}</textarea>
+            <textarea rows="1" class="editable-cell editable-textarea" onchange="this.value=cleanOsLabel(this.value);updateField(${srv.id}, 'os', this.value)">${escapeHtml(cleanOsLabel(srv.os))}</textarea>
             ${kbBadgeHtml}
           </div>
         </td>
@@ -6508,7 +6639,7 @@ function updateField(id, field, value, isTimeWin = false) {
   const item = appState.servers.find(s => s.id === id);
   if (!item) return;
   const oldVal = item[field];
-  const newVal = value.trim();
+  const newVal = field === 'os' ? cleanOsLabel(value) : value.trim();
   if (oldVal === newVal) return;
   pushUndoSnapshot(`Edit ${item.hostname} (${field})`);
   item[field] = newVal;
@@ -6744,7 +6875,7 @@ function saveNewServer() {
   const maxId = appState.servers.reduce((m, s) => Math.max(m, s.id), 0);
   appState.servers.push({
     id: maxId + 1, hostname: host, ip: document.getElementById('newIp').value.trim(),
-    os: document.getElementById('newOs').value.trim(), app: document.getElementById('newApp').value.trim(),
+    os: cleanOsLabel(document.getElementById('newOs').value), app: document.getElementById('newApp').value.trim(),
     maintWin: document.getElementById('newMaint').value.trim(), timeWin: timeWin,
     osSheet: document.getElementById('newSheet').value, remarks1: document.getElementById('newRem1').value.trim(),
     remarks2: '', by: document.getElementById('newBy').value, status: document.getElementById('newStatus').value
@@ -6784,7 +6915,7 @@ function exportCSVFallback() {
   const esc = v => '"' + String(v || '').replace(/"/g, '""') + '"';
   const lines = [headers.map(esc).join(',')];
   enriched.forEach((srv, idx) => {
-    lines.push([idx + 1, srv.hostname, srv.ip, srv.os, srv.app, srv.maintWin, srv.timeWin, srv.osSheet, srv.remarks1, srv.remarks2, srv.by, srv.status].map(esc).join(','));
+    lines.push([idx + 1, srv.hostname, srv.ip, cleanOsLabel(srv.os), srv.app, srv.maintWin, srv.timeWin, srv.osSheet, srv.remarks1, srv.remarks2, srv.by, srv.status].map(esc).join(','));
   });
   const blob = new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
   const a = document.createElement('a');
@@ -6812,7 +6943,7 @@ function handleImport(event) {
           if (host && !colA.startsWith('📅') && !colA.startsWith('=')) {
             importedServers.push({
               id: importedServers.length + 1, hostname: host, ip: String(row[2] || '').trim(),
-              os: String(row[3] || '').trim(), app: String(row[4] || '').trim(),
+              os: cleanOsLabel(row[3]), app: String(row[4] || '').trim(),
               maintWin: String(row[5] || '').trim(), timeWin: String(row[6] || '').trim(),
               osSheet: String(row[7] || '').trim() || 'Win SVR 2019',
               remarks1: String(row[8] || '').trim(), remarks2: String(row[9] || '').trim(),
@@ -6911,7 +7042,7 @@ function exportExcel() {
         merges.push({ s: { r: bannerIdx, c: 0 }, e: { r: bannerIdx, c: 11 } });
         wkStartExcelRow = aoa.length + 1;
       }
-      const rowVals = [idx + 1, srv.hostname, srv.ip, srv.os, srv.app, srv.maintWin, srv.timeWin, srv.osSheet, srv.remarks1, srv.remarks2, srv.by, srv.status];
+      const rowVals = [idx + 1, srv.hostname, srv.ip, cleanOsLabel(srv.os), srv.app, srv.maintWin, srv.timeWin, srv.osSheet, srv.remarks1, srv.remarks2, srv.by, srv.status];
       const baseHex = (weekColorMap[srv.weekKey] || '#FFFFFF').replace('#', '').toUpperCase();
       aoa.push(rowVals);
       rowMeta.push({ type: 'data', baseHex, by: srv.by, status: srv.status, height: calcRowHeight(rowVals, consColWidths) });
@@ -6992,18 +7123,18 @@ function exportExcel() {
       sumAoa.push(['', '', '', '', '', '', '']);
       sumMeta.push({ type: 'spacer', height: 14 });
       const kbTitleRowIdx = sumAoa.length;
-      sumAoa.push([`🛡️ Quarter Patch KB Baseline — ${activeCycleLabel}`, '', '', '', '', '', '']);
+      sumAoa.push([`📦 Quarter Patch KB Baseline — ${activeCycleLabel}`, '', '', '', '', '', '']);
       sumMeta.push({ type: 'title', height: 28 });
       sumMerges.push({ s: { r: kbTitleRowIdx, c: 0 }, e: { r: kbTitleRowIdx, c: 6 } });
-      sumAoa.push(['OS Version', 'Primary KB (CU)', 'SSU KB', 'Extra KBs / Notes', 'Total Servers', 'Patched', 'Completion %']);
+      sumAoa.push(['OS Version', 'Primary KB (CU)', 'SSU KB', '.NET Framework KB', 'Extra KBs / Notes', 'Patched / Total', 'Completion %']);
       sumMeta.push({ type: 'header', height: 25 });
       configuredKbOs.forEach((osFam, idx) => {
-        const entry = normalizeKbEntry(kbPlanObj[osFam]);
+        const entry = normalizeKbEntry(kbPlanObj[osFam], osFam);
         const famServers = enriched.filter(s => detectOsFamily(s.os, s.osSheet) === osFam);
         const famTot = famServers.length;
         const famPatched = famServers.filter(s => s.status === 'Patched').length;
         const famPct = famTot ? Math.round((famPatched / famTot) * 100) + '%' : '—';
-        sumAoa.push([osFam, entry.cu || '—', entry.ssu || '—', entry.extra || '', famTot, famPatched, famPct]);
+        sumAoa.push([osFam, entry.cu || '—', osFamilyNeedsSsu(osFam) ? (entry.ssu || '—') : 'N/A', entry.dotnet || '—', entry.extra || '', `${famPatched}/${famTot}`, famPct]);
         sumMeta.push({ type: 'data', baseHex: idx % 2 === 0 ? 'FFFFFF' : 'F8FAFC', height: 22 });
       });
     }
@@ -7053,7 +7184,7 @@ function exportExcel() {
     allOsSheets.forEach(sheetName => {
       const osServers = enriched.filter(s => String(s.osSheet || '').trim() === sheetName);
       const sheetFam = detectOsFamily('', sheetName);
-      const sheetKb = sheetFam && sheetFam !== 'Other OS' ? normalizeKbEntry(kbPlanObj[sheetFam]) : { hasKb: false, fullText: '' };
+      const sheetKb = sheetFam && sheetFam !== 'Other OS' ? normalizeKbEntry(kbPlanObj[sheetFam], sheetFam) : { hasKb: false, fullText: '' };
       const kbBannerSuffix = sheetKb.hasKb ? `  |  Patch KB: ${sheetKb.fullText}` : '';
       const osAoa = [
         [`${sheetName} — Windows Server Patching Schedule (${osServers.length} Servers)${kbBannerSuffix}`, '', '', '', '', '', '', '', '', ''],
@@ -7070,7 +7201,7 @@ function exportExcel() {
           idx + 1,
           srv.hostname,
           srv.ip,
-          srv.os,
+          cleanOsLabel(srv.os),
           srv.app,
           srv.maintWin,
           srv.timeWin,
@@ -9200,9 +9331,16 @@ function deleteCustomSop() {
 }
 
 /* ============================================================================
-   v5.37 QUARTER PATCH KB BASELINE & PER-SERVER OVERRIDE ENGINE
+   v5.38 QUARTER PATCH KB BASELINE & PER-SERVER OVERRIDE ENGINE (CU + SSU + .NET)
    ============================================================================ */
-const DEFAULT_KB_OS_FAMILIES = ['Win 2012 R2', 'Win 2016', 'Win 2019', 'Win 2022', 'Win 2025'];
+const DEFAULT_KB_OS_FAMILIES = ['Win 2012 R2', 'Win 2016', 'Win 2019', 'Win 2022'];
+
+function osFamilyNeedsSsu(osFam) {
+  const s = String(osFam || '').toLowerCase();
+  // Win 2019 & Win 2022 bundle SSU inside the combined LCU (no separate SSU KB input needed)
+  if (/2019|2022|2025|win\s*10|win\s*11/.test(s)) return false;
+  return true;
+}
 
 function getActiveCycleKbPlan() {
   if (!appState || !appState.cycles) return {};
@@ -9217,7 +9355,6 @@ function getActiveCycleKbPlan() {
 function detectOsFamily(osText, osSheet) {
   const os = String(osText || '').toLowerCase();
   const sh = String(osSheet || '').toLowerCase();
-  // Check custom OS keys in active quarter kbPlan first (for non-standard OS entries like RHEL 8, Win 2008 R2, etc.)
   const plan = getActiveCycleKbPlan();
   const customKeys = Object.keys(plan).filter(k => !DEFAULT_KB_OS_FAMILIES.includes(k));
   for (let i = 0; i < customKeys.length; i++) {
@@ -9227,7 +9364,6 @@ function detectOsFamily(osText, osSheet) {
       return ck;
     }
   }
-  // Standard Windows OS version matching (Operating System column first so Ripen Infra SVR matches accurately)
   const testStr = (src) => {
     if (/2025/.test(src)) return 'Win 2025';
     if (/2022/.test(src)) return 'Win 2022';
@@ -9249,34 +9385,38 @@ function extractKbTokens(text) {
   return [...new Set(matches.map(m => m.toUpperCase()))];
 }
 
-function normalizeKbEntry(raw) {
+function normalizeKbEntry(raw, osFam) {
   const obj = (raw && typeof raw === 'object') ? raw : {};
   const cu = String(obj.cu || '').trim();
-  const ssu = String(obj.ssu || '').trim();
+  const allowSsu = osFam ? osFamilyNeedsSsu(osFam) : true;
+  const ssu = allowSsu ? String(obj.ssu || '').trim() : '';
+  const dotnet = String(obj.dotnet || '').trim();
   const extra = String(obj.extra || '').trim();
-  const hasKb = !!(cu || ssu || extra);
+  const hasKb = !!(cu || ssu || dotnet || extra);
   const parts = [];
   if (cu) parts.push(cu);
   if (ssu) parts.push(`SSU: ${ssu}`);
+  if (dotnet) parts.push(`.NET: ${dotnet}`);
   if (extra) parts.push(extra);
   const fullText = parts.join(' + ');
 
-  let shortLabel = '';
-  if (cu && ssu) shortLabel = `${cu} + SSU`;
-  else if (cu && extra) shortLabel = `${cu} +`;
-  else if (cu) shortLabel = cu;
-  else if (ssu) shortLabel = `SSU: ${ssu}`;
-  else if (extra) shortLabel = extra.length > 22 ? extra.slice(0, 20) + '…' : extra;
+  let osShortLabel = '';
+  if (cu && ssu) osShortLabel = `${cu} + SSU`;
+  else if (cu && extra) osShortLabel = `${cu} +`;
+  else if (cu) osShortLabel = cu;
+  else if (ssu) osShortLabel = `SSU: ${ssu}`;
+  else if (extra) osShortLabel = extra.length > 22 ? extra.slice(0, 20) + '…' : extra;
 
-  const kbTokens = extractKbTokens(`${cu} ${ssu} ${extra}`);
-  return { cu, ssu, extra, hasKb, shortLabel, fullText, kbTokens };
+  const shortLabel = osShortLabel || (dotnet ? `.NET ${dotnet}` : '');
+  const kbTokens = extractKbTokens(`${cu} ${ssu} ${dotnet} ${extra}`);
+  return { cu, ssu, dotnet, extra, hasKb, osShortLabel, shortLabel, fullText, kbTokens };
 }
 
 function resolveServerKb(srv) {
   const osFamily = detectOsFamily(srv && srv.os, srv && srv.osSheet);
   const plan = getActiveCycleKbPlan();
-  const baseEntry = normalizeKbEntry(plan[osFamily]);
-  const ovEntry = normalizeKbEntry(srv && srv.kbOverride);
+  const baseEntry = normalizeKbEntry(plan[osFamily], osFamily);
+  const ovEntry = normalizeKbEntry(srv && srv.kbOverride, osFamily);
   if (ovEntry.hasKb) {
     return { ...ovEntry, osFamily, isOverride: true, baseline: baseEntry };
   }
@@ -9291,7 +9431,7 @@ function getKbPlanOsOrder(serverList) {
     const fam = detectOsFamily(s.os, s.osSheet);
     if (fam && fam !== 'Other OS') detectedSet.add(fam);
   });
-  Object.keys(plan).forEach(k => { if (k) detectedSet.add(k); });
+  Object.keys(plan).forEach(k => { if (k && normalizeKbEntry(plan[k], k).hasKb) detectedSet.add(k); });
   detectedSet.forEach(fam => {
     if (!list.includes(fam)) list.push(fam);
   });
@@ -9303,7 +9443,7 @@ function updateKbHeaderBadge() {
   const btn = document.getElementById('kbPlanHdrBtn');
   if (!badge) return;
   const plan = getActiveCycleKbPlan();
-  const configuredCount = Object.values(plan).filter(v => normalizeKbEntry(v).hasKb).length;
+  const configuredCount = Object.entries(plan).filter(([k, v]) => normalizeKbEntry(v, k).hasKb).length;
   const overrideCount = (appState.servers || []).filter(s => normalizeKbEntry(s.kbOverride).hasKb).length;
   if (configuredCount > 0) {
     badge.style.display = 'inline-flex';
@@ -9325,14 +9465,15 @@ function showKbTooltip(btn) {
   if (!srv) return;
   const kb = resolveServerKb(srv);
   const cycLabel = (appState.cycles && appState.cycles[appState.activeCycle]) ? appState.cycles[appState.activeCycle].label : 'Active Quarter';
-  const statusWord = srv.status === 'Patched' ? '✓ APPLIED PATCH KB' : (srv.status === 'Skipped' ? '⏭ SKIPPED PATCH KB' : '🛡️ PLANNED PATCH KB');
+  const statusWord = srv.status === 'Patched' ? '✓ APPLIED PATCH KB' : (srv.status === 'Skipped' ? '⏭ SKIPPED PATCH KB' : '📦 PLANNED PATCH KB');
   hdrEl.textContent = `${statusWord} (${cycLabel} · ${kb.osFamily})`;
   hdrEl.style.color = srv.status === 'Patched' ? '#86EFAC' : (kb.isOverride ? '#E9D5FF' : '#7DD3FC');
   tip.style.borderColor = srv.status === 'Patched' ? '#22C55E' : (kb.isOverride ? '#A855F7' : '#38BDF8');
 
   const lines = [];
-  if (kb.cu) lines.push(`Primary KB: ${kb.cu}`);
-  if (kb.ssu) lines.push(`SSU: ${kb.ssu}`);
+  if (kb.cu) lines.push(`Primary KB (CU): ${kb.cu}`);
+  if (kb.ssu) lines.push(`SSU KB: ${kb.ssu}`);
+  if (kb.dotnet) lines.push(`.NET Framework KB: ${kb.dotnet}`);
   if (kb.extra) lines.push(`Extra / Notes: ${kb.extra}`);
   lines.push(kb.isOverride ? 'Source: ✏️ Per-Server Custom Override' : `Source: Inherited from ${cycLabel} (${kb.osFamily}) Baseline`);
   valEl.textContent = lines.join('\n');
@@ -9357,12 +9498,46 @@ function hideKbTooltip() {
   if (tip) tip.style.display = 'none';
 }
 
+function getKbTokensFromPlanRow(row) {
+  if (!row) return [];
+  const cu = row.querySelector('.kb-cu-inp')?.value.trim() || '';
+  const ssu = row.querySelector('.kb-ssu-inp')?.value.trim() || '';
+  const dotnet = row.querySelector('.kb-dotnet-inp')?.value.trim() || '';
+  const extra = row.querySelector('.kb-extra-inp')?.value.trim() || '';
+  const tokens = extractKbTokens(`${cu} ${ssu} ${dotnet} ${extra}`);
+  if (tokens.length > 0) return tokens;
+  return [cu, ssu, dotnet].filter(Boolean);
+}
+
+function refreshKbRowCatalogBtn(el) {
+  const row = el.closest ? el.closest('.kb-plan-row') : el;
+  if (!row) return;
+  const btn = row.querySelector('.kb-catalog-hdr-btn');
+  if (!btn) return;
+  const tokens = getKbTokensFromPlanRow(row);
+  btn.removeAttribute('data-remaining-kbs');
+  btn.classList.remove('kb-cat-remaining');
+  btn.textContent = tokens.length > 1 ? `↗ Catalog All (${tokens.length})` : '↗ Catalog';
+  btn.title = tokens.length > 0
+    ? `Search Microsoft Update Catalog for: ${tokens.join(', ')}`
+    : 'Enter any KB number in this row to search Microsoft Update Catalog';
+}
+
 function renderKbPlanRowHtml(osFam, entry, srvCount, patchedCount, isCustomOs) {
-  const e = normalizeKbEntry(entry);
+  const needsSsu = osFamilyNeedsSsu(osFam);
+  const e = normalizeKbEntry(entry, osFam);
   const statsTxt = srvCount > 0 ? `${srvCount} server${srvCount === 1 ? '' : 's'} · ${patchedCount}/${srvCount} Patched` : '0 servers in quarter';
   const delCustomBtn = isCustomOs
     ? `<button type="button" class="del-btn" onclick="this.closest('.kb-plan-row').remove()" title="Remove custom OS row">✕</button>`
     : '';
+  const ssuColHtml = needsSsu
+    ? `<input type="text" class="kb-ssu-inp" placeholder="KB5126649" value="${escapeHtml(e.ssu)}" oninput="refreshKbRowCatalogBtn(this)" />`
+    : `<div class="kb-ssu-na" title="${escapeHtml(osFam)} bundles SSU inside the combined Cumulative Update">Bundled in LCU</div>`;
+  const initTokens = e.kbTokens.length ? e.kbTokens : [e.cu, e.ssu, e.dotnet].filter(Boolean);
+  const catBtnLabel = initTokens.length > 1 ? `↗ Catalog All (${initTokens.length})` : '↗ Catalog';
+  const catBtnTitle = initTokens.length > 0
+    ? `Search Microsoft Update Catalog for: ${initTokens.join(', ')}`
+    : 'Enter any KB number in this row to search Microsoft Update Catalog';
   return `
     <div class="kb-plan-row" data-os-family="${escapeHtml(osFam)}">
       <div class="kb-plan-row-hdr">
@@ -9370,13 +9545,16 @@ function renderKbPlanRowHtml(osFam, entry, srvCount, patchedCount, isCustomOs) {
           <strong style="font-size:0.82rem;color:var(--text-main);">🖥️ ${escapeHtml(osFam)}</strong>
           <span style="font-size:0.7rem;color:var(--text-muted);">(${statsTxt})</span>
         </div>
-        ${delCustomBtn}
+        <div style="display:flex;align-items:center;gap:5px;">
+          <button type="button" class="btn btn-toggle kb-catalog-hdr-btn" style="height:24px;padding:0 9px;font-size:0.69rem;" onclick="openMsCatalogForKbRow(this)" title="${escapeHtml(catBtnTitle)}">${catBtnLabel}</button>
+          ${delCustomBtn}
+        </div>
       </div>
       <div class="kb-plan-inputs">
-        <input type="text" class="kb-cu-inp" placeholder="Primary KB (e.g. KB5126868)" value="${escapeHtml(e.cu)}" />
-        <input type="text" class="kb-ssu-inp" placeholder="SSU KB (e.g. KB5126649)" value="${escapeHtml(e.ssu)}" />
-        <input type="text" class="kb-extra-inp" placeholder="Extra KBs / Release Note (optional)" value="${escapeHtml(e.extra)}" />
-        <button type="button" class="btn btn-toggle" style="height:28px;padding:0 8px;font-size:0.7rem;" onclick="openMsCatalogForKbRow(this)" title="Look up Primary KB on Microsoft Update Catalog">↗ Catalog</button>
+        <input type="text" class="kb-cu-inp" placeholder="KB5126868" value="${escapeHtml(e.cu)}" oninput="refreshKbRowCatalogBtn(this)" />
+        ${ssuColHtml}
+        <input type="text" class="kb-dotnet-inp" placeholder="KB5044030" value="${escapeHtml(e.dotnet)}" oninput="refreshKbRowCatalogBtn(this)" />
+        <input type="text" class="kb-extra-inp" placeholder="Optional notes / extra KB..." value="${escapeHtml(e.extra)}" oninput="refreshKbRowCatalogBtn(this)" />
       </div>
     </div>
   `;
@@ -9387,7 +9565,7 @@ function openKbPlanModal() {
   const cyc = appState.cycles[appState.activeCycle];
   const cycLabel = cyc ? cyc.label : 'Current Quarter';
   document.getElementById('kbPlanCycleLabel').textContent = cycLabel;
-  document.getElementById('kbPlanModalTitle').textContent = `🛡️ Quarter Patch KB Baseline — ${cycLabel}`;
+  document.getElementById('kbPlanModalTitle').textContent = `📦 Quarter Patch KB Baseline — ${cycLabel}`;
 
   const plan = getActiveCycleKbPlan();
   const osList = getKbPlanOsOrder(appState.servers);
@@ -9430,16 +9608,38 @@ function addCustomKbOsRow() {
 function openMsCatalogForKbRow(btnEl) {
   const row = btnEl.closest('.kb-plan-row');
   if (!row) return;
-  const cu = row.querySelector('.kb-cu-inp')?.value.trim() || '';
-  const ssu = row.querySelector('.kb-ssu-inp')?.value.trim() || '';
-  const tokens = extractKbTokens(`${cu} ${ssu}`);
-  const q = tokens[0] || cu || ssu;
-  if (!q) {
-    showToast('⚠️ Enter a KB number (e.g. KB5126868) first to search Microsoft Update Catalog');
+  const allTokens = getKbTokensFromPlanRow(row);
+  if (allTokens.length === 0) {
+    showToast('⚠️ Enter at least one KB number (e.g. KB5126868) first');
     return;
   }
-  const w = window.open(`https://www.catalog.update.microsoft.com/Search.aspx?q=${encodeURIComponent(q)}`, '_blank');
-  if (w) { try { w.opener = null; } catch (e) {} }
+  const remRaw = btnEl.getAttribute('data-remaining-kbs') || '';
+  const targets = remRaw ? remRaw.split('||').filter(Boolean) : allTokens;
+
+  let opened = 0;
+  const blocked = [];
+  targets.forEach(tok => {
+    const w = window.open(`https://www.catalog.update.microsoft.com/Search.aspx?q=${encodeURIComponent(tok)}`, '_blank');
+    if (w) {
+      try { w.opener = null; } catch (e) {}
+      opened++;
+    } else {
+      blocked.push(tok);
+    }
+  });
+
+  if (blocked.length === 0) {
+    btnEl.removeAttribute('data-remaining-kbs');
+    btnEl.classList.remove('kb-cat-remaining');
+    btnEl.textContent = allTokens.length > 1 ? `↗ Catalog All (${allTokens.length})` : '↗ Catalog';
+    showToast(`↗ Opened Microsoft Update Catalog for ${opened} KB${opened > 1 ? 's' : ''} (${targets.join(', ')})`);
+  } else {
+    btnEl.setAttribute('data-remaining-kbs', blocked.join('||'));
+    btnEl.classList.add('kb-cat-remaining');
+    btnEl.textContent = `↗ Open Remaining (${blocked.length})`;
+    btnEl.title = `Remaining KBs blocked by pop-up blocker: ${blocked.join(', ')} — allow pop-ups in address bar or click again`;
+    showToast(`⚠️ Opened ${opened} tab; browser blocked ${blocked.length} (${blocked.join(', ')}) — allow pop-ups or click Open Remaining`);
+  }
 }
 
 function saveKbPlanModal() {
@@ -9450,10 +9650,11 @@ function saveKbPlanModal() {
     const osFam = String(row.getAttribute('data-os-family') || '').trim();
     if (!osFam) return;
     const cu = (row.querySelector('.kb-cu-inp')?.value || '').trim();
-    const ssu = (row.querySelector('.kb-ssu-inp')?.value || '').trim();
+    const ssu = osFamilyNeedsSsu(osFam) ? (row.querySelector('.kb-ssu-inp')?.value || '').trim() : '';
+    const dotnet = (row.querySelector('.kb-dotnet-inp')?.value || '').trim();
     const extra = (row.querySelector('.kb-extra-inp')?.value || '').trim();
-    if (cu || ssu || extra) {
-      nextPlan[osFam] = { cu, ssu, extra };
+    if (cu || ssu || dotnet || extra) {
+      nextPlan[osFam] = { cu, ssu, dotnet, extra };
     }
   });
   pushUndoSnapshot(`Update Patch KB Baseline (${cyc.label})`);
@@ -9463,7 +9664,7 @@ function saveKbPlanModal() {
   addAuditEntry(`Updated ${cyc.label} Patch KB Baseline (${cnt} OS version${cnt === 1 ? '' : 's'})`);
   closeKbPlanModal();
   renderTable();
-  showToast(`🛡️ Saved ${cyc.label} Patch KB Baseline (${cnt} OS version${cnt === 1 ? '' : 's'})`);
+  showToast(`📦 Saved ${cyc.label} Patch KB Baseline (${cnt} OS version${cnt === 1 ? '' : 's'})`);
 }
 
 function copyQuarterKbSummary() {
@@ -9473,9 +9674,10 @@ function copyQuarterKbSummary() {
   document.querySelectorAll('#kbPlanRowsContainer .kb-plan-row').forEach(row => {
     const osFam = String(row.getAttribute('data-os-family') || '').trim();
     const cu = (row.querySelector('.kb-cu-inp')?.value || '').trim();
-    const ssu = (row.querySelector('.kb-ssu-inp')?.value || '').trim();
+    const ssu = osFamilyNeedsSsu(osFam) ? (row.querySelector('.kb-ssu-inp')?.value || '').trim() : '';
+    const dotnet = (row.querySelector('.kb-dotnet-inp')?.value || '').trim();
     const extra = (row.querySelector('.kb-extra-inp')?.value || '').trim();
-    const norm = normalizeKbEntry({ cu, ssu, extra });
+    const norm = normalizeKbEntry({ cu, ssu, dotnet, extra }, osFam);
     if (norm.hasKb) {
       any = true;
       lines.push(`• ${osFam}: ${norm.fullText}`);
@@ -9495,11 +9697,12 @@ function openServerKbModal(serverId) {
   if (!srv) return;
   _activeServerKbId = serverId;
   const kb = resolveServerKb(srv);
+  const needsSsu = osFamilyNeedsSsu(kb.osFamily);
   const cycLabel = (appState.cycles && appState.cycles[appState.activeCycle]) ? appState.cycles[appState.activeCycle].label : 'Current Quarter';
 
-  document.getElementById('serverKbModalTitle').textContent = `🛡️ Patch KB — ${srv.hostname}`;
+  document.getElementById('serverKbModalTitle').textContent = `📦 Patch KB — ${srv.hostname}`;
   document.getElementById('serverKbModalMeta').innerHTML =
-    `OS: <strong>${escapeHtml(srv.os || srv.osSheet || 'Unknown')}</strong> (Matched Family: <strong>${escapeHtml(kb.osFamily)}</strong>) · ` +
+    `OS: <strong>${escapeHtml(cleanOsLabel(srv.os) || srv.osSheet || 'Unknown')}</strong> (Matched Family: <strong>${escapeHtml(kb.osFamily)}</strong>) · ` +
     `Cycle: <strong>${escapeHtml(cycLabel)}</strong> · Status: <strong>${escapeHtml(srv.status || 'Pending')}</strong>`;
 
   const baseBox = document.getElementById('serverKbInheritedBox');
@@ -9510,7 +9713,7 @@ function openServerKbModal(serverId) {
        </div>`
     : `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
          <span>No Quarter Baseline configured yet for <strong>${escapeHtml(kb.osFamily)}</strong> in ${escapeHtml(cycLabel)}.</span>
-         <button type="button" class="btn btn-toggle" style="height:24px;padding:0 8px;font-size:0.69rem;" onclick="closeServerKbModal();openKbPlanModal();">🛡️ Set Baseline</button>
+         <button type="button" class="btn btn-toggle" style="height:24px;padding:0 8px;font-size:0.69rem;" onclick="closeServerKbModal();openKbPlanModal();">📦 Set Baseline</button>
        </div>`;
 
   const linksEl = document.getElementById('serverKbCatalogLinks');
@@ -9524,9 +9727,13 @@ function openServerKbModal(serverId) {
     ? `<span style="font-size:0.71rem;font-weight:700;color:var(--text-muted);">Quick Actions:</span> ${catalogHtml} ${copyBtnHtml}`
     : '';
 
-  const ov = normalizeKbEntry(srv.kbOverride);
+  const ssuGroup = document.getElementById('srvKbSsuGroup');
+  if (ssuGroup) ssuGroup.style.display = needsSsu ? 'flex' : 'none';
+
+  const ov = normalizeKbEntry(srv.kbOverride, kb.osFamily);
   document.getElementById('srvKbCuInput').value = ov.cu;
-  document.getElementById('srvKbSsuInput').value = ov.ssu;
+  document.getElementById('srvKbSsuInput').value = needsSsu ? ov.ssu : '';
+  document.getElementById('srvKbDotnetInput').value = ov.dotnet;
   document.getElementById('srvKbExtraInput').value = ov.extra;
   document.getElementById('srvKbResetBtn').style.display = ov.hasKb ? 'inline-flex' : 'none';
 
@@ -9541,14 +9748,16 @@ function closeServerKbModal() {
 function saveServerKbOverride() {
   const srv = (appState.servers || []).find(s => s.id === _activeServerKbId);
   if (!srv) return;
+  const osFam = detectOsFamily(srv.os, srv.osSheet);
   const cu = document.getElementById('srvKbCuInput').value.trim();
-  const ssu = document.getElementById('srvKbSsuInput').value.trim();
+  const ssu = osFamilyNeedsSsu(osFam) ? document.getElementById('srvKbSsuInput').value.trim() : '';
+  const dotnet = document.getElementById('srvKbDotnetInput').value.trim();
   const extra = document.getElementById('srvKbExtraInput').value.trim();
   pushUndoSnapshot(`Update Patch KB override on ${srv.hostname}`);
-  if (cu || ssu || extra) {
-    srv.kbOverride = { cu, ssu, extra };
-    addAuditEntry(`${srv.hostname}: set custom Patch KB override (${normalizeKbEntry(srv.kbOverride).fullText})`);
-    showToast(`🛡️ Saved custom KB override for ${srv.hostname}`);
+  if (cu || ssu || dotnet || extra) {
+    srv.kbOverride = { cu, ssu, dotnet, extra };
+    addAuditEntry(`${srv.hostname}: set custom Patch KB override (${normalizeKbEntry(srv.kbOverride, osFam).fullText})`);
+    showToast(`📦 Saved custom KB override for ${srv.hostname}`);
   } else {
     delete srv.kbOverride;
     addAuditEntry(`${srv.hostname}: cleared custom Patch KB override (inheriting quarter baseline)`);
