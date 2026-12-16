@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Windows Server Patching Schedule Manager (v5.35)</title>
+<title>Windows Server Patching Schedule Manager (v5.36)</title>
 <style>
   :root {
     --bg: #F1F5F9;
@@ -367,6 +367,37 @@
     background: #0284C7;
     color: #FFFFFF;
     border-color: #38BDF8;
+  }
+  body.dark-mode .hc-source-strip {
+    background: #1B283C;
+    border-color: #355078;
+    color: #CBD5E1;
+  }
+  body.dark-mode .hc-source-doc-name { color: #E2E8F0; }
+  body.dark-mode .hc-source-ver-pill {
+    background: #1E3A5F;
+    color: #93C5FD;
+    border-color: #38BDF8;
+  }
+  body.dark-mode .hc-folder-bar {
+    background: #1C2638;
+    border-color: #3B4A62;
+  }
+  body.dark-mode .sop-docx-import-bar {
+    background: #1B2A42;
+    border-color: #355785;
+  }
+  body.dark-mode .sop-docx-media-wrap {
+    background: #1A2333;
+    border-color: #334155;
+  }
+  body.dark-mode .sop-docx-thumb {
+    background: #232C3C;
+    border-color: #3B4A62;
+  }
+  body.dark-mode .sop-attach-box {
+    background: #1C2636;
+    border-color: #354761;
   }
   body.dark-mode .hc-qm-item {
     border-bottom-color: #2F3C52;
@@ -1595,6 +1626,188 @@
     color: #FFFFFF;
     border-color: #0284C7;
   }
+  /* v5.36 Source Document Reference, .docx Importer & Embedded Screenshot Preview */
+  .hc-source-strip {
+    margin-top: 7px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    background: #F8FAFC;
+    border: 1px solid #CBD5E1;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 0.72rem;
+    color: #334155;
+  }
+  .hc-source-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .hc-source-doc-name {
+    font-family: 'Consolas', monospace;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #0F172A;
+    word-break: break-all;
+  }
+  .hc-source-ver-pill {
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.64rem;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: #E0F2FE;
+    color: #0369A1;
+    border: 1px solid #7DD3FC;
+    white-space: nowrap;
+  }
+  .hc-source-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .hc-source-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    border-radius: 4px;
+    border: 1px solid #0284C7;
+    background: #0284C7;
+    color: #FFFFFF;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .hc-source-btn:hover { background: #0369A1; }
+  .hc-source-btn.secondary {
+    background: transparent;
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+  .hc-source-btn.secondary:hover {
+    background: rgba(2, 132, 199, 0.12);
+  }
+  .hc-folder-bar {
+    display: none;
+    margin-top: 8px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    background: #F1F5F9;
+    border: 1px solid #CBD5E1;
+    font-size: 0.74rem;
+  }
+  .hc-folder-bar.open { display: block; }
+  .sop-docx-import-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 9px 11px;
+    margin-bottom: 10px;
+    border-radius: 7px;
+    background: #EFF6FF;
+    border: 1px solid #93C5FD;
+    font-size: 0.76rem;
+  }
+  .sop-docx-import-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .sop-docx-media-wrap {
+    display: none;
+    margin-bottom: 10px;
+    padding: 8px 10px;
+    border-radius: 7px;
+    background: #F8FAFC;
+    border: 1px solid #CBD5E1;
+  }
+  .sop-docx-media-wrap.visible { display: block; }
+  .sop-docx-media-grid {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 6px 2px 4px;
+  }
+  .sop-docx-thumb {
+    flex: 0 0 auto;
+    width: 118px;
+    border: 1px solid #CBD5E1;
+    border-radius: 5px;
+    background: #FFFFFF;
+    padding: 4px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    transition: transform 0.12s ease, border-color 0.12s ease;
+  }
+  .sop-docx-thumb:hover {
+    transform: translateY(-1px);
+    border-color: #0284C7;
+  }
+  .sop-docx-thumb img {
+    width: 100%;
+    height: 70px;
+    object-fit: cover;
+    border-radius: 3px;
+  }
+  .sop-docx-thumb span {
+    font-size: 0.64rem;
+    color: var(--text-muted);
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .sop-attach-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 7px 9px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface-subtle);
+    font-size: 0.74rem;
+  }
+  .sop-lightbox {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.86);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 1320;
+    padding: 18px;
+    gap: 10px;
+  }
+  .sop-lightbox.open { display: flex; }
+  .sop-lightbox img {
+    max-width: 94vw;
+    max-height: 82vh;
+    border-radius: 8px;
+    box-shadow: 0 14px 40px rgba(0,0,0,0.55);
+    background: #FFFFFF;
+  }
+  .sop-lightbox-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #E2E8F0;
+    font-size: 0.8rem;
+  }
   .hc-copy-mini {
     background: #1E293B;
     color: #E2E8F0;
@@ -2164,7 +2377,7 @@
   <div class="header-left-group">
     <div class="title-glass-card" title="Windows Server Patching Schedule Manager — TLIC Patch Ops">
       <h1>🛡️ Windows Server Patching Schedule Manager</h1>
-      <span class="ver-pill">v5.35</span>
+      <span class="ver-pill">v5.36</span>
     </div>
     <button type="button" class="btn btn-live-pill" id="syncStatusBtn" onclick="openSyncModal()" title="Configure or inspect Firebase Real-Time Sync">
       <span id="syncDot" class="live-dot-pulse" style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#10B981;"></span>
@@ -2707,11 +2920,26 @@
       <input type="text" id="hcDrawerSearchInput" class="hc-drawer-search" placeholder="🔍 Filter SOPs by code, system, hostname, IP, or service..." oninput="onHcDrawerSearchInput()" />
     </div>
 
+    <div class="hc-folder-bar" id="hcFolderBar">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+        <strong>📁 Global SharePoint / OneDrive SOP Folder URL</strong>
+        <button type="button" class="del-btn" onclick="toggleSopFolderBar(false)" title="Close">✕</button>
+      </div>
+      <div style="font-size:0.7rem;color:var(--text-muted);margin-bottom:6px;">
+        Optional team folder base URL (synced privately via Firebase). Used automatically for SOPs that don't have an individual link.
+      </div>
+      <div style="display:flex;gap:6px;">
+        <input type="url" id="hcGlobalDocBaseUrlInput" placeholder="https://company.sharepoint.com/sites/Ops/Shared Documents/HealthChecks/" style="flex:1;padding:5px 8px;font-size:0.74rem;border:1px solid var(--border);border-radius:5px;background:var(--input-bg);color:var(--text-main);" />
+        <button type="button" class="btn btn-primary" style="height:28px;padding:0 10px;font-size:0.72rem;" onclick="saveGlobalSopDocBaseUrl()">Save</button>
+      </div>
+    </div>
+
     <div id="hcDrawerTabs" style="display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;max-height:92px;overflow-y:auto;"></div>
 
     <div id="hcDrawerBody" class="log-list" style="background:var(--surface-subtle);padding:10px;margin:10px 0;"></div>
 
     <div id="hcDrawerFooter" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border-top:1px solid var(--border-light);padding-top:10px;"></div>
+    <input type="file" id="sopJsonImportInput" accept=".json,application/json" style="display:none;" onchange="handleImportSopsJson(event)" />
   </div>
 </div>
 
@@ -2732,11 +2960,39 @@
 
 <!-- In-App Health Check SOP Editor Modal (Static Backdrop — Never Closes on Accidental Outside Click) -->
 <div class="modal-backdrop" id="sopEditorModal" style="z-index:1240;">
-  <div class="modal" style="width:680px;max-height:92vh;overflow-y:auto;">
+  <div class="modal" style="width:720px;max-height:92vh;overflow-y:auto;">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
       <h3 id="sopEditorModalTitle" style="margin:0;">🩺 Add / Edit Health Check SOP</h3>
       <button type="button" class="del-btn" style="font-size:1.15rem;" onclick="requestCloseSopEditorModal()" title="Close editor">✕</button>
     </div>
+
+    <!-- Self-Service Client-Side .docx Importer -->
+    <div class="sop-docx-import-bar">
+      <div class="sop-docx-import-row">
+        <div>
+          <strong>📄 Self-Service Update from Word (.docx)</strong>
+          <div style="font-size:0.7rem;color:var(--text-muted);">100% local in-browser parser — extracts steps, URLs, commands, hosts &amp; embedded screenshots for review before saving.</div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" style="height:28px;padding:0 10px;font-size:0.73rem;" onclick="document.getElementById('sopDocxParseInput').click()" title="Parse .docx to auto-populate steps, URLs, commands & preview screenshots">📄 Import &amp; Parse .docx</button>
+          <button type="button" class="btn btn-toggle" style="height:28px;padding:0 9px;font-size:0.72rem;" onclick="document.getElementById('sopDocxAttachOnlyInput').click()" title="Attach original .docx for team download without modifying existing steps">📎 Attach .docx Only</button>
+        </div>
+        <input type="file" id="sopDocxParseInput" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" style="display:none;" onchange="handleSopDocxImport(event, true)" />
+        <input type="file" id="sopDocxAttachOnlyInput" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" style="display:none;" onchange="handleSopDocxImport(event, false)" />
+      </div>
+      <div id="sopDocxImportStatus" style="display:none;font-size:0.72rem;color:var(--info-box-text);"></div>
+    </div>
+
+    <!-- Embedded Screenshot Preview Strip (Populated when .docx contains screenshots) -->
+    <div class="sop-docx-media-wrap" id="sopDocxMediaWrap">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+        <span style="font-size:0.73rem;font-weight:700;color:var(--text-main);" id="sopDocxMediaTitle">🖼️ Embedded Screenshots in .docx (Click any image to zoom)</span>
+        <button type="button" class="btn btn-toggle" style="height:22px;padding:0 7px;font-size:0.68rem;" id="sopDocxMediaToggleBtn" onclick="toggleSopDocxMediaGrid()">Hide</button>
+      </div>
+      <div style="font-size:0.69rem;color:var(--text-muted);margin-top:2px;">Tip: Check Task Manager screenshots below if service names aren't in plain text.</div>
+      <div class="sop-docx-media-grid" id="sopDocxMediaGrid"></div>
+    </div>
+
     <div class="form-grid">
       <div class="form-group">
         <label>SOP Code * (e.g. HC-CUSTOM-01)</label>
@@ -2749,6 +3005,25 @@
       <div class="form-group full">
         <label>Procedure Title *</label>
         <input type="text" id="sopEditTitle" placeholder="e.g. Payment Gateway Post-Patch Health Check" />
+      </div>
+      <div class="form-group">
+        <label>Original Source Document (.docx Filename)</label>
+        <input type="text" id="sopEditSourceDoc" placeholder="e.g. Health_Check_Guide_20261119.docx" />
+      </div>
+      <div class="form-group">
+        <label>Document Version / Date</label>
+        <input type="text" id="sopEditSourceVer" placeholder="e.g. v1.5 · 19-Nov-2026" />
+      </div>
+      <div class="form-group full">
+        <label>SharePoint / OneDrive Document Link (Optional — overrides Global SOP Folder URL)</label>
+        <input type="url" id="sopEditSourceUrl" placeholder="https://company.sharepoint.com/.../HealthCheck.docx" />
+      </div>
+      <div class="form-group full">
+        <label>Private On-Demand .docx Attachment (Stored in Private Firebase Node — Max 5 MB)</label>
+        <div class="sop-attach-box" id="sopEditAttachBox">
+          <span id="sopEditAttachStatus" style="color:var(--text-muted);">No .docx file attached yet.</span>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;" id="sopEditAttachActions"></div>
+        </div>
       </div>
       <div class="form-group">
         <label>Auto-Match Hostnames (comma-separated)</label>
@@ -2774,10 +3049,21 @@
       <button type="button" id="sopEditDeleteBtn" class="btn btn-toggle" style="color:#DC2626;display:none;" onclick="deleteCustomSop()">🗑️ Delete / Reset</button>
       <div style="display:flex;gap:8px;margin-left:auto;">
         <button type="button" class="btn btn-secondary" onclick="requestCloseSopEditorModal()">Cancel</button>
-        <button type="button" class="btn btn-primary" onclick="saveSopFromEditor()">💾 Save SOP</button>
+        <button type="button" class="btn btn-primary" id="sopEditSaveBtn" onclick="saveSopFromEditor()">💾 Save SOP</button>
       </div>
     </div>
   </div>
+</div>
+
+<!-- Lightbox Viewer for Embedded .docx Screenshots -->
+<div class="sop-lightbox" id="sopImageLightbox" onclick="if(event.target===this) closeSopImageLightbox()">
+  <div class="sop-lightbox-bar">
+    <strong id="sopLightboxCaption">Screenshot Preview</strong>
+    <button type="button" class="btn btn-toggle" style="height:26px;padding:0 10px;font-size:0.74rem;" onclick="stepSopLightbox(-1)">◀ Prev</button>
+    <button type="button" class="btn btn-toggle" style="height:26px;padding:0 10px;font-size:0.74rem;" onclick="stepSopLightbox(1)">Next ▶</button>
+    <button type="button" class="btn btn-secondary" style="height:26px;padding:0 10px;font-size:0.74rem;" onclick="closeSopImageLightbox()">✕ Close</button>
+  </div>
+  <img id="sopLightboxImg" src="" alt="Embedded .docx screenshot" />
 </div>
 
 <!-- Status Reason Prompt Modal (for Failed / Skipped) -->
@@ -3203,6 +3489,7 @@ function updateMyShiftBanner(enriched, weekLabelMap) {
 
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
+    if (document.getElementById('sopImageLightbox').classList.contains('open')) { closeSopImageLightbox(); return; }
     if (document.getElementById('confirmModal').classList.contains('open')) { closeConfirmModal(false); return; }
     if (document.getElementById('statusReasonModal').classList.contains('open')) { cancelStatusReasonModal(); return; }
     if (document.getElementById('sopEditorModal').classList.contains('open')) { requestCloseSopEditorModal(); return; }
@@ -3339,6 +3626,7 @@ async function submitTeamUnlock() {
       if (remoteData.osSheets) appState.osSheets = remoteData.osSheets;
       if (remoteData.hcStepChecks) { appState.hcStepChecks = remoteData.hcStepChecks; _hcStepChecks = appState.hcStepChecks; }
       if (remoteData.customSops) { appState.customSops = remoteData.customSops; }
+      if (remoteData.sopSettings) { appState.sopSettings = remoteData.sopSettings; }
       if (Array.isArray(remoteData.auditLogs)) {
         auditLogs = remoteData.auditLogs;
         localStorage.setItem(AUDIT_KEY, JSON.stringify(auditLogs));
@@ -3379,6 +3667,7 @@ function lockAndForgetWorkspace() {
       localStorage.removeItem(STORAGE_KEY);
       localStorage.removeItem('patching_schedule_v34_state');
       localStorage.removeItem(AUDIT_KEY);
+      if (typeof clearLocalSopDocsDB === 'function') clearLocalSopDocsDB();
       fbConfig = { url: '', secret: '', room: 'patching_schedule_main' };
       appState = JSON.parse(JSON.stringify(DEFAULT_DATA));
       auditLogs = [];
@@ -3428,6 +3717,15 @@ function getFirebaseEndpoint() {
   return `${base}/${secret}/${room}.json`;
 }
 
+function getFirebaseSopDocEndpoint(code) {
+  if (!fbConfig || !fbConfig.url || !fbConfig.secret || !code) return '';
+  const base = fbConfig.url.replace(/\/$/, '');
+  const secret = sanitizePathSegment(fbConfig.secret);
+  const room = sanitizePathSegment(fbConfig.room || 'patching_schedule_main') || 'patching_schedule_main';
+  const docKey = sanitizePathSegment(code);
+  return `${base}/${secret}/${room}_sop_docs/${docKey}.json`;
+}
+
 async function pushStateToFirebase() {
   const endpoint = getFirebaseEndpoint();
   if (!endpoint || isApplyingRemoteUpdate) return;
@@ -3445,6 +3743,7 @@ async function pushStateToFirebase() {
       osSheets: appState.osSheets || DEFAULT_DATA.osSheets,
       hcStepChecks: _hcStepChecks || {},
       customSops: appState.customSops || {},
+      sopSettings: appState.sopSettings || { docBaseUrl: '', attachedDocs: {} },
       auditLogs: auditLogs.slice(0, 80),
       updatedBy: clientSessionId,
       updatedAt: Date.now()
@@ -3485,6 +3784,7 @@ function startFirebaseRealtimeStream() {
             appState.servers = msg.data.servers;
             if (msg.data.hcStepChecks) { appState.hcStepChecks = msg.data.hcStepChecks; _hcStepChecks = appState.hcStepChecks; }
             if (msg.data.customSops) { appState.customSops = msg.data.customSops; }
+            if (msg.data.sopSettings) { appState.sopSettings = msg.data.sopSettings; }
             ensureCyclesStructure();
             if (Array.isArray(msg.data.auditLogs)) { auditLogs = msg.data.auditLogs; localStorage.setItem(AUDIT_KEY, JSON.stringify(auditLogs)); updateAuditUI(); }
             localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
@@ -3501,6 +3801,7 @@ function startFirebaseRealtimeStream() {
               appState.servers = remoteData.servers;
               if (remoteData.hcStepChecks) { appState.hcStepChecks = remoteData.hcStepChecks; _hcStepChecks = appState.hcStepChecks; }
               if (remoteData.customSops) { appState.customSops = remoteData.customSops; }
+              if (remoteData.sopSettings) { appState.sopSettings = remoteData.sopSettings; }
               ensureCyclesStructure();
               if (Array.isArray(remoteData.auditLogs)) { auditLogs = remoteData.auditLogs; updateAuditUI(); }
               localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
@@ -3563,6 +3864,7 @@ async function saveAndConnectFirebase() {
         if (remoteData.osSheets) appState.osSheets = remoteData.osSheets;
       if (remoteData.hcStepChecks) { appState.hcStepChecks = remoteData.hcStepChecks; _hcStepChecks = appState.hcStepChecks; }
       if (remoteData.customSops) { appState.customSops = remoteData.customSops; }
+      if (remoteData.sopSettings) { appState.sopSettings = remoteData.sopSettings; }
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
         renderTable();
       }
@@ -6473,6 +6775,8 @@ const HEALTH_CHECK_SOP_CATALOG = [
     code: "HC-L21-SCP",
     title: "Life21 SCP Servers Health Check (v1.1 · 01-Dec-2025)",
     system: "Life21 SCP / Tectia SSH & IBM Workload Scheduler (TWS)",
+    sourceDoc: "Health_Check_Guide_for_Life21_SCP_Servers_20251201.docx",
+    sourceVersion: "v1.1 · 01-Dec-2025",
     hosts: ["PRDVSCPSRV01", "PRDVSCPSRV02", "PRDVSCPSRV03"],
     keywords: ["hc-l21-scp", "life21 scp", "scp", "prdvscpsrv01", "prdvscpsrv02", "prdvscpsrv03", "tectia", "sshtectiaserver", "tws_maestro_twsuser"],
     summary: "Verify all 5 required Tectia SSH & TWS services and external SSH port 22 connectivity on PRDVSCPSRV01 & PRDVSCPSRV02 (PRDVSCPSRV03 is Standby).",
@@ -6513,6 +6817,8 @@ const HEALTH_CHECK_SOP_CATALOG = [
     code: "HC-L21-REBOOT",
     title: "Life21 System Reboot Log Sheet (v1.5 · 19-Nov-2026)",
     system: "Life21 Core Reboot (TAHOE-L21SYSRB.xls)",
+    sourceDoc: "Health_Check_Guide_for_Life21,_MLife21,_Cheque21_and_SUN_GL_Systems_20261119.docx",
+    sourceVersion: "v1.5 · 19-Nov-2026",
     hosts: ["PRDPL21DBS03", "PRDPL21DBS04", "PRDPL21WEB03", "PRDPL21WEB04", "PRDVL21DOC03", "PRDVL21PRT03"],
     keywords: ["hc-l21-reboot", "tahoe-l21sysrb", "l21sysrb", "sysrb", "life21 reboot", "ds_tahoe-l21sysrb002", "ds_tahoe-l21sysrb013", "ds_tahoe-l21sysrb019"],
     summary: "Mandatory ATOS Operation reboot log sheet verification when any core Life21 DB, Web, DOC, or PRT server reboots (Guide v1.5 updated Task 2 to DS_TAHOE-L21SYSRB013).",
@@ -6541,6 +6847,8 @@ const HEALTH_CHECK_SOP_CATALOG = [
     code: "HC-L21-INFRA",
     title: "Life21 Production Servers Health Check (v1.5 · 19-Nov-2026)",
     system: "Life21 Servers (NFS Mounts, DB/SSH Ports & FreeFlow eCompose)",
+    sourceDoc: "Health_Check_Guide_for_Life21,_MLife21,_Cheque21_and_SUN_GL_Systems_20261119.docx",
+    sourceVersion: "v1.5 · 19-Nov-2026",
     hosts: ["PRDVL21DBS03", "PRDVL21WEB03", "PRDVL21WEB04", "PRDVL21PRT03", "PRDVL21FPS03", "PRDVL21DOC03"],
     keywords: ["hc-l21-infra", "prdvl21dbs03", "prdvl21web03", "prdvl21web04", "prdvl21prt03", "prdvl21fps03", "prdvl21doc03", "freeflow", "ecompose", "watched_folder"],
     summary: "Verify NFS mount points, Oracle/SSH ports (1521/1527/22), _Watched_Folder_._Active_ files, and 3 FreeFlow VI eCompose services per host.",
@@ -6593,6 +6901,8 @@ const HEALTH_CHECK_SOP_CATALOG = [
     code: "HC-L21-APP",
     title: "Life21 Application Log-on Health Check (v1.5 · 19-Nov-2026)",
     system: "Life21 (HK) Web Application",
+    sourceDoc: "Health_Check_Guide_for_Life21,_MLife21,_Cheque21_and_SUN_GL_Systems_20261119.docx",
+    sourceVersion: "v1.5 · 19-Nov-2026",
     hosts: ["PRDPL21WEB03", "PRDPL21WEB04", "PRDVL21WEB03", "PRDVL21WEB04"],
     keywords: ["hc-l21-app", "life21 app", "mlife21", "oper01", "oper02", "ebaotech", "life21.tahoelife.com.hk", "10.19.32.132"],
     summary: "Verify Life21 HK web login portal (skipped if HC-L21-REBOOT Log Sheet TAHOE-L21SYSRB.xls was already performed; MLife21 removed in Guide v1.4/v1.5).",
@@ -6615,6 +6925,8 @@ const HEALTH_CHECK_SOP_CATALOG = [
     code: "HC-CHEQUE21",
     title: "Cheque21 System Health Check (v1.5)",
     system: "Cheque21 Application Server",
+    sourceDoc: "Health_Check_Guide_for_Life21,_MLife21,_Cheque21_and_SUN_GL_Systems_20261119.docx",
+    sourceVersion: "v1.5 · 19-Nov-2026",
     hosts: ["PRDVC21APP12"],
     keywords: ["hc-cheque21", "cheque21", "prdvc21app12", "10.19.32.122"],
     summary: "Verify internal Oracle DB port 1521 and external RDP port 3389 connectivity on PRDVC21APP12.",
@@ -6637,6 +6949,8 @@ const HEALTH_CHECK_SOP_CATALOG = [
     code: "HC-SUNGL",
     title: "SUN GL System Health Check (v1.5 · SunSystems 6.4)",
     system: "SunSystems 6.4 / MSSQL Database & QAS Web Server",
+    sourceDoc: "Health_Check_Guide_for_Life21,_MLife21,_Cheque21_and_SUN_GL_Systems_20261119.docx",
+    sourceVersion: "v1.5 · 19-Nov-2026",
     hosts: ["PRDVSGLDBS02", "PRDVSGLQAS02"],
     keywords: ["hc-sungl", "sun gl", "sungl", "prdvsgldbs02", "prdvsglqas02", "10.19.32.72", "10.19.32.73", "sunsystems"],
     summary: "Verify 12 SQL/SunSystems services & 7 external ports on PRDVSGLDBS02 (10.19.32.72), plus 2 IIS services (WAS, W3SVC) & 2 external ports on PRDVSGLQAS02 (10.19.32.73).",
@@ -6671,6 +6985,8 @@ const HEALTH_CHECK_SOP_CATALOG = [
     code: "HC-PRD-WEB",
     title: "PRD IIS, CS Log, Corporate Website, OpenCms & WeChat (v20260225)",
     system: "PRD IIS-1 / Redmine CS Log-1 / Website / OpenCms / WeChat CMS",
+    sourceDoc: "HealthCheck_IIS_CSLog_Website_WeChat_v20260225.docx",
+    sourceVersion: "v20260225",
     hosts: ["PRDVIISAPP11", "PRDVCWSAPP11"],
     keywords: ["hc-prd-web", "prdviisapp11", "prdvcwsapp11", "10.19.32.77", "10.19.2.17", "cs log", "cslog", "corporate website", "wechat", "opencms", "inforce illustration"],
     summary: "Verify PRD IIS-1 (8443), LOG-1 (all 3 URLs), Corporate Website + Fund Price (both URLs), OpenCms (/tl/system/login), and WeChat CMS.",
@@ -6711,6 +7027,8 @@ const HEALTH_CHECK_SOP_CATALOG = [
     code: "HC-HR",
     title: "HR System (WiseWorkflow ESS) Health Check",
     system: "HR ESS Portal",
+    sourceDoc: "HR_HealthCheck.docx",
+    sourceVersion: "Official Guide",
     hosts: [],
     keywords: ["hc-hr", "hr_healthcheck", "hr health", "wiseworkflow", "ess.tahoelife.com.hk", "hr page"],
     summary: "Verify HR WiseWorkflow ESS login page and test non-existent account error handling.",
@@ -6733,6 +7051,8 @@ const HEALTH_CHECK_SOP_CATALOG = [
     code: "HC-INVESTMENT",
     title: "Investment System (FM) Health Check (Updated 19-Nov-2026)",
     system: "Investment FM Portal & FMR7 / Oracle Services",
+    sourceDoc: "Investment_HealthCheck_20261119.docx",
+    sourceVersion: "19-Nov-2026 (+ Investment_HealthCheck.docx)",
     hosts: ["PRDVLGHSRV01", "PRDVLGHSRV02"],
     keywords: ["hc-investment", "investment", "prdvlghsrv01", "prdvlghsrv02", "fmr7", "/fm"],
     summary: "Verify Investment FM login prompt on PRDVLGHSRV01 (:443/FM), and verify all 24 Oracle/Apache/FMR7 services + local /FM login prompt on PRDVLGHSRV02.",
@@ -6761,6 +7081,8 @@ const HEALTH_CHECK_SOP_CATALOG = [
     code: "HC-UAT-IIS-CS",
     title: "UAT System Health Check (UAT IIS & UAT CS Log)",
     system: "UAT IIS-1 & UAT CS Log-1",
+    sourceDoc: "UAT_System_Health_Check_Procedure_(IIS,_CS_Log).docx",
+    sourceVersion: "Official Guide",
     hosts: ["UATVIISAPP11"],
     keywords: ["hc-uat-iis-cs", "uatviisapp11", "loguat", "csuat", "uat system health", "uat iis"],
     summary: "Verify UAT Inforce Illustration System (8443) and UAT Customer Services Logging System (/csuat).",
@@ -6783,6 +7105,8 @@ const HEALTH_CHECK_SOP_CATALOG = [
     code: "HC-UAT-WEB",
     title: "Website UAT Health Check (Domain, OpenCms, Web 1 & 2, Fund Upload)",
     system: "UAT Corporate Website / OpenCms / Fund Upload",
+    sourceDoc: "Website_UAT_Health_Check.docx",
+    sourceVersion: "Official Guide",
     hosts: [],
     keywords: ["hc-uat-web", "website_uat", "website uat", "wwwuat.tahoelife.com.hk", "10.19.250.17", "10.19.249.136", "10.19.249.147"],
     summary: "Verify all 8 UAT website endpoints: Domain (main + fund price), OpenCms (10.19.250.17), Web Server 1 (10.19.249.136), Web Server 2 (10.19.249.147), and Fund Upload (8443).",
@@ -6823,6 +7147,8 @@ const HEALTH_CHECK_SOP_CATALOG = [
     code: "HC-UAT-WECHAT",
     title: "WeChat UAT Health Check",
     system: "UAT Tahoe WeChat CMS",
+    sourceDoc: "WeChat_UAT_Health_Check.docx",
+    sourceVersion: "Official Guide",
     hosts: [],
     keywords: ["hc-uat-wechat", "wechat_uat", "wechat uat", "wechact uat", "10.19.250.17/tahoe-wechat-cms"],
     summary: "Verify UAT WeChat CMS login screen and invalid login error prompt on 10.19.250.17.",
@@ -6844,7 +7170,14 @@ function getAllSopProcedures() {
   HEALTH_CHECK_SOP_CATALOG.forEach(base => {
     if (customMap[base.code] === '__DELETED__') return;
     if (customMap[base.code]) {
-      merged.push({ ...customMap[base.code], _isCustom: true, _overridesBuiltIn: true });
+      merged.push({
+        sourceDoc: base.sourceDoc || '',
+        sourceVersion: base.sourceVersion || '',
+        sourceUrl: base.sourceUrl || '',
+        ...customMap[base.code],
+        _isCustom: true,
+        _overridesBuiltIn: true
+      });
     } else {
       merged.push(base);
     }
@@ -7278,10 +7611,45 @@ function renderHcDrawerContent(srv, tabsList) {
     `;
   }).join('');
 
+  const sourceDoc = String(proc.sourceDoc || '').trim();
+  const sourceVer = String(proc.sourceVersion || '').trim();
+  const resolvedLink = resolveSopDocLink(proc);
+  const attachMeta = getSopAttachmentMeta(proc.code);
+  const hasUpdated = proc.updatedAt ? ` · Updated ${escapeHtml(String(proc.updatedAt))}` : '';
+
+  const openLinkBtnHtml = resolvedLink
+    ? `<a class="hc-source-btn" href="${escapeHtml(resolvedLink)}" target="_blank" rel="noopener noreferrer" title="Open original document via SharePoint / OneDrive link">🌐 Open Link</a>`
+    : '';
+  const downloadBtnHtml = attachMeta
+    ? `<button type="button" class="hc-source-btn" onclick="downloadSopDocAttachment('${escapeHtml(proc.code)}')" title="Download private attached .docx (${escapeHtml(attachMeta.fileName)}, ${formatFileSizeKB(attachMeta.sizeBytes)})">⬇ Download .docx (${escapeHtml(formatFileSizeKB(attachMeta.sizeBytes))})</button>`
+    : '';
+  const attachHintBtnHtml = (!resolvedLink && !attachMeta)
+    ? `<button type="button" class="hc-source-btn secondary" onclick="openSopEditorModal('${escapeHtml(proc.code)}')" title="Attach original .docx or paste SharePoint/OneDrive link">📎 Attach / Link .docx</button>`
+    : '';
+
+  const sourceStripHtml = `
+    <div class="hc-source-strip">
+      <div class="hc-source-top">
+        <div style="min-width:0;flex:1;">
+          <span>📄 <strong>Source Doc:</strong> </span>
+          <span class="hc-source-doc-name">${escapeHtml(sourceDoc || (attachMeta ? attachMeta.fileName : 'Not specified'))}</span>
+        </div>
+        ${sourceVer ? `<span class="hc-source-ver-pill">${escapeHtml(sourceVer)}</span>` : ''}
+      </div>
+      <div class="hc-source-actions">
+        ${openLinkBtnHtml}
+        ${downloadBtnHtml}
+        ${attachHintBtnHtml}
+        ${hasUpdated ? `<span style="font-size:0.66rem;color:var(--text-muted);margin-left:auto;">${hasUpdated.replace(/^ · /, '')}</span>` : ''}
+      </div>
+    </div>
+  `;
+
   const bodyHtml = `
     <div style="background:var(--info-box-bg);border:1px solid var(--info-box-border);border-radius:6px;padding:8px 10px;margin-bottom:9px;font-size:0.77rem;color:var(--info-box-text);">
       <strong>System:</strong> ${escapeHtml(proc.system)}${(proc.hosts && proc.hosts.length) ? `<br/><strong>Target Hosts:</strong> ${escapeHtml(proc.hosts.join(', '))}` : ''}<br/>
       <span>${escapeHtml(proc.summary)}</span>
+      ${sourceStripHtml}
     </div>
     <div class="hc-progress-bar-wrap">
       <div class="hc-progress-row">
@@ -7307,17 +7675,23 @@ function renderHcDrawerContent(srv, tabsList) {
     footerEl.innerHTML = `
       <span style="font-size:0.73rem;color:var(--text-muted);">Status: <strong>${escapeHtml(srv.status || 'Pending')}</strong></span>
       <div style="display:flex;gap:6px;flex-wrap:wrap;">
-        <button type="button" class="btn btn-toggle" onclick="openSopEditorModal('${escapeHtml(proc.code)}')" title="Edit this SOP procedure">✏️ Edit</button>
+        <button type="button" class="btn btn-toggle" onclick="openSopEditorModal('${escapeHtml(proc.code)}')" title="Edit SOP, import .docx, or attach document">✏️ Edit / .docx</button>
         ${actionBtnHtml}
         <button type="button" class="btn btn-secondary" onclick="closeHcDrawer()">Close</button>
       </div>
     `;
   } else {
+    const hasGlobalFolder = !!(ensureSopSettings().docBaseUrl);
     footerEl.innerHTML = `
-      <span style="font-size:0.73rem;color:var(--text-muted);">${tabsList.length}${tabsList.length !== allSops.length ? ' of ' + allSops.length : ''} SOP Procedures</span>
+      <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+        <span style="font-size:0.72rem;color:var(--text-muted);">${tabsList.length}${tabsList.length !== allSops.length ? '/' + allSops.length : ''} SOPs</span>
+        <button type="button" class="btn btn-toggle ${hasGlobalFolder ? 'active' : ''}" style="height:26px;padding:0 7px;font-size:0.7rem;" onclick="toggleSopFolderBar()" title="Configure Global SharePoint / OneDrive SOP Folder URL">📁 Folder</button>
+        <button type="button" class="btn btn-toggle" style="height:26px;padding:0 7px;font-size:0.7rem;" onclick="exportSopsJson()" title="Export all custom SOPs & links as JSON backup">⬇ JSON</button>
+        <button type="button" class="btn btn-toggle" style="height:26px;padding:0 7px;font-size:0.7rem;" onclick="document.getElementById('sopJsonImportInput').click()" title="Import SOPs from a JSON backup file">📂 JSON</button>
+      </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;">
         <button type="button" class="btn btn-add" onclick="openSopEditorModal('')">+ New SOP</button>
-        <button type="button" class="btn btn-toggle" onclick="openSopEditorModal('${escapeHtml(proc.code)}')">✏️ Edit Current</button>
+        <button type="button" class="btn btn-toggle" onclick="openSopEditorModal('${escapeHtml(proc.code)}')" title="Edit SOP, import updated .docx, or attach file">✏️ Edit / .docx</button>
         <button type="button" class="btn btn-secondary" onclick="closeHcDrawer()">Close</button>
       </div>
     `;
@@ -7384,6 +7758,801 @@ function toggleServerUem(serverId) {
 }
 
 
+/* ============================================================================
+   v5.36 SOURCE DOCUMENT LINKS, PRIVATE .DOCX ATTACHMENTS, CLIENT-SIDE .DOCX PARSER & JSON BACKUP
+   ============================================================================ */
+const SOP_DOCS_IDB_NAME = 'tlic_patching_sop_docs_v1';
+const SOP_DOCS_IDB_STORE = 'docs';
+const SOP_DOC_MAX_BYTES = 5 * 1024 * 1024; // 5 MB max for Firebase RTDB sibling attachment
+
+function ensureSopSettings() {
+  if (!appState.sopSettings || typeof appState.sopSettings !== 'object') {
+    appState.sopSettings = { docBaseUrl: '', attachedDocs: {} };
+  }
+  if (!appState.sopSettings.attachedDocs || typeof appState.sopSettings.attachedDocs !== 'object') {
+    appState.sopSettings.attachedDocs = {};
+  }
+  return appState.sopSettings;
+}
+
+function getSopAttachmentMeta(code) {
+  if (!code) return null;
+  const st = ensureSopSettings();
+  return st.attachedDocs[code] || null;
+}
+
+function formatFileSizeKB(bytes) {
+  const n = Number(bytes) || 0;
+  if (n >= 1024 * 1024) return (n / (1024 * 1024)).toFixed(2) + ' MB';
+  return Math.max(1, Math.round(n / 1024)) + ' KB';
+}
+
+function resolveSopDocLink(proc) {
+  if (!proc) return '';
+  const direct = String(proc.sourceUrl || '').trim();
+  if (/^https?:\/\//i.test(direct)) return direct;
+  const base = String(ensureSopSettings().docBaseUrl || '').trim();
+  if (!/^https?:\/\//i.test(base)) return '';
+  const file = String(proc.sourceDoc || '').trim();
+  if (!file) return base;
+  const sep = base.endsWith('/') ? '' : '/';
+  return base + sep + encodeURIComponent(file);
+}
+
+function toggleSopFolderBar(forceOpen) {
+  const bar = document.getElementById('hcFolderBar');
+  if (!bar) return;
+  const nextOpen = (typeof forceOpen === 'boolean') ? forceOpen : !bar.classList.contains('open');
+  bar.classList.toggle('open', nextOpen);
+  if (nextOpen) {
+    const inp = document.getElementById('hcGlobalDocBaseUrlInput');
+    if (inp) {
+      inp.value = ensureSopSettings().docBaseUrl || '';
+      setTimeout(() => inp.focus(), 30);
+    }
+  }
+}
+
+function saveGlobalSopDocBaseUrl() {
+  const inp = document.getElementById('hcGlobalDocBaseUrlInput');
+  const val = (inp ? inp.value : '').trim();
+  if (val && !/^https?:\/\//i.test(val)) {
+    showToast('⚠️ Folder URL must start with https:// or http://');
+    return;
+  }
+  ensureSopSettings().docBaseUrl = val;
+  saveState();
+  addAuditEntry(val ? 'Updated Global SharePoint/OneDrive SOP Folder URL' : 'Cleared Global SOP Folder URL');
+  toggleSopFolderBar(false);
+  const srv = _activeHcServerId ? appState.servers.find(s => s.id === _activeHcServerId) : null;
+  renderHcDrawerContent(srv, getActiveHcTabsList(srv));
+  showToast(val ? '📁 Saved Global SOP Folder URL' : '📁 Cleared Global SOP Folder URL');
+}
+
+/* Local IndexedDB fallback & cache for private .docx attachments (wiped on Lock Workspace) */
+function openSopDocsDB() {
+  return new Promise((resolve, reject) => {
+    if (!window.indexedDB) { reject(new Error('IndexedDB unavailable')); return; }
+    const req = indexedDB.open(SOP_DOCS_IDB_NAME, 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(SOP_DOCS_IDB_STORE)) {
+        db.createObjectStore(SOP_DOCS_IDB_STORE, { keyPath: 'code' });
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error || new Error('IndexedDB open failed'));
+  });
+}
+
+async function putLocalSopDoc(code, record) {
+  try {
+    const db = await openSopDocsDB();
+    await new Promise((res, rej) => {
+      const tx = db.transaction(SOP_DOCS_IDB_STORE, 'readwrite');
+      tx.objectStore(SOP_DOCS_IDB_STORE).put({ code, ...record });
+      tx.oncomplete = () => res();
+      tx.onerror = () => rej(tx.error);
+    });
+    db.close();
+  } catch (e) {}
+}
+
+async function getLocalSopDoc(code) {
+  try {
+    const db = await openSopDocsDB();
+    const result = await new Promise((res, rej) => {
+      const tx = db.transaction(SOP_DOCS_IDB_STORE, 'readonly');
+      const req = tx.objectStore(SOP_DOCS_IDB_STORE).get(code);
+      req.onsuccess = () => res(req.result || null);
+      req.onerror = () => rej(req.error);
+    });
+    db.close();
+    return result;
+  } catch (e) { return null; }
+}
+
+async function deleteLocalSopDoc(code) {
+  try {
+    const db = await openSopDocsDB();
+    await new Promise((res, rej) => {
+      const tx = db.transaction(SOP_DOCS_IDB_STORE, 'readwrite');
+      tx.objectStore(SOP_DOCS_IDB_STORE).delete(code);
+      tx.oncomplete = () => res();
+      tx.onerror = () => rej(tx.error);
+    });
+    db.close();
+  } catch (e) {}
+}
+
+function clearLocalSopDocsDB() {
+  try {
+    if (window.indexedDB) indexedDB.deleteDatabase(SOP_DOCS_IDB_NAME);
+  } catch (e) {}
+}
+
+function arrayBufferToBase64(buffer) {
+  const bytes = new Uint8Array(buffer);
+  const chunkSize = 0x8000;
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+  }
+  return btoa(binary);
+}
+
+function base64ToUint8Array(base64) {
+  const binary = atob(base64);
+  const len = binary.length;
+  const bytes = new Uint8Array(len);
+  for (let i = 0; i < len; i++) bytes[i] = binary.charCodeAt(i);
+  return bytes;
+}
+
+async function persistSopDocAttachment(code, fileName, arrayBuffer) {
+  const sizeBytes = arrayBuffer.byteLength;
+  if (sizeBytes > SOP_DOC_MAX_BYTES) {
+    throw new Error(`File exceeds ${formatFileSizeKB(SOP_DOC_MAX_BYTES)} attachment limit. Use SharePoint/OneDrive URL instead.`);
+  }
+  const uploadedAt = new Date().toISOString().slice(0, 10);
+  const dataBase64 = arrayBufferToBase64(arrayBuffer);
+  const record = {
+    fileName,
+    mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    sizeBytes,
+    uploadedAt,
+    dataBase64
+  };
+
+  await putLocalSopDoc(code, record);
+
+  const fbDocUrl = getFirebaseSopDocEndpoint(code);
+  let storage = 'local';
+  if (fbDocUrl) {
+    const res = await fetch(fbDocUrl, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(record)
+    });
+    if (!res.ok) throw new Error('Firebase attachment upload failed (HTTP ' + res.status + ')');
+    storage = 'firebase';
+  }
+
+  ensureSopSettings().attachedDocs[code] = { fileName, sizeBytes, uploadedAt, storage };
+  return { fileName, sizeBytes, uploadedAt, storage };
+}
+
+async function deletePersistedSopDocAttachment(code) {
+  await deleteLocalSopDoc(code);
+  const fbDocUrl = getFirebaseSopDocEndpoint(code);
+  if (fbDocUrl) {
+    try { await fetch(fbDocUrl, { method: 'DELETE' }); } catch (e) {}
+  }
+  if (ensureSopSettings().attachedDocs[code]) {
+    delete ensureSopSettings().attachedDocs[code];
+  }
+}
+
+async function downloadSopDocAttachment(code) {
+  const meta = getSopAttachmentMeta(code);
+  const fbDocUrl = getFirebaseSopDocEndpoint(code);
+  showToast(`⏳ Fetching ${meta ? meta.fileName : code + '.docx'}...`);
+  try {
+    let rec = null;
+    if (fbDocUrl) {
+      try {
+        const res = await fetch(fbDocUrl);
+        if (res.ok) {
+          const remoteRec = await res.json();
+          if (remoteRec && remoteRec.dataBase64) {
+            rec = remoteRec;
+            await putLocalSopDoc(code, remoteRec);
+          }
+        }
+      } catch (netErr) {}
+    }
+    if (!rec) {
+      rec = await getLocalSopDoc(code);
+    }
+    if (!rec || !rec.dataBase64) {
+      showToast('⚠️ Attached .docx could not be found (re-attach in Edit SOP)');
+      return;
+    }
+    const bytes = base64ToUint8Array(rec.dataBase64);
+    const blob = new Blob([bytes], { type: rec.mime || 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = rec.fileName || `${code}.docx`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    showToast(`⬇ Downloaded ${a.download}`);
+  } catch (err) {
+    showToast('⚠️ Failed to download .docx: ' + err.message);
+  }
+}
+
+/* 100% Pure-JS Client-Side .docx ZIP Reader + Parser (Zero External CDN Dependencies) */
+async function unzipDocxEntries(arrayBuffer) {
+  const bytes = new Uint8Array(arrayBuffer);
+  const view = new DataView(arrayBuffer);
+  let eocdOffset = -1;
+  const minOff = Math.max(0, bytes.length - 65557);
+  for (let i = bytes.length - 22; i >= minOff; i--) {
+    if (view.getUint32(i, true) === 0x06054b50) {
+      eocdOffset = i;
+      break;
+    }
+  }
+  if (eocdOffset < 0) throw new Error('Invalid .docx archive (ZIP directory not found)');
+  const totalEntries = view.getUint16(eocdOffset + 10, true);
+  let cdOff = view.getUint32(eocdOffset + 16, true);
+  const decoder = new TextDecoder('utf-8');
+  const files = {};
+
+  for (let i = 0; i < totalEntries; i++) {
+    if (cdOff + 46 > bytes.length || view.getUint32(cdOff, true) !== 0x02014b50) break;
+    const method = view.getUint16(cdOff + 10, true);
+    const compSize = view.getUint32(cdOff + 20, true);
+    const nameLen = view.getUint16(cdOff + 28, true);
+    const extraLen = view.getUint16(cdOff + 30, true);
+    const commentLen = view.getUint16(cdOff + 32, true);
+    const localHeaderOff = view.getUint32(cdOff + 42, true);
+    const name = decoder.decode(bytes.subarray(cdOff + 46, cdOff + 46 + nameLen));
+    cdOff += 46 + nameLen + extraLen + commentLen;
+
+    const wantEntry = name === 'word/document.xml' || name === 'word/_rels/document.xml.rels' || /^word\/media\/.+\.(png|jpe?g|gif|webp|bmp)$/i.test(name);
+    if (!wantEntry) continue;
+
+    if (localHeaderOff + 30 > bytes.length || view.getUint32(localHeaderOff, true) !== 0x04034b50) continue;
+    const lfNameLen = view.getUint16(localHeaderOff + 26, true);
+    const lfExtraLen = view.getUint16(localHeaderOff + 28, true);
+    const dataStart = localHeaderOff + 30 + lfNameLen + lfExtraLen;
+    const compSlice = bytes.subarray(dataStart, dataStart + compSize);
+
+    if (method === 0) {
+      files[name] = compSlice;
+    } else if (method === 8) {
+      if (typeof DecompressionStream === 'undefined') {
+        throw new Error('This browser does not support native DecompressionStream for .docx parsing');
+      }
+      const ds = new DecompressionStream('deflate-raw');
+      const inflatedBuf = await new Response(new Blob([compSlice]).stream().pipeThrough(ds)).arrayBuffer();
+      files[name] = new Uint8Array(inflatedBuf);
+    }
+  }
+  return files;
+}
+
+function extractParagraphTextWithLinks(pNode, relsMap) {
+  const parts = [];
+  const walk = (node) => {
+    if (!node || node.nodeType !== 1) return;
+    const local = node.localName;
+    if (local === 't') {
+      parts.push(node.textContent || '');
+      return;
+    }
+    if (local === 'tab') { parts.push(' '); return; }
+    if (local === 'br' || local === 'cr') { parts.push('\n'); return; }
+    if (local === 'hyperlink') {
+      const rId = node.getAttribute('r:id') || node.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id');
+      const beforeLen = parts.length;
+      for (const ch of node.childNodes) walk(ch);
+      const innerText = parts.slice(beforeLen).join('').trim();
+      const targetUrl = rId && relsMap[rId] ? relsMap[rId] : '';
+      if (targetUrl && /^https?:\/\//i.test(targetUrl) && !innerText.includes(targetUrl)) {
+        parts.push(` (${targetUrl})`);
+      }
+      return;
+    }
+    for (const ch of node.childNodes) walk(ch);
+  };
+  walk(pNode);
+  return parts.join('').replace(/\u00A0/g, ' ').replace(/[ \t]+/g, ' ').trim();
+}
+
+function extractCommandsAndUrlsFromText(text) {
+  const cmds = [];
+  const seen = new Set();
+  const addCmd = (c) => {
+    const clean = String(c || '').trim().replace(/[.,;)\]]+$/, '');
+    if (clean && !seen.has(clean)) { seen.add(clean); cmds.push(clean); }
+  };
+  const lines = String(text || '').split(/\r?\n/);
+  lines.forEach(line => {
+    const t = line.trim();
+    if (!t) return;
+    const urlMatches = t.match(/https?:\/\/[^\s"'<>()]+/gi);
+    if (urlMatches) urlMatches.forEach(u => addCmd(u));
+    if (/^(?:telnet\s+\S+\s+\d+|df\s+-h\b.+|sc\s+query\b.+|net\s+start\b.+|dir\s+[A-Z]:\\.+|curl\s+.+)/i.test(t)) {
+      addCmd(t.replace(/\s+/g, ' '));
+    }
+  });
+  return cmds;
+}
+
+function extractHostsFromText(text) {
+  const found = new Set();
+  const re = /\b((?:PRD|UAT|DEV|DR)[A-Z0-9]{4,14})\b/gi;
+  let m;
+  while ((m = re.exec(String(text || ''))) !== null) {
+    found.add(m[1].toUpperCase());
+  }
+  return [...found];
+}
+
+async function parseDocxHealthCheck(fileName, arrayBuffer) {
+  const entries = await unzipDocxEntries(arrayBuffer);
+  if (!entries['word/document.xml']) {
+    throw new Error('Could not find word/document.xml inside .docx file');
+  }
+  const decoder = new TextDecoder('utf-8');
+  const parser = new DOMParser();
+
+  const relsMap = {};
+  if (entries['word/_rels/document.xml.rels']) {
+    const relsDoc = parser.parseFromString(decoder.decode(entries['word/_rels/document.xml.rels']), 'application/xml');
+    relsDoc.querySelectorAll('Relationship').forEach(rel => {
+      const id = rel.getAttribute('Id');
+      const target = rel.getAttribute('Target');
+      if (id && target) relsMap[id] = target;
+    });
+  }
+
+  const docXml = parser.parseFromString(decoder.decode(entries['word/document.xml']), 'application/xml');
+  const body = docXml.getElementsByTagNameNS('*', 'body')[0];
+  if (!body) throw new Error('Invalid Word document structure');
+
+  let docVersion = '';
+  let docDate = '';
+  const allTextChunks = [];
+  const rawBlocks = []; // { type: 'para'|'table', ... }
+
+  for (const child of body.childNodes) {
+    if (child.nodeType !== 1) continue;
+    if (child.localName === 'p') {
+      const txt = extractParagraphTextWithLinks(child, relsMap);
+      if (!txt || /^TOC\s+\\/i.test(txt) || /PAGEREF\s+_Toc/i.test(txt)) continue;
+      const pStyleEl = child.getElementsByTagNameNS('*', 'pStyle')[0];
+      const styleVal = pStyleEl ? (pStyleEl.getAttribute('w:val') || pStyleEl.getAttribute('val') || '') : '';
+      const isHeading = /^Heading|Title|Subtitle/i.test(styleVal);
+      allTextChunks.push(txt);
+      const vm = txt.match(/^Version\s*[:：]\s*(.+)$/i);
+      if (vm && !docVersion) docVersion = 'v' + vm[1].trim().replace(/^v/i, '');
+      const dm = txt.match(/^Date\s*[:：]\s*(.+)$/i);
+      if (dm && !docDate) docDate = dm[1].trim();
+      rawBlocks.push({ type: 'para', text: txt, isHeading });
+    } else if (child.localName === 'tbl') {
+      const rows = [];
+      const trNodes = Array.from(child.childNodes).filter(n => n.nodeType === 1 && n.localName === 'tr');
+      trNodes.forEach(tr => {
+        const tcNodes = Array.from(tr.childNodes).filter(n => n.nodeType === 1 && n.localName === 'tc');
+        const cells = tcNodes.map(tc => {
+          const pLines = [];
+          Array.from(tc.childNodes).forEach(n => {
+            if (n.nodeType === 1 && n.localName === 'p') {
+              const line = extractParagraphTextWithLinks(n, relsMap);
+              if (line) pLines.push(line);
+            } else if (n.nodeType === 1 && n.localName === 'tbl') {
+              // Nested mount-point tables inside a cell
+              Array.from(n.getElementsByTagNameNS('*', 'tr')).forEach(ntr => {
+                const nCells = Array.from(ntr.getElementsByTagNameNS('*', 'tc')).map(ntc => ntc.textContent.trim()).filter(Boolean);
+                if (nCells.length) pLines.push(nCells.join(' → '));
+              });
+            }
+          });
+          return pLines.join('\n').trim();
+        });
+        if (cells.some(Boolean)) rows.push(cells);
+      });
+      if (!rows.length) continue;
+      const hdrJoined = rows[0].join(' ').toLowerCase();
+      allTextChunks.push(rows.map(r => r.join(' | ')).join('\n'));
+      // Extract latest version/date from Document History table and skip it from steps
+      if (hdrJoined.includes('version') && hdrJoined.includes('date') && (hdrJoined.includes('change') || hdrJoined.includes('modified'))) {
+        const lastRow = rows[rows.length - 1];
+        if (lastRow && lastRow[0]) docVersion = 'v' + lastRow[0].trim().replace(/^v/i, '');
+        if (lastRow && lastRow[1]) docDate = lastRow[1].trim();
+        continue;
+      }
+      rawBlocks.push({ type: 'table', rows });
+    }
+  }
+
+  // Fallback version/date detection from filename (e.g. v20260225 or _20261119)
+  const fnDateMatch = String(fileName || '').match(/(?:v|_)(20\d{6})/i);
+  const fnVer = fnDateMatch ? `v${fnDateMatch[1]}` : '';
+  const detectedVersion = [docVersion, docDate].filter(Boolean).join(' · ') || fnVer || 'Imported from .docx';
+
+  // Convert blocks into clean draft verification steps
+  const steps = [];
+  let currentStep = null;
+  let lastHeading = '';
+
+  const flushStep = () => {
+    if (!currentStep) return;
+    const detail = currentStep.details.join('\n').trim();
+    const cmds = extractCommandsAndUrlsFromText(currentStep.rawForCmd.join('\n'));
+    const exp = currentStep.expected.join(' / ').trim() || 'Verified OK';
+    if (currentStep.label || detail || cmds.length) {
+      steps.push({
+        label: currentStep.label || lastHeading || `Verification Step ${steps.length + 1}`,
+        detail: detail || currentStep.label,
+        cmd: cmds.join('\n'),
+        expected: exp
+      });
+    }
+    currentStep = null;
+  };
+
+  rawBlocks.forEach(blk => {
+    if (blk.type === 'table') {
+      flushStep();
+      const hdr = blk.rows[0].map(c => c.toLowerCase());
+      const startRow = (hdr.some(c => c.includes('hostname') || c.includes('application') || c.includes('health check') || c.includes('filesystem'))) ? 1 : 0;
+      for (let r = startRow; r < blk.rows.length; r++) {
+        const cols = blk.rows[r].filter(c => c !== '');
+        if (!cols.length) continue;
+        // Skip pure numeric index column in "1 | HOSTNAME | Tasks"
+        const trimmedCols = (/^\d+$/.test(cols[0]) && cols.length >= 2) ? cols.slice(1) : cols;
+        const label = trimmedCols[0] ? trimmedCols[0].split('\n')[0].slice(0, 110) : `Table Check ${r}`;
+        const bodyTxt = trimmedCols.slice(1).join('\n').trim() || trimmedCols[0];
+        const cmds = extractCommandsAndUrlsFromText(bodyTxt);
+        const expMatch = bodyTxt.match(/(?:expected(?:\s+result)?|check\s*point)\s*[:：]\s*(.+)/i);
+        steps.push({
+          label: lastHeading && !label.toLowerCase().includes(lastHeading.toLowerCase().slice(0, 12)) ? `${label} (${lastHeading.slice(0, 42)})` : label,
+          detail: bodyTxt,
+          cmd: cmds.join('\n'),
+          expected: expMatch ? expMatch[1].trim() : 'All checks & ports/services verified OK'
+        });
+      }
+      return;
+    }
+
+    const txt = blk.text;
+    if (/^(?:Health Check Guide|Document History|Tables? of Contents|Version\s*:|Date\s*:|Please follow the below)/i.test(txt)) {
+      return;
+    }
+    const expMatch = txt.match(/^(?:Expected(?:\s+result)?|Check\s*point)(?:\s*\([^)]*\))?\s*[:：]\s*(.*)$/i);
+    if (expMatch) {
+      if (!currentStep) currentStep = { label: lastHeading || 'Verification Step', details: [], rawForCmd: [], expected: [] };
+      if (expMatch[1].trim()) currentStep.expected.push(expMatch[1].trim());
+      return;
+    }
+
+    const hasUrlOrCmd = /https?:\/\/\S+|^(?:telnet|df\s+-h|sc\s+query|net\s+start|dir\s+[A-Z]:\\)/i.test(txt);
+    const looksLikeNewStepHeader =
+      blk.isHeading ||
+      (/^[A-Z0-9][A-Za-z0-9\s\-()/&.,]{2,72}$/.test(txt) && !hasUrlOrCmd && !/^(?:Input|Visit|Access|Login|Open|Click|Or shown|After input|Check )/i.test(txt)) ||
+      (/^(?:Website|Fund|WeChat|IIS|LOG|CS LOG|HR|Investment|OpenCms|Life21|Cheque21|SUN GL|Direct Web)\b/i.test(txt) && txt.includes(':'));
+
+    if (looksLikeNewStepHeader) {
+      flushStep();
+      const colonSplit = txt.match(/^([^:]{3,65}):\s*(https?:\/\/.+)$/i);
+      if (colonSplit) {
+        lastHeading = colonSplit[1].trim();
+        currentStep = { label: colonSplit[1].trim(), details: [txt], rawForCmd: [txt], expected: [] };
+      } else {
+        lastHeading = txt.slice(0, 90);
+        currentStep = { label: txt.slice(0, 90), details: [], rawForCmd: [txt], expected: [] };
+      }
+    } else {
+      if (!currentStep) {
+        currentStep = { label: lastHeading || txt.slice(0, 72), details: [], rawForCmd: [], expected: [] };
+      }
+      currentStep.details.push(txt);
+      currentStep.rawForCmd.push(txt);
+    }
+  });
+  flushStep();
+
+  // Extract embedded screenshots from word/media/*
+  const images = [];
+  Object.keys(entries)
+    .filter(k => k.startsWith('word/media/'))
+    .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+    .forEach(mediaPath => {
+      const ext = mediaPath.split('.').pop().toLowerCase();
+      const mimeMap = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', bmp: 'image/bmp' };
+      const u8 = entries[mediaPath];
+      const blob = new Blob([u8], { type: mimeMap[ext] || 'image/png' });
+      images.push({
+        name: mediaPath.split('/').pop(),
+        url: URL.createObjectURL(blob),
+        sizeBytes: u8.byteLength
+      });
+    });
+
+  const fullText = allTextChunks.join('\n');
+  const detectedHosts = extractHostsFromText(fullText);
+  const cleanTitle = String(fileName || '').replace(/\.docx$/i, '').replace(/[_]+/g, ' ').trim();
+
+  return {
+    sourceDoc: fileName,
+    sourceVersion: detectedVersion,
+    suggestedTitle: cleanTitle,
+    detectedHosts,
+    steps: steps.length ? steps : [{ label: cleanTitle || 'Health Check Verification', detail: fullText.slice(0, 1200), cmd: extractCommandsAndUrlsFromText(fullText).join('\n'), expected: 'Verified OK' }],
+    images
+  };
+}
+
+/* SOP Editor Attachment Staging + Embedded Screenshot Lightbox */
+let _pendingSopDocUpload = null;   // { fileName, arrayBuffer, sizeBytes }
+let _pendingSopDocRemove = false;
+let _sopDocxMediaList = [];        // [{ name, url, sizeBytes }]
+let _sopLightboxIdx = 0;
+
+function clearSopDocxMediaUrls() {
+  _sopDocxMediaList.forEach(img => { try { URL.revokeObjectURL(img.url); } catch (e) {} });
+  _sopDocxMediaList = [];
+  const wrap = document.getElementById('sopDocxMediaWrap');
+  const grid = document.getElementById('sopDocxMediaGrid');
+  if (wrap) wrap.classList.remove('visible');
+  if (grid) grid.innerHTML = '';
+}
+
+function renderSopDocxMediaStrip() {
+  const wrap = document.getElementById('sopDocxMediaWrap');
+  const grid = document.getElementById('sopDocxMediaGrid');
+  const title = document.getElementById('sopDocxMediaTitle');
+  const toggleBtn = document.getElementById('sopDocxMediaToggleBtn');
+  if (!wrap || !grid) return;
+  if (!_sopDocxMediaList.length) {
+    wrap.classList.remove('visible');
+    grid.innerHTML = '';
+    return;
+  }
+  wrap.classList.add('visible');
+  grid.style.display = 'flex';
+  if (toggleBtn) toggleBtn.textContent = 'Hide';
+  if (title) title.textContent = `🖼️ ${_sopDocxMediaList.length} Embedded Screenshot${_sopDocxMediaList.length > 1 ? 's' : ''} Found in .docx (Click any image to zoom)`;
+  grid.innerHTML = _sopDocxMediaList.map((img, idx) => `
+    <div class="sop-docx-thumb" onclick="openSopImageLightbox(${idx})" title="Click to zoom ${escapeHtml(img.name)}">
+      <img src="${img.url}" alt="${escapeHtml(img.name)}" />
+      <span>#${idx + 1} · ${escapeHtml(img.name)}</span>
+    </div>
+  `).join('');
+}
+
+function toggleSopDocxMediaGrid() {
+  const grid = document.getElementById('sopDocxMediaGrid');
+  const btn = document.getElementById('sopDocxMediaToggleBtn');
+  if (!grid || !btn) return;
+  const hidden = grid.style.display === 'none';
+  grid.style.display = hidden ? 'flex' : 'none';
+  btn.textContent = hidden ? 'Hide' : 'Show';
+}
+
+function openSopImageLightbox(idx) {
+  if (!_sopDocxMediaList.length) return;
+  _sopLightboxIdx = Math.max(0, Math.min(_sopDocxMediaList.length - 1, idx));
+  const item = _sopDocxMediaList[_sopLightboxIdx];
+  document.getElementById('sopLightboxImg').src = item.url;
+  document.getElementById('sopLightboxCaption').textContent = `Screenshot ${_sopLightboxIdx + 1} / ${_sopDocxMediaList.length} — ${item.name} (${formatFileSizeKB(item.sizeBytes)})`;
+  document.getElementById('sopImageLightbox').classList.add('open');
+}
+
+function stepSopLightbox(delta) {
+  if (!_sopDocxMediaList.length) return;
+  const next = (_sopLightboxIdx + delta + _sopDocxMediaList.length) % _sopDocxMediaList.length;
+  openSopImageLightbox(next);
+}
+
+function closeSopImageLightbox() {
+  const lb = document.getElementById('sopImageLightbox');
+  if (lb) lb.classList.remove('open');
+}
+
+function renderSopEditorAttachBox(code) {
+  const statusEl = document.getElementById('sopEditAttachStatus');
+  const actionsEl = document.getElementById('sopEditAttachActions');
+  if (!statusEl || !actionsEl) return;
+
+  if (_pendingSopDocUpload) {
+    const okSize = _pendingSopDocUpload.sizeBytes <= SOP_DOC_MAX_BYTES;
+    statusEl.innerHTML = okSize
+      ? `<span style="color:#0284C7;font-weight:700;">📎 Ready to upload on Save:</span> ${escapeHtml(_pendingSopDocUpload.fileName)} (${formatFileSizeKB(_pendingSopDocUpload.sizeBytes)})`
+      : `<span style="color:#DC2626;font-weight:700;">⚠️ Too large for Firebase (${formatFileSizeKB(_pendingSopDocUpload.sizeBytes)} > 5 MB):</span> paste SharePoint/OneDrive URL above instead.`;
+    actionsEl.innerHTML = `<button type="button" class="btn btn-toggle" style="height:24px;padding:0 8px;font-size:0.7rem;" onclick="cancelPendingSopDocUpload()">✕ Clear Staged File</button>`;
+    return;
+  }
+
+  const existing = (!_pendingSopDocRemove && code) ? getSopAttachmentMeta(code) : null;
+  if (existing) {
+    statusEl.innerHTML = `<span style="color:#10B981;font-weight:700;">✅ Attached (${existing.storage === 'firebase' ? 'Private Firebase' : 'Local Browser'}):</span> ${escapeHtml(existing.fileName)} (${formatFileSizeKB(existing.sizeBytes)} · ${escapeHtml(existing.uploadedAt || '')})`;
+    actionsEl.innerHTML = `
+      <button type="button" class="btn btn-toggle" style="height:24px;padding:0 8px;font-size:0.7rem;" onclick="downloadSopDocAttachment('${escapeHtml(code)}')">⬇ Download</button>
+      <button type="button" class="btn btn-toggle" style="height:24px;padding:0 8px;font-size:0.7rem;color:#DC2626;" onclick="stageRemoveSopDocAttachment()">🗑️ Remove</button>
+    `;
+  } else {
+    statusEl.innerHTML = _pendingSopDocRemove
+      ? `<span style="color:#D97706;">Attachment will be removed when you click Save SOP.</span>`
+      : `<span style="color:var(--text-muted);">No .docx file attached yet. Use <strong>Import &amp; Parse .docx</strong> or <strong>Attach .docx Only</strong> above.</span>`;
+    actionsEl.innerHTML = '';
+  }
+}
+
+function cancelPendingSopDocUpload() {
+  _pendingSopDocUpload = null;
+  renderSopEditorAttachBox(document.getElementById('sopEditCode').value.trim().toUpperCase());
+}
+
+function stageRemoveSopDocAttachment() {
+  _pendingSopDocUpload = null;
+  _pendingSopDocRemove = true;
+  renderSopEditorAttachBox(document.getElementById('sopEditCode').value.trim().toUpperCase());
+}
+
+async function handleSopDocxImport(event, parseSteps) {
+  const file = event.target.files && event.target.files[0];
+  event.target.value = '';
+  if (!file) return;
+  if (!/\.docx$/i.test(file.name)) {
+    showToast('⚠️ Please select a valid .docx Word document');
+    return;
+  }
+
+  const statusBox = document.getElementById('sopDocxImportStatus');
+  if (statusBox) {
+    statusBox.style.display = 'block';
+    statusBox.textContent = `⏳ Reading ${file.name} (${formatFileSizeKB(file.size)}) locally in browser...`;
+  }
+
+  try {
+    const arrayBuffer = await file.arrayBuffer();
+    _pendingSopDocUpload = { fileName: file.name, arrayBuffer, sizeBytes: arrayBuffer.byteLength };
+    _pendingSopDocRemove = false;
+
+    const srcDocInp = document.getElementById('sopEditSourceDoc');
+    if (srcDocInp) srcDocInp.value = file.name;
+
+    if (parseSteps) {
+      clearSopDocxMediaUrls();
+      const parsed = await parseDocxHealthCheck(file.name, arrayBuffer);
+      _sopDocxMediaList = parsed.images || [];
+      renderSopDocxMediaStrip();
+
+      const verInp = document.getElementById('sopEditSourceVer');
+      if (verInp && parsed.sourceVersion) verInp.value = parsed.sourceVersion;
+
+      const titleInp = document.getElementById('sopEditTitle');
+      if (titleInp && !titleInp.value.trim()) titleInp.value = parsed.suggestedTitle;
+
+      const codeInp = document.getElementById('sopEditCode');
+      if (codeInp && !codeInp.disabled && !codeInp.value.trim()) {
+        const autoCode = 'HC-' + parsed.suggestedTitle.toUpperCase().replace(/[^A-Z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 16);
+        codeInp.value = autoCode;
+      }
+
+      if (parsed.detectedHosts.length) {
+        const hostsInp = document.getElementById('sopEditHosts');
+        const curHosts = hostsInp.value.split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
+        const mergedHosts = [...new Set([...curHosts, ...parsed.detectedHosts])];
+        hostsInp.value = mergedHosts.join(', ');
+      }
+
+      const container = document.getElementById('sopEditStepsContainer');
+      container.innerHTML = '';
+      parsed.steps.forEach(st => addSopEditorStepRow(st));
+
+      if (statusBox) {
+        statusBox.innerHTML = `✅ Parsed <strong>${escapeHtml(file.name)}</strong>: extracted <strong>${parsed.steps.length} step(s)</strong>${parsed.detectedHosts.length ? `, <strong>${parsed.detectedHosts.length} host(s)</strong>` : ''}${_sopDocxMediaList.length ? `, and <strong>${_sopDocxMediaList.length} screenshot(s)</strong>` : ''}. Review below, then click <strong>💾 Save SOP</strong>.`;
+      }
+      showToast(`📄 Parsed ${parsed.steps.length} steps from ${file.name}`);
+    } else {
+      if (statusBox) {
+        statusBox.innerHTML = `📎 Staged <strong>${escapeHtml(file.name)}</strong> (${formatFileSizeKB(file.size)}) for attachment — existing steps kept untouched. Click <strong>💾 Save SOP</strong> to upload.`;
+      }
+      showToast(`📎 Staged ${file.name} for attachment`);
+    }
+
+    renderSopEditorAttachBox(document.getElementById('sopEditCode').value.trim().toUpperCase());
+  } catch (err) {
+    if (statusBox) {
+      statusBox.textContent = '⚠️ Could not parse .docx: ' + err.message;
+    }
+    showToast('⚠️ .docx import error: ' + err.message);
+  }
+}
+
+/* SOP Library JSON Backup & Restore */
+function exportSopsJson() {
+  const payload = {
+    format: 'tlic-patching-sops-v1',
+    exportedAt: new Date().toISOString(),
+    sopSettings: {
+      docBaseUrl: ensureSopSettings().docBaseUrl || ''
+    },
+    customSops: appState.customSops || {}
+  };
+  const jsonStr = JSON.stringify(payload, null, 2);
+  const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `Health_Check_SOPs_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+  const cnt = Object.keys(payload.customSops).length;
+  showToast(`⬇ Exported SOP backup (${cnt} custom SOP${cnt === 1 ? '' : 's'} & folder settings)`);
+}
+
+function handleImportSopsJson(event) {
+  const file = event.target.files && event.target.files[0];
+  event.target.value = '';
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(String(reader.result || '{}'));
+      const incomingSops = (parsed && typeof parsed.customSops === 'object' && parsed.customSops) ? parsed.customSops : null;
+      const incomingBaseUrl = parsed && parsed.sopSettings && typeof parsed.sopSettings.docBaseUrl === 'string'
+        ? parsed.sopSettings.docBaseUrl.trim()
+        : null;
+      if (!incomingSops && incomingBaseUrl === null) {
+        throw new Error('JSON file does not contain valid SOP backup data');
+      }
+      const codes = incomingSops ? Object.keys(incomingSops) : [];
+      showCustomConfirm(
+        'Import SOP Library Backup',
+        `Merge ${codes.length} SOP procedure(s)${incomingBaseUrl ? ' and Global Folder URL' : ''} from "${file.name}" into your workspace? Existing SOPs with matching codes will be updated.`,
+        '📂 Import & Merge',
+        '#0284C7',
+        () => {
+          if (!appState.customSops) appState.customSops = {};
+          if (incomingSops) {
+            Object.entries(incomingSops).forEach(([k, v]) => {
+              if (k && v && (v === '__DELETED__' || (typeof v === 'object' && Array.isArray(v.steps)))) {
+                appState.customSops[k] = v;
+              }
+            });
+          }
+          if (incomingBaseUrl !== null) {
+            ensureSopSettings().docBaseUrl = incomingBaseUrl;
+          }
+          saveState();
+          addAuditEntry(`Imported ${codes.length} SOP procedure(s) from ${file.name}`);
+          renderTable();
+          if (document.getElementById('hcDrawer').classList.contains('open')) {
+            const srv = _activeHcServerId ? appState.servers.find(s => s.id === _activeHcServerId) : null;
+            renderHcDrawerContent(srv, getActiveHcTabsList(srv));
+          }
+          showToast(`✅ Imported ${codes.length} SOP procedure(s) from ${file.name}`);
+        }
+      );
+    } catch (err) {
+      showToast('⚠️ Invalid SOP JSON file: ' + err.message);
+    }
+  };
+  reader.readAsText(file);
+}
+
 /* In-App SOP Editor (Synced to Firebase & LocalStorage) */
 let _editingSopOrigCode = null;
 let _sopEditorInitialSnapshot = '';
@@ -7402,15 +8571,27 @@ function getSopEditorFormSnapshot() {
     code: document.getElementById('sopEditCode')?.value || '',
     system: document.getElementById('sopEditSystem')?.value || '',
     title: document.getElementById('sopEditTitle')?.value || '',
+    sourceDoc: document.getElementById('sopEditSourceDoc')?.value || '',
+    sourceVer: document.getElementById('sopEditSourceVer')?.value || '',
+    sourceUrl: document.getElementById('sopEditSourceUrl')?.value || '',
     hosts: document.getElementById('sopEditHosts')?.value || '',
     keywords: document.getElementById('sopEditKeywords')?.value || '',
     summary: document.getElementById('sopEditSummary')?.value || '',
+    pendingFile: _pendingSopDocUpload ? _pendingSopDocUpload.fileName : '',
+    pendingRemove: _pendingSopDocRemove,
     steps
   });
 }
 
 function openSopEditorModal(code) {
   _editingSopOrigCode = code || null;
+  _pendingSopDocUpload = null;
+  _pendingSopDocRemove = false;
+  clearSopDocxMediaUrls();
+
+  const statusBox = document.getElementById('sopDocxImportStatus');
+  if (statusBox) { statusBox.style.display = 'none'; statusBox.textContent = ''; }
+
   const allSops = getAllSopProcedures();
   const proc = code ? allSops.find(p => p.code === code) : null;
   const isBuiltIn = code ? HEALTH_CHECK_SOP_CATALOG.some(p => p.code === code) : false;
@@ -7420,9 +8601,14 @@ function openSopEditorModal(code) {
   document.getElementById('sopEditCode').disabled = !!isBuiltIn;
   document.getElementById('sopEditSystem').value = proc ? proc.system : '';
   document.getElementById('sopEditTitle').value = proc ? proc.title : '';
+  document.getElementById('sopEditSourceDoc').value = proc ? (proc.sourceDoc || '') : '';
+  document.getElementById('sopEditSourceVer').value = proc ? (proc.sourceVersion || '') : '';
+  document.getElementById('sopEditSourceUrl').value = proc ? (proc.sourceUrl || '') : '';
   document.getElementById('sopEditHosts').value = proc ? (proc.hosts || []).join(', ') : '';
   document.getElementById('sopEditKeywords').value = proc ? (proc.keywords || []).join(', ') : '';
   document.getElementById('sopEditSummary').value = proc ? proc.summary : '';
+
+  renderSopEditorAttachBox(proc ? proc.code : '');
 
   const delBtn = document.getElementById('sopEditDeleteBtn');
   if (proc && proc._isCustom) {
@@ -7460,6 +8646,9 @@ function closeSopEditorModal() {
   document.getElementById('sopEditorModal').classList.remove('open');
   _editingSopOrigCode = null;
   _sopEditorInitialSnapshot = '';
+  _pendingSopDocUpload = null;
+  _pendingSopDocRemove = false;
+  clearSopDocxMediaUrls();
 }
 
 function renumberSopEditorSteps() {
@@ -7508,12 +8697,19 @@ function addSopEditorStepRow(st = {}) {
   renumberSopEditorSteps();
 }
 
-function saveSopFromEditor() {
+async function saveSopFromEditor() {
   const code = document.getElementById('sopEditCode').value.trim().toUpperCase().replace(/\s+/g, '-');
   const title = document.getElementById('sopEditTitle').value.trim();
   const system = document.getElementById('sopEditSystem').value.trim();
+  const sourceDoc = document.getElementById('sopEditSourceDoc').value.trim();
+  const sourceVersion = document.getElementById('sopEditSourceVer').value.trim();
+  const sourceUrl = document.getElementById('sopEditSourceUrl').value.trim();
   if (!code || !title) {
     showToast('⚠️ SOP Code and Procedure Title are required');
+    return;
+  }
+  if (sourceUrl && !/^https?:\/\//i.test(sourceUrl)) {
+    showToast('⚠️ SharePoint / OneDrive link must start with https:// or http://');
     return;
   }
   const hosts = document.getElementById('sopEditHosts').value.split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
@@ -7536,20 +8732,48 @@ function saveSopFromEditor() {
     return;
   }
 
-  if (!appState.customSops) appState.customSops = {};
-  if (_editingSopOrigCode && _editingSopOrigCode !== code && !HEALTH_CHECK_SOP_CATALOG.some(p => p.code === _editingSopOrigCode)) {
-    delete appState.customSops[_editingSopOrigCode];
+  const saveBtn = document.getElementById('sopEditSaveBtn');
+  const origSaveTxt = saveBtn ? saveBtn.textContent : '💾 Save SOP';
+  if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = '⏳ Saving...'; }
+
+  try {
+    if (_pendingSopDocUpload && _pendingSopDocUpload.sizeBytes <= SOP_DOC_MAX_BYTES) {
+      await persistSopDocAttachment(code, _pendingSopDocUpload.fileName, _pendingSopDocUpload.arrayBuffer);
+    } else if (_pendingSopDocRemove) {
+      await deletePersistedSopDocAttachment(code);
+    }
+
+    if (!appState.customSops) appState.customSops = {};
+    if (_editingSopOrigCode && _editingSopOrigCode !== code && !HEALTH_CHECK_SOP_CATALOG.some(p => p.code === _editingSopOrigCode)) {
+      delete appState.customSops[_editingSopOrigCode];
+    }
+    appState.customSops[code] = {
+      code,
+      title,
+      system: system || 'Custom System',
+      sourceDoc,
+      sourceVersion,
+      sourceUrl,
+      updatedAt: new Date().toISOString().slice(0, 10),
+      hosts,
+      keywords,
+      summary,
+      steps
+    };
+    saveState();
+    addAuditEntry(`Saved Health Check SOP [${code}] ${title}${sourceDoc ? ' (' + sourceDoc + ')' : ''}`);
+    closeSopEditorModal();
+    _activeHcCode = code;
+    renderTable();
+    if (document.getElementById('hcDrawer').classList.contains('open')) {
+      switchActiveHcTab(code);
+    }
+    showToast(`💾 Saved SOP [${code}]`);
+  } catch (err) {
+    showToast('⚠️ Save failed: ' + err.message);
+  } finally {
+    if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = origSaveTxt; }
   }
-  appState.customSops[code] = { code, title, system: system || 'Custom System', hosts, keywords, summary, steps };
-  saveState();
-  addAuditEntry(`Saved Health Check SOP [${code}] ${title}`);
-  closeSopEditorModal();
-  _activeHcCode = code;
-  renderTable();
-  if (document.getElementById('hcDrawer').classList.contains('open')) {
-    switchActiveHcTab(code);
-  }
-  showToast(`💾 Saved SOP [${code}]`);
 }
 
 function deleteCustomSop() {
