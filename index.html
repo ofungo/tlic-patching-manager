@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Windows Server Patching Schedule Manager (v5.39)</title>
+<title>Windows Server Patching Schedule Manager (v5.40)</title>
 <style>
   :root {
     --bg: #F1F5F9;
@@ -457,6 +457,20 @@
     background: #18212F;
     color: #64748B;
     border-color: #2D3B50;
+  }
+  body.dark-mode .week-batch-card.is-weekday {
+    border-color: #14B8A6;
+    box-shadow: inset 3px 0 0 #14B8A6;
+  }
+  body.dark-mode .wb-wd-pill {
+    background: #134E4A;
+    color: #5EEAD4;
+    border-color: #14B8A6;
+  }
+  body.dark-mode .tag-weekday {
+    background: #134E4A;
+    color: #5EEAD4;
+    border-color: #14B8A6;
   }
   body.dark-mode .kb-add-micro-btn {
     background: #243044;
@@ -2415,6 +2429,41 @@
     margin-left: 3px;
   }
   .week-batch-card.active .wb-next-pill { background: #38BDF8; color: #0F172A; }
+  .week-batch-card.is-weekday {
+    border-color: #0D9488;
+    box-shadow: inset 3px 0 0 #0D9488;
+  }
+  .wb-wd-pill {
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.56rem;
+    font-weight: 800;
+    background: #CCFBF1;
+    color: #0F766E;
+    border: 1px solid #5EEAD4;
+    padding: 0 4px;
+    border-radius: 3px;
+    letter-spacing: 0.3px;
+    margin-left: 3px;
+  }
+  .week-batch-card.active .wb-wd-pill {
+    background: #5EEAD4;
+    color: #0F172A;
+    border-color: #99F6E4;
+  }
+  .tag-weekday {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    background: #CCFBF1;
+    color: #0F766E;
+    border: 1px solid #5EEAD4;
+    border-radius: 999px;
+    padding: 1px 6px;
+    font-size: 0.61rem;
+    font-weight: 800;
+    letter-spacing: 0.25px;
+  }
   .banner-collapse-toggle {
     cursor: pointer;
     display: inline-flex;
@@ -2670,7 +2719,7 @@
   <div class="header-left-group">
     <div class="title-glass-card" title="Windows Server Patching Schedule Manager — TLIC Patch Ops">
       <h1>🛡️ Windows Server Patching Schedule Manager</h1>
-      <span class="ver-pill">v5.39</span>
+      <span class="ver-pill">v5.40</span>
     </div>
     <button type="button" class="btn btn-live-pill" id="syncStatusBtn" onclick="openSyncModal()" title="Configure or inspect Firebase Real-Time Sync">
       <span id="syncDot" class="live-dot-pulse" style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#10B981;"></span>
@@ -3703,8 +3752,14 @@ function pickBestShiftWeek(eng, enriched, uniqueWeeks) {
     if (!wkMine.length) continue;
     const hasActionable = wkMine.some(s => s.status !== 'Patched' && s.status !== 'Skipped');
     const sample = wkMine[0];
-    const { sun } = getWeekendDatesFromISO(sample.isoYear, sample.isoWeek);
-    if (hasActionable && (sun.getTime() + 86400000) >= nowUtc) return wk;
+    let endCheckMs = 0;
+    if (sample.isWeekdayBatch) {
+      endCheckMs = Math.max(...wkMine.map(x => x.startDateUtcMs || 0)) + 86400000;
+    } else {
+      const { sun } = getWeekendDatesFromISO(sample.isoYear, sample.isoWeek);
+      endCheckMs = sun.getTime() + 86400000;
+    }
+    if (hasActionable && endCheckMs >= nowUtc) return wk;
   }
   // 4. Any week with actionable servers for this engineer
   const anyAct = enriched.find(s => s.by === eng && s.status !== 'Patched' && s.status !== 'Skipped');
@@ -4401,6 +4456,33 @@ function extractTimeTokens(str) {
   return tokens;
 }
 
+const DAY_NAMES_FULL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const DAY_NAMES_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+/* 7-Day ISO Week Offset relative to Saturday 00:00 (Mon=-7200, Tue=-5760, Wed=-4320, Thu=-2880, Fri=-1440, Sat=0, Sun=1440; Next Mon=+2880 for overnight weekend rollover) */
+function dowToIsoWeekOffset(dow) {
+  if (dow === 1) return -7200;
+  if (dow === 2) return -5760;
+  if (dow === 3) return -4320;
+  if (dow === 4) return -2880;
+  if (dow === 5) return -1440;
+  if (dow === 6) return 0;
+  if (dow === 0) return 1440;
+  return null;
+}
+
+function dayWordToIsoWeekOffset(word) {
+  const w = String(word || '').toLowerCase();
+  if (w.startsWith('mon')) return -7200;
+  if (w.startsWith('tue')) return -5760;
+  if (w.startsWith('wed')) return -4320;
+  if (w.startsWith('thu')) return -2880;
+  if (w.startsWith('fri')) return -1440;
+  if (w.startsWith('sat')) return 0;
+  if (w.startsWith('sun')) return 1440;
+  return null;
+}
+
 function detectDateDayOffset(str) {
   const clean = String(str || '').replace(/[–—]/g, '-');
   let year = null, monIdx = null, day1 = null;
@@ -4421,17 +4503,12 @@ function detectDateDayOffset(str) {
     }
   }
   if (year === null || monIdx < 0 || monIdx > 11 || day1 < 1 || day1 > 31) return null;
-  const dow = new Date(year, monIdx, day1).getDay(); // 0=Sun,1=Mon,...,5=Fri,6=Sat
-  if (dow === 5) return -1440;
-  if (dow === 6) return 0;
-  if (dow === 0) return 1440;
-  if (dow === 1) return 2880;
-  return null;
+  const dow = new Date(year, monIdx, day1).getDay();
+  return dowToIsoWeekOffset(dow);
 }
 
 function splitWeekendWindowSegments(str) {
   const rawLines = String(str || '').replace(/[–—]/g, '-').split(/\r?\n/);
-  // Rejoin soft-wrapped range lines like "Saturday 13:00 -\nSunday 03:00"
   const mergedLines = [];
   for (let i = 0; i < rawLines.length; i++) {
     const line = rawLines[i].trim();
@@ -4448,21 +4525,18 @@ function splitWeekendWindowSegments(str) {
 
   const rawSegments = [];
   mergedLines.forEach(line => {
-    // Split inline multi-window delimiters (; | , / & and or) without breaking dates like 14/11/2026
     const parts = line.split(
-      /\s*[;|]\s*|\s*,\s*|\s*\/\s*(?=(?:fri|sat|sun|mon|\d{1,2}[:.]\d{2}|\d{1,2}\s*(?:am|pm)))|\s+(?:&|and|or)\s+/i
+      /\s*[;|]\s*|\s*,\s*|\s*\/\s*(?=(?:mon|tue|wed|thu|fri|sat|sun|\d{1,2}[:.]\d{2}|\d{1,2}\s*(?:am|pm)))|\s+(?:&|and|or)\s+/i
     );
     parts.forEach(part => {
       const p = part.trim();
       if (!p) return;
       const normP = p.replace(/\b(\d{1,2})\.(\d{2})\b/g, '$1:$2');
       const toks = extractTimeTokens(normP);
-      // If one segment still contains >= 3 time tokens (e.g. "Saturday 13:00 - 18:59 Sunday 16:00 - 19:59"),
-      // split before any day name that appears after a completed time pair
       if (toks.length >= 3) {
         const subParts = [];
         let lastCut = 0;
-        const dayRx = /\b(?:fri(?:day)?|sat(?:urday)?|sun(?:day)?|mon(?:day)?)\b/gi;
+        const dayRx = /\b(?:mon(?:day)?|tue(?:s(?:day)?)?|wed(?:nesday)?|thu(?:r(?:s(?:day)?)?)?|fri(?:day)?|sat(?:urday)?|sun(?:day)?)\b/gi;
         let dm;
         while ((dm = dayRx.exec(normP)) !== null) {
           const timesBefore = toks.filter(t => t.index < dm.index && t.index >= lastCut).length;
@@ -4480,14 +4554,13 @@ function splitWeekendWindowSegments(str) {
     });
   });
 
-  // Merge leading day-only fragments (e.g. "Sunday" from "Sunday, 6 Dec 2026 16:00 - 19:59") into the next segment
   const segments = [];
   let pendingDayPrefix = '';
   for (let i = 0; i < rawSegments.length; i++) {
     const seg = rawSegments[i];
     const normSeg = seg.replace(/\b(\d{1,2})\.(\d{2})\b/g, '$1:$2');
     const hasTimes = extractTimeTokens(normSeg).length > 0;
-    const isDayOnlyFrag = !hasTimes && seg.length <= 24 && /\b(?:fri(?:day)?|sat(?:urday)?|sun(?:day)?|mon(?:day)?)\b/i.test(seg);
+    const isDayOnlyFrag = !hasTimes && seg.length <= 24 && /\b(?:mon(?:day)?|tue(?:s(?:day)?)?|wed(?:nesday)?|thu(?:r(?:s(?:day)?)?)?|fri(?:day)?|sat(?:urday)?|sun(?:day)?)\b/i.test(seg);
     if (isDayOnlyFrag) {
       pendingDayPrefix = pendingDayPrefix ? `${pendingDayPrefix} ${seg}` : seg;
     } else {
@@ -4498,7 +4571,7 @@ function splitWeekendWindowSegments(str) {
   return segments;
 }
 
-/* Continuous Weekend Minute Span (Friday 00:00 = -1440, Saturday 00:00 = 0, Sunday 00:00 = 1440, Monday 00:00 = 2880) */
+/* Unified 7-Day Minute Span (Mon=-7200..Fri=-1440, Sat=0, Sun=1440, Next-Mon=+2880 for overnight weekend) */
 function parseSingleWeekendSpan(segmentStr, fallbackDayOffset = null) {
   const s = String(segmentStr || '')
     .toLowerCase()
@@ -4508,12 +4581,11 @@ function parseSingleWeekendSpan(segmentStr, fallbackDayOffset = null) {
   if (times.length === 0) return null;
 
   const dayMatches = [];
-  const dayRx = /\b(fri(?:day)?|sat(?:urday)?|sun(?:day)?|mon(?:day)?)\b/gi;
+  const dayRx = /\b(mon(?:day)?|tue(?:s(?:day)?)?|wed(?:nesday)?|thu(?:r(?:s(?:day)?)?)?|fri(?:day)?|sat(?:urday)?|sun(?:day)?)\b/gi;
   let dm;
   while ((dm = dayRx.exec(s)) !== null) {
-    const w = dm[1].toLowerCase();
-    const offset = w.startsWith('fri') ? -1440 : (w.startsWith('sat') ? 0 : (w.startsWith('sun') ? 1440 : 2880));
-    dayMatches.push({ offset, index: dm.index });
+    const offset = dayWordToIsoWeekOffset(dm[1]);
+    if (offset !== null) dayMatches.push({ offset, index: dm.index });
   }
 
   const t1 = times[0];
@@ -4545,7 +4617,7 @@ function parseSingleWeekendSpan(segmentStr, fallbackDayOffset = null) {
     hasFri: sOff === -1440 || eOff === -1440,
     hasSat: sOff === 0 || eOff === 0,
     hasSun: sOff === 1440 || eOff === 1440,
-    hasMon: sOff === 2880 || eOff === 2880
+    hasMon: sOff === -7200 || eOff === -7200 || sOff === 2880 || eOff === 2880
   });
 
   if (times.length === 1) {
@@ -4565,7 +4637,11 @@ function parseSingleWeekendSpan(segmentStr, fallbackDayOffset = null) {
   let endOffset = startOffset;
   const daysBetween = dayMatches.filter(d => d.index > t1.index && d.index < t2.index);
   if (daysBetween.length > 0) {
-    const candEnd = daysBetween[daysBetween.length - 1].offset;
+    let candEnd = daysBetween[daysBetween.length - 1].offset;
+    if (candEnd < startOffset) {
+      // Cross-week rollover (e.g. Saturday 13:00 - Monday 08:30 -> -7200 + 10080 = +2880)
+      candEnd += 10080;
+    }
     if (candEnd >= startOffset) endOffset = candEnd;
   }
   if (endOffset === startOffset && (t2.hr * 60 + t2.min) <= (t1.hr * 60 + t1.min)) {
@@ -4603,52 +4679,93 @@ function parseWeekendSpanMinutes(str) {
   return spans.length > 0 ? spans[0] : null;
 }
 
+function formatDateSpanLabel(minUtcMs, maxUtcMs) {
+  const d1 = new Date(minUtcMs);
+  const d2 = new Date(maxUtcMs);
+  const day1 = String(d1.getUTCDate()).padStart(2, '0');
+  const mon1 = MONTH_NAMES[d1.getUTCMonth()];
+  const yr1 = d1.getUTCFullYear();
+  if (minUtcMs === maxUtcMs) {
+    return `${DAY_NAMES_SHORT[d1.getUTCDay()]} ${day1} ${mon1} ${yr1}`;
+  }
+  const day2 = String(d2.getUTCDate()).padStart(2, '0');
+  const mon2 = MONTH_NAMES[d2.getUTCMonth()];
+  const yr2 = d2.getUTCFullYear();
+  if (mon1 === mon2 && yr1 === yr2) return `${day1}-${day2} ${mon1} ${yr1}`;
+  return `${day1} ${mon1}-${day2} ${mon2} ${yr2}`;
+}
+
 const _twMetaCache = new Map();
 function buildWeekMetaResult(year, monIdx, day1, rawStr) {
   const dt = new Date(year, monIdx, day1);
+  const dow = dt.getDay(); // 0=Sun, 1=Mon, ..., 5=Fri, 6=Sat
   const { isoYear, isoWeek } = getISOWeekInfo(dt);
   const wkPad = String(isoWeek).padStart(2, '0');
-  const rangeStr = formatWeekendRange(isoYear, isoWeek);
   const spans = parseWeekendSpans(rawStr);
   const { sat } = getWeekendDatesFromISO(isoYear, isoWeek);
-  const firstSpan = spans.length > 0 ? spans[0] : null;
-  const startOffsetMins = firstSpan ? Math.min(...spans.map(sp => sp.startMin)) : 0;
-  const startEpoch = sat.getTime() + startOffsetMins * 60000;
 
-  // Accurate local-time start/end timestamps for live "time to patch" highlighting (supports multi-window entries)
+  // Classify Option A batch type: Mon-Thu are always Weekday; Fri is Weekday unless crossing into Sat/Sun; Sat/Sun are Weekend
+  const friCrossesWeekend = (dow === 5) && spans.some(sp => sp.endOffset >= 0);
+  const isWeekdayBatch = (dow >= 1 && dow <= 4) || (dow === 5 && !friCrossesWeekend);
+
+  const satY = sat.getUTCFullYear(), satM = sat.getUTCMonth(), satD = sat.getUTCDate();
+  const baseDateUtcMs = Date.UTC(year, monIdx, day1);
+  const baseDayOffset = dowToIsoWeekOffset(dow);
+
+  // Exact startEpoch & localStartMs/localEndMs anchored accurately to calendar date + ISO week
   const localWindows = [];
   let localStartMs = null;
   let localEndMs = null;
-  const satY = sat.getUTCFullYear(), satM = sat.getUTCMonth(), satD = sat.getUTCDate();
+  let minStartEpoch = null;
 
-  spans.forEach(sp => {
-    let wStartMs, wEndMs;
-    if (sp.hasExplicitDay) {
-      const startDayShift = Math.floor(sp.startMin / 1440);
+  if (spans.length > 0) {
+    spans.forEach(sp => {
+      const startDayShiftFromSat = Math.floor(sp.startMin / 1440);
       const startTod = ((sp.startMin % 1440) + 1440) % 1440;
-      const startLocal = new Date(satY, satM, satD + startDayShift, Math.floor(startTod / 60), startTod % 60, 0, 0);
       const durationMins = Math.max(30, sp.endMin - sp.startMin);
-      wStartMs = startLocal.getTime();
-      wEndMs = wStartMs + durationMins * 60000;
-    } else {
-      const startTod = ((sp.startMin % 1440) + 1440) % 1440;
-      const startLocal = new Date(year, monIdx, day1, Math.floor(startTod / 60), startTod % 60, 0, 0);
-      const durationMins = Math.max(30, sp.endMin - sp.startMin);
-      wStartMs = startLocal.getTime();
-      wEndMs = wStartMs + durationMins * 60000;
-    }
-    localWindows.push({ startMs: wStartMs, endMs: wEndMs });
-    if (localStartMs === null || wStartMs < localStartMs) localStartMs = wStartMs;
-    if (localEndMs === null || wEndMs > localEndMs) localEndMs = wEndMs;
-  });
+      let startLocal, startUtcMs;
+      if (isWeekdayBatch) {
+        // Anchor directly to exact calendar date (e.g. Mon 21 Dec 2026)
+        const extraDayDelta = (sp.hasExplicitDay && baseDayOffset !== null)
+          ? Math.round((sp.startOffset - baseDayOffset) / 1440)
+          : 0;
+        startLocal = new Date(year, monIdx, day1 + extraDayDelta, Math.floor(startTod / 60), startTod % 60, 0, 0);
+        startUtcMs = Date.UTC(year, monIdx, day1 + extraDayDelta, Math.floor(startTod / 60), startTod % 60, 0, 0);
+      } else if (sp.hasExplicitDay) {
+        startLocal = new Date(satY, satM, satD + startDayShiftFromSat, Math.floor(startTod / 60), startTod % 60, 0, 0);
+        startUtcMs = sat.getTime() + sp.startMin * 60000;
+      } else {
+        startLocal = new Date(year, monIdx, day1, Math.floor(startTod / 60), startTod % 60, 0, 0);
+        startUtcMs = Date.UTC(year, monIdx, day1, Math.floor(startTod / 60), startTod % 60, 0, 0);
+      }
+      const wStartMs = startLocal.getTime();
+      const wEndMs = wStartMs + durationMins * 60000;
+      localWindows.push({ startMs: wStartMs, endMs: wEndMs });
+      if (localStartMs === null || wStartMs < localStartMs) localStartMs = wStartMs;
+      if (localEndMs === null || wEndMs > localEndMs) localEndMs = wEndMs;
+      if (minStartEpoch === null || startUtcMs < minStartEpoch) minStartEpoch = startUtcMs;
+    });
+  } else {
+    minStartEpoch = baseDateUtcMs;
+  }
+
+  const rangeStr = isWeekdayBatch
+    ? formatDateSpanLabel(baseDateUtcMs, baseDateUtcMs)
+    : formatWeekendRange(isoYear, isoWeek);
+  const weekKey = isWeekdayBatch ? `${isoYear}-W${wkPad}-1WD` : `${isoYear}-W${wkPad}-2WE`;
+  const shortWeek = isWeekdayBatch ? `W${wkPad}·WD` : `W${wkPad}`;
+  const weekLabel = isWeekdayBatch ? `Week ${wkPad} Weekday (${rangeStr})` : `Week ${wkPad} (${rangeStr})`;
 
   return {
-    weekKey: `${isoYear}-W${wkPad}`,
+    weekKey,
     isoYear,
     isoWeek,
-    shortWeek: `W${wkPad}`,
-    weekLabel: `Week ${wkPad} (${rangeStr})`,
-    startEpoch,
+    isWeekdayBatch,
+    startDateUtcMs: baseDateUtcMs,
+    startDayShort: DAY_NAMES_SHORT[dow],
+    shortWeek,
+    weekLabel,
+    startEpoch: minStartEpoch !== null ? minStartEpoch : baseDateUtcMs,
     localStartMs,
     localEndMs,
     localWindows
@@ -4689,29 +4806,20 @@ function parseTimeWindowMeta(twRaw) {
       return res;
     }
   }
-  const fallback = { weekKey: '9999-W99', isoYear: 9999, isoWeek: 99, shortWeek: 'TBC', weekLabel: 'Other / TBC', startEpoch: Number.MAX_SAFE_INTEGER, localStartMs: null, localEndMs: null, localWindows: [] };
+  const fallback = { weekKey: '9999-W99', isoYear: 9999, isoWeek: 99, isWeekdayBatch: false, startDateUtcMs: null, startDayShort: '', shortWeek: 'TBC', weekLabel: 'Other / TBC', startEpoch: Number.MAX_SAFE_INTEGER, localStartMs: null, localEndMs: null, localWindows: [] };
   _twMetaCache.set(key, fallback);
   return fallback;
 }
 
-/* Smart Date + Maintenance Window Auto-Suggest Helper (Supports Single & Multiple Maintenance Windows) */
+/* Smart Date + Maintenance Window Auto-Suggest Helper (Supports All 7 Days Mon-Sun & Multiple Windows) */
 function formatSuggestedSpan(isoYear, isoWeek, span) {
   if (!span || !span.startToken) return '';
-  const { sat, sun, mon } = getWeekendDatesFromISO(isoYear, isoWeek);
-  const fri = new Date(sat);
-  fri.setUTCDate(sat.getUTCDate() - 1);
-
+  const { sat } = getWeekendDatesFromISO(isoYear, isoWeek);
   const pickDateObj = (offset) => {
-    if (offset < 0) return fri;
-    if (offset >= 2880) return mon;
-    if (offset >= 1440) return sun;
-    return sat;
-  };
-  const pickDayName = (offset) => {
-    if (offset < 0) return 'Friday';
-    if (offset >= 2880) return 'Monday';
-    if (offset >= 1440) return 'Sunday';
-    return 'Saturday';
+    const dayShift = Math.round(offset / 1440);
+    const d = new Date(sat);
+    d.setUTCDate(sat.getUTCDate() + dayShift);
+    return d;
   };
 
   const startDateObj = pickDateObj(span.startOffset);
@@ -4730,8 +4838,8 @@ function formatSuggestedSpan(isoYear, isoWeek, span) {
     else datePart = `${sDay} ${sMon}-${eDay} ${eMon} ${sYr}`;
   }
 
-  const startDayName = pickDayName(span.startOffset);
-  const endDayName = pickDayName(span.endOffset);
+  const startDayName = DAY_NAMES_FULL[startDateObj.getUTCDay()];
+  const endDayName = DAY_NAMES_FULL[endDateObj.getUTCDay()];
 
   if (!span.endToken) {
     return `${datePart} - ${startDayName} ${span.startToken.label}`;
@@ -4824,8 +4932,9 @@ function hasSingleDateDayMismatch(twStr) {
     }
     if (hasRange || year === null || monIdx < 0 || monIdx > 11 || day1 < 1 || day1 > 31) continue;
     const dow = new Date(year, monIdx, day1).getDay();
-    const dateOffset = dow === 5 ? -1440 : (dow === 6 ? 0 : (dow === 0 ? 1440 : (dow === 1 ? 2880 : null)));
-    if (dateOffset !== null && dateOffset !== lineSpans[0].startOffset) return true;
+    const dateOffset = dowToIsoWeekOffset(dow);
+    const spanNormOff = lineSpans[0].startOffset >= 2880 ? lineSpans[0].startOffset - 10080 : lineSpans[0].startOffset;
+    if (dateOffset !== null && dateOffset !== spanNormOff) return true;
   }
   return false;
 }
@@ -5018,7 +5127,7 @@ function refreshNewServerSuggestion() {
   }
 }
 
-/* Interval Containment Check: Supports Multiple Maintenance Windows (clears Window Mismatch when every Time Window falls inside at least one Maintenance Window) */
+/* Interval Containment Check: Supports All 7 Days & Multiple Maintenance Windows (including weekend -> Monday morning rollover) */
 function isTimeMatchingMaint(maintWin, timeWin) {
   const mw = String(maintWin || '').trim();
   const tw = String(timeWin || '').trim();
@@ -5027,16 +5136,24 @@ function isTimeMatchingMaint(maintWin, timeWin) {
   const mwSpans = parseWeekendSpans(mw);
   const twSpans = parseWeekendSpans(tw);
 
+  const spanFits = (twStart, twEnd, hasEnd, mwSpan) => {
+    if (!hasEnd) {
+      return mwSpan.endMin > mwSpan.startMin
+        ? (twStart >= mwSpan.startMin && twStart < mwSpan.endMin)
+        : (twStart >= mwSpan.startMin && twStart <= mwSpan.endMin);
+    }
+    return twStart >= mwSpan.startMin && twEnd <= mwSpan.endMin;
+  };
+
   if (mwSpans.length > 0 && twSpans.length > 0) {
     return twSpans.every(twSpan =>
       mwSpans.some(mwSpan => {
-        if (!twSpan.endToken) {
-          // Start-time-only entry: no end-time check — pass whenever start time falls within the Maintenance Window
-          return mwSpan.endMin > mwSpan.startMin
-            ? (twSpan.startMin >= mwSpan.startMin && twSpan.startMin < mwSpan.endMin)
-            : (twSpan.startMin >= mwSpan.startMin && twSpan.startMin <= mwSpan.endMin);
+        if (spanFits(twSpan.startMin, twSpan.endMin, !!twSpan.endToken, mwSpan)) return true;
+        // Also match Monday-morning Time Windows (-7200) against overnight Weekend Maintenance Windows ending on Monday (+2880)
+        if (twSpan.startOffset === -7200 && mwSpan.endOffset >= 2880) {
+          return spanFits(twSpan.startMin + 10080, twSpan.endMin + 10080, !!twSpan.endToken, mwSpan);
         }
-        return twSpan.startMin >= mwSpan.startMin && twSpan.endMin <= mwSpan.endMin;
+        return false;
       })
     );
   }
@@ -5256,6 +5373,29 @@ function getSortedAndGrouped() {
   const weekShortMap = {};
   const weekCountMap = {};
 
+  // Compute dynamic grouped date range for Option A Weekday batches (multiple weekdays in same ISO week -> 1 card)
+  const wdDateBounds = {};
+  enriched.forEach(item => {
+    if (item.isWeekdayBatch && item.startDateUtcMs) {
+      if (!wdDateBounds[item.weekKey]) {
+        wdDateBounds[item.weekKey] = { min: item.startDateUtcMs, max: item.startDateUtcMs, isoWeek: item.isoWeek };
+      } else {
+        if (item.startDateUtcMs < wdDateBounds[item.weekKey].min) wdDateBounds[item.weekKey].min = item.startDateUtcMs;
+        if (item.startDateUtcMs > wdDateBounds[item.weekKey].max) wdDateBounds[item.weekKey].max = item.startDateUtcMs;
+      }
+    }
+  });
+  Object.entries(wdDateBounds).forEach(([wk, b]) => {
+    const wkPad = String(b.isoWeek).padStart(2, '0');
+    const spanLbl = formatDateSpanLabel(b.min, b.max);
+    const fullLbl = `Week ${wkPad} Weekday (${spanLbl})`;
+    enriched.forEach(item => {
+      if (item.weekKey === wk) {
+        item.weekLabel = fullLbl;
+      }
+    });
+  });
+
   const darkWeekColorMap = {};
   uniqueWeeks.forEach((wk, idx) => {
     weekColorMap[wk] = PASTEL_PALETTE[idx % PASTEL_PALETTE.length];
@@ -5471,9 +5611,9 @@ function formatUtcDateInput(utcDate) {
   return `${y}-${m}-${d}`;
 }
 function parseIsoWeekKey(wk) {
-  const m = String(wk || '').match(/^(\d{4})-W(\d{2})$/);
+  const m = String(wk || '').match(/^(\d{4})-W(\d{2})(?:-(1WD|2WE))?$/);
   if (!m || wk === '9999-W99') return null;
-  return { isoYear: parseInt(m[1], 10), isoWeek: parseInt(m[2], 10) };
+  return { isoYear: parseInt(m[1], 10), isoWeek: parseInt(m[2], 10), isWeekday: m[3] === '1WD' };
 }
 function getRolloverSourceList() {
   const all = appState.servers || [];
@@ -5515,10 +5655,17 @@ function computeRolloverWeekPlan(sourceList) {
         weekKey: meta.weekKey,
         isoYear: meta.isoYear,
         isoWeek: meta.isoWeek,
+        isWeekdayBatch: !!meta.isWeekdayBatch,
+        minDateUtcMs: meta.startDateUtcMs || null,
+        maxDateUtcMs: meta.startDateUtcMs || null,
         shortWeek: meta.shortWeek,
         weekLabel: meta.weekLabel,
         count: 0
       };
+    } else if (meta.startDateUtcMs) {
+      const wb = weekBuckets[meta.weekKey];
+      if (!wb.minDateUtcMs || meta.startDateUtcMs < wb.minDateUtcMs) wb.minDateUtcMs = meta.startDateUtcMs;
+      if (!wb.maxDateUtcMs || meta.startDateUtcMs > wb.maxDateUtcMs) wb.maxDateUtcMs = meta.startDateUtcMs;
     }
     weekBuckets[meta.weekKey].count++;
   });
@@ -5543,18 +5690,27 @@ function computeRolloverWeekPlan(sourceList) {
     if (firstP) sourceFirstSat = getWeekendDatesFromISO(firstP.isoYear, firstP.isoWeek).sat;
   }
 
+  // Group consecutive index by distinct ISO week so a Weekday + Weekend pair in the same week stays in the same target week
+  const distinctIsoWeeks = [];
+  datedKeys.forEach(wk => {
+    const b = weekBuckets[wk];
+    const isoId = `${b.isoYear}-W${String(b.isoWeek).padStart(2, '0')}`;
+    if (!distinctIsoWeeks.includes(isoId)) distinctIsoWeeks.push(isoId);
+  });
+
   const deltaByWeek = {};
   const rows = [];
-  datedKeys.forEach((wk, idx) => {
+  datedKeys.forEach(wk => {
     const b = weekBuckets[wk];
     const srcSat = getWeekendDatesFromISO(b.isoYear, b.isoWeek).sat;
+    const isoIdx = distinctIsoWeeks.indexOf(`${b.isoYear}-W${String(b.isoWeek).padStart(2, '0')}`);
     const nudge = _rolloverWeekNudges[wk] || 0;
     let baseDelta = 0;
     if (mode === 'shift13w') {
       baseDelta = 13;
     } else if (mode === 'start_date' && targetFirstSat && sourceFirstSat) {
       if (spacing === 'consecutive') {
-        const desiredSatMs = targetFirstSat.getTime() + idx * 7 * 86400000;
+        const desiredSatMs = targetFirstSat.getTime() + isoIdx * 7 * 86400000;
         baseDelta = Math.round((desiredSatMs - srcSat.getTime()) / (7 * 86400000));
       } else {
         baseDelta = Math.round((targetFirstSat.getTime() - sourceFirstSat.getTime()) / (7 * 86400000));
@@ -5566,12 +5722,17 @@ function computeRolloverWeekPlan(sourceList) {
     const tgtSat = new Date(srcSat.getTime() + totalDelta * 7 * 86400000);
     const tgtInfo = getISOWeekInfo(new Date(tgtSat.getUTCFullYear(), tgtSat.getUTCMonth(), tgtSat.getUTCDate()));
     const tgtWkPad = String(tgtInfo.isoWeek).padStart(2, '0');
-    const tgtRange = formatWeekendRange(tgtInfo.isoYear, tgtInfo.isoWeek);
+    const srcRange = (b.isWeekdayBatch && b.minDateUtcMs)
+      ? formatDateSpanLabel(b.minDateUtcMs, b.maxDateUtcMs || b.minDateUtcMs)
+      : formatWeekendRange(b.isoYear, b.isoWeek);
+    const tgtRange = (b.isWeekdayBatch && b.minDateUtcMs)
+      ? formatDateSpanLabel(b.minDateUtcMs + totalDelta * 7 * 86400000, (b.maxDateUtcMs || b.minDateUtcMs) + totalDelta * 7 * 86400000)
+      : formatWeekendRange(tgtInfo.isoYear, tgtInfo.isoWeek);
     rows.push({
       weekKey: wk,
       sourceShort: b.shortWeek,
-      sourceRange: formatWeekendRange(b.isoYear, b.isoWeek),
-      targetShort: `W${tgtWkPad}`,
+      sourceRange: srcRange,
+      targetShort: b.isWeekdayBatch ? `W${tgtWkPad}·WD` : `W${tgtWkPad}`,
       targetRange: tgtRange,
       count: b.count,
       nudge,
@@ -6049,7 +6210,7 @@ function syncTimeWindowSuggestions(enriched, uniqueWeeks, weekLabelMap) {
   for (let i = 0; i < 6; i++) {
     const dt = new Date(curSat.getTime() + i * 7 * 86400000);
     const info = getISOWeekInfo(dt);
-    const wkKey = `${info.isoYear}-W${String(info.isoWeek).padStart(2, '0')}`;
+    const wkKey = `${info.isoYear}-W${String(info.isoWeek).padStart(2, '0')}-2WE`;
     allWeeks.add(wkKey);
   }
 
@@ -6057,11 +6218,14 @@ function syncTimeWindowSuggestions(enriched, uniqueWeeks, weekLabelMap) {
   sortedWeeks.forEach(wk => {
     const p = parseIsoWeekKey(wk);
     if (!p) return;
+    const wkPad = String(p.isoWeek).padStart(2, '0');
     const rangeStr = formatWeekendRange(p.isoYear, p.isoWeek);
-    const shortLbl = `W${String(p.isoWeek).padStart(2, '0')} (${rangeStr})`;
     const existingLines = byWeek.get(wk) || [];
+    const customLabel = weekLabelMap && weekLabelMap[wk] ? weekLabelMap[wk] : '';
+    const shortLbl = p.isWeekday
+      ? (customLabel || `W${wkPad} Weekday`)
+      : `W${wkPad} (${rangeStr})`;
     if (existingLines.length > 0) {
-      // Include up to 3 distinct representative time slots from this week (covers Sat/Sun/Mon variations)
       const addedForWeek = new Set();
       existingLines.forEach(line => {
         const lk = line.toLowerCase();
@@ -6070,7 +6234,7 @@ function syncTimeWindowSuggestions(enriched, uniqueWeeks, weekLabelMap) {
           addOpt(line, shortLbl);
         }
       });
-    } else {
+    } else if (!p.isWeekday) {
       addOpt(`${rangeStr} - Saturday 10:00 - Sunday 03:00`, `${shortLbl} · Upcoming`);
     }
   });
@@ -6108,11 +6272,19 @@ function renderTable() {
   let nextUpcomingWk = null;
   for (const wk of uniqueWeeks) {
     if (wk === '9999-W99') continue;
-    const sample = enriched.find(s => s.weekKey === wk);
-    if (!sample) continue;
-    const wkDoneAll = enriched.filter(s => s.weekKey === wk).every(s => s.status === 'Patched');
-    const { sun } = getWeekendDatesFromISO(sample.isoYear, sample.isoWeek);
-    if (!wkDoneAll && (sun.getTime() + 86400000) >= nowUtc) {
+    const wkItemsForNext = enriched.filter(s => s.weekKey === wk);
+    if (!wkItemsForNext.length) continue;
+    const sample = wkItemsForNext[0];
+    const wkDoneAll = wkItemsForNext.every(s => s.status === 'Patched');
+    let endCheckMs = 0;
+    if (sample.isWeekdayBatch) {
+      const maxDateMs = Math.max(...wkItemsForNext.map(x => x.startDateUtcMs || 0));
+      endCheckMs = maxDateMs + 86400000;
+    } else {
+      const { sun } = getWeekendDatesFromISO(sample.isoYear, sample.isoWeek);
+      endCheckMs = sun.getTime() + 86400000;
+    }
+    if (!wkDoneAll && endCheckMs >= nowUtc) {
       nextUpcomingWk = wk;
       break;
     }
@@ -6122,20 +6294,23 @@ function renderTable() {
   pillsEl.innerHTML = '';
   uniqueWeeks.forEach(wk => {
     const wkItems = enriched.filter(s => s.weekKey === wk);
+    const isWdBatch = wkItems.length > 0 && !!wkItems[0].isWeekdayBatch;
     const tot = wkItems.length, done = wkItems.filter(s => s.status === 'Patched').length, fail = wkItems.filter(s => s.status === 'Failed').length, skip = wkItems.filter(s => s.status === 'Skipped').length;
     const donePct = tot ? Math.round((done / tot) * 100) : 0, failPct = tot ? Math.round((fail / tot) * 100) : 0, skipPct = tot ? Math.round((skip / tot) * 100) : 0;
     const isAllDone = tot > 0 && (done + skip) === tot && done > 0;
     const mRange = (weekLabelMap[wk] || '').match(/\(([^)]+)\)/);
     const shortRange = mRange ? mRange[1] : weekLabelMap[wk];
+    const wkBaseTag = isWdBatch ? `W${String(wkItems[0].isoWeek).padStart(2, '0')}` : weekShortMap[wk];
+    const wdTag = isWdBatch ? '<span class="wb-wd-pill">WD</span>' : '';
     const nextTag = (wk === nextUpcomingWk) ? '<span class="wb-next-pill">NEXT</span>' : '';
 
     const card = document.createElement('button');
     card.type = 'button';
-    card.className = 'week-batch-card' + (filterWeekEl.value === wk ? ' active' : '');
+    card.className = 'week-batch-card' + (isWdBatch ? ' is-weekday' : '') + (filterWeekEl.value === wk ? ' active' : '');
     card.style.background = uiWeekColorMap[wk];
     card.title = `${weekLabelMap[wk]} — ${done}/${tot} Patched${fail ? ', ' + fail + ' Failed' : ''}${skip ? ', ' + skip + ' Skipped' : ''}`;
     card.innerHTML = `
-      <div class="wb-top"><span class="wb-wk-tag">${weekShortMap[wk]}${nextTag}</span><span class="wb-count-pill ${isAllDone ? 'done-all' : ''}">${done}/${tot}${isAllDone ? ' ✓' : ''}</span></div>
+      <div class="wb-top"><span class="wb-wk-tag">${escapeHtml(wkBaseTag)}${wdTag}${nextTag}</span><span class="wb-count-pill ${isAllDone ? 'done-all' : ''}">${done}/${tot}${isAllDone ? ' ✓' : ''}</span></div>
       <div class="wb-date">${escapeHtml(shortRange)}</div>
       <div class="wb-progress-track"><div style="width:${donePct}%;background:#10B981;"></div><div style="width:${skipPct}%;background:#EAB308;"></div><div style="width:${failPct}%;background:#EF4444;"></div></div>
     `;
@@ -6233,6 +6408,7 @@ function renderTable() {
         ? `<button type="button" class="banner-apply-suggest-btn" onclick="applyAllSuggestedForWeek('${currentWk}')" title="Update all ${sugCount} servers in this week to match their Maintenance Windows">⚡ Apply Suggested (${sugCount})</button>`
         : '';
 
+      const wdBannerPill = srv.isWeekdayBatch ? '<span class="wb-wd-pill" style="font-size:0.64rem;padding:1px 6px;">WEEKDAY</span>' : '';
       rowsHtml.push(`
         <tr class="week-banner">
           <td colspan="14">
@@ -6241,6 +6417,7 @@ function renderTable() {
                 <span class="banner-chevron">${isCollapsed ? '▸' : '▾'}</span>
                 <span>📅 ${srv.weekLabel}</span>
               </span>
+              ${wdBannerPill}
               <span class="banner-count-pill">Total Servers: ${countText}${isCollapsed ? ' (Collapsed)' : ''}</span>
               <button type="button" class="banner-mini-btn" onclick="selectWeekServers('${currentWk}')">☑ Select Week</button>
               <button type="button" class="banner-mini-btn" onclick="copyWeekList('${currentWk}', 'hostname')">📋 Copy Hostnames</button>
@@ -6275,9 +6452,15 @@ function renderTable() {
     const envLabel = srv.env || 'UNASSIGNED';
     const isUemEnabled = srv.uemEnabled !== false;
     const uemPillHtml = `<button type="button" class="uem-pill-btn${isUemEnabled ? '' : ' uem-disabled'}" onclick="toggleServerUem(${srv.id})" title="${isUemEnabled ? 'UEM (Endpoint Central) Enabled — Click to disable' : 'UEM (Endpoint Central) Disabled — Click to enable'}">UEM</button>`;
-    const liveBadgeHtml = srv.isLiveWindow
-      ? `<div class="tag-row"><span class="smart-tag tag-live-now${liveEngCls}" title="Current time is inside this server's patching Time Window!${srv.by ? ' (Assigned: ' + escapeHtml(srv.by) + ')' : ''}"><span class="live-now-dot"></span>PATCH NOW</span></div>`
-      : (srv.isOverdue ? `<div class="tag-row"><span class="smart-tag tag-overdue" title="Patching Time Window has passed and Status is still blank/pending">⚠️ OVERDUE</span></div>` : '');
+    const wdRowTag = srv.isWeekdayBatch
+      ? `<span class="tag-weekday" title="Weekday patching schedule (${escapeHtml(srv.startDayShort || 'Weekday')})">📅 ${escapeHtml((srv.startDayShort || 'WD').toUpperCase())}</span>`
+      : '';
+    const liveOrOverdueTag = srv.isLiveWindow
+      ? `<span class="smart-tag tag-live-now${liveEngCls}" title="Current time is inside this server's patching Time Window!${srv.by ? ' (Assigned: ' + escapeHtml(srv.by) + ')' : ''}"><span class="live-now-dot"></span>PATCH NOW</span>`
+      : (srv.isOverdue ? `<span class="smart-tag tag-overdue" title="Patching Time Window has passed and Status is still blank/pending">⚠️ OVERDUE</span>` : '');
+    const liveBadgeHtml = (wdRowTag || liveOrOverdueTag)
+      ? `<div class="tag-row">${wdRowTag}${liveOrOverdueTag}</div>`
+      : '';
     const tagsHtml = [
       `<span class="smart-tag ${envBadgeCls}" style="${!srv.env ? 'background:#E2E8F0;color:#475569;' : ''}">${envLabel}</span>`,
       uemPillHtml,
