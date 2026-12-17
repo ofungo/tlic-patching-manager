@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Windows Server Patching Schedule Manager (v5.38)</title>
+<title>Windows Server Patching Schedule Manager (v5.39)</title>
 <style>
   :root {
     --bg: #F1F5F9;
@@ -2670,7 +2670,7 @@
   <div class="header-left-group">
     <div class="title-glass-card" title="Windows Server Patching Schedule Manager — TLIC Patch Ops">
       <h1>🛡️ Windows Server Patching Schedule Manager</h1>
-      <span class="ver-pill">v5.38</span>
+      <span class="ver-pill">v5.39</span>
     </div>
     <button type="button" class="btn btn-live-pill" id="syncStatusBtn" onclick="openSyncModal()" title="Configure or inspect Firebase Real-Time Sync">
       <span id="syncDot" class="live-dot-pulse" style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#10B981;"></span>
@@ -3014,23 +3014,7 @@
   </div>
 </div>
 
-<datalist id="timeSuggestions">
-  <option value="14-15 Nov 2026 - Saturday - 10:00 - Sunday 07:30">
-  <option value="28-30 Nov 2026 - Saturday 13:00 - Monday 08:30">
-  <option value="28-29 Nov 2026 - Saturday - 10:00 - Sunday 07:30">
-  <option value="5 Dec 2026 - Saturday 10:00 - 14:00">
-  <option value="13 Dec 2026 - Sunday 00:00 - 03:00">
-  <option value="13 Dec 2026 - Sunday 00:00 - 07:30">
-  <option value="10 Jan 2027 - Sunday 00:00 - 03:00">
-  <option value="17 Jan 2027 - Sunday 10:00 - 13:30">
-  <option value="24 Jan 2027 - Sunday 00:00 - 03:00">
-  <option value="31 Jan 2027 - Sunday 00:00 - 03:00">
-  <option value="13-14 Feb 2027 - Saturday 10:00 - Sunday 03:00">
-  <option value="14 Feb 2027 - Sunday 00:00 - 03:00">
-  <option value="21 Feb 2027 - Sunday 00:00 - 03:00">
-  <option value="27-28 Feb 2027 - Saturday 10:00 - Sunday 03:00">
-  <option value="6-7 Mar 2027 - Saturday 10:00 - Sunday 03:00">
-</datalist>
+<datalist id="timeSuggestions"></datalist>
 
 <!-- Custom Confirm Modal -->
 <div class="modal-backdrop" id="confirmModal" style="z-index:1280;">
@@ -3404,12 +3388,12 @@
   <div class="pop-hint">Click pill to copy, open MS Catalog, or set per-server override</div>
 </div>
 
-<!-- Quarter Patch KB Baseline Modal (v5.38 — Static Backdrop) -->
+<!-- Quarter Patch KB Baseline Modal (v5.39 — Static Backdrop + Unsaved Guard) -->
 <div class="modal-backdrop" id="kbPlanModal" style="z-index:1235;">
   <div class="modal" style="width:780px;max-height:92vh;overflow-y:auto;">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
       <h3 id="kbPlanModalTitle" style="margin:0;">📦 Quarter Patch KB Baseline</h3>
-      <button type="button" class="del-btn" style="font-size:1.15rem;" onclick="closeKbPlanModal()" title="Close">✕</button>
+      <button type="button" class="del-btn" style="font-size:1.15rem;" onclick="requestCloseKbPlanModal()" title="Close">✕</button>
     </div>
     <p style="margin:0 0 10px;font-size:0.78rem;color:var(--text-muted);line-height:1.45;">
       Define the target Windows Update <strong>CU + SSU (where applicable) + .NET Framework KB</strong> once per OS version for <strong><span id="kbPlanCycleLabel">2026 Q4</span></strong>. All matching servers inherit it automatically (including mixed-OS servers inside <em>Ripen Infra SVR</em>), and individual servers can still set a custom override.
@@ -3428,19 +3412,19 @@
     <div class="modal-actions" style="justify-content:space-between;">
       <button type="button" class="btn btn-toggle" onclick="copyQuarterKbSummary()">📋 Copy KB Summary</button>
       <div style="display:flex;gap:8px;margin-left:auto;">
-        <button type="button" class="btn btn-secondary" onclick="closeKbPlanModal()">Cancel</button>
+        <button type="button" class="btn btn-secondary" onclick="requestCloseKbPlanModal()">Cancel</button>
         <button type="button" class="btn btn-primary" onclick="saveKbPlanModal()">💾 Save Quarter KB Plan</button>
       </div>
     </div>
   </div>
 </div>
 
-<!-- Per-Server Patch KB Inspector & Override Modal (v5.38) -->
-<div class="modal-backdrop" id="serverKbModal" style="z-index:1255;" onclick="if(event.target===this) closeServerKbModal()">
+<!-- Per-Server Patch KB Inspector & Override Modal (v5.39 — Static Backdrop + Unsaved Guard) -->
+<div class="modal-backdrop" id="serverKbModal" style="z-index:1255;">
   <div class="modal" style="width:540px;max-height:92vh;overflow-y:auto;">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
       <h3 id="serverKbModalTitle" style="margin:0;">📦 Server Patch KB</h3>
-      <button type="button" class="del-btn" style="font-size:1.15rem;" onclick="closeServerKbModal()" title="Close">✕</button>
+      <button type="button" class="del-btn" style="font-size:1.15rem;" onclick="requestCloseServerKbModal()" title="Close">✕</button>
     </div>
     <div id="serverKbModalMeta" style="font-size:0.78rem;color:var(--text-muted);margin-bottom:10px;line-height:1.45;"></div>
 
@@ -3473,7 +3457,7 @@
     <div class="modal-actions" style="justify-content:space-between;">
       <button type="button" id="srvKbResetBtn" class="btn btn-toggle" style="color:#B45309;display:none;" onclick="clearServerKbOverride()">↩ Use Quarter Baseline</button>
       <div style="display:flex;gap:8px;margin-left:auto;">
-        <button type="button" class="btn btn-secondary" onclick="closeServerKbModal()">Close</button>
+        <button type="button" class="btn btn-secondary" onclick="requestCloseServerKbModal()">Close</button>
         <button type="button" class="btn btn-primary" onclick="saveServerKbOverride()">💾 Save Override</button>
       </div>
     </div>
@@ -3875,8 +3859,8 @@ document.addEventListener('keydown', (e) => {
     if (document.getElementById('sopImageLightbox').classList.contains('open')) { closeSopImageLightbox(); return; }
     if (document.getElementById('confirmModal').classList.contains('open')) { closeConfirmModal(false); return; }
     if (document.getElementById('statusReasonModal').classList.contains('open')) { cancelStatusReasonModal(); return; }
-    if (document.getElementById('serverKbModal').classList.contains('open')) { closeServerKbModal(); return; }
-    if (document.getElementById('kbPlanModal').classList.contains('open')) { closeKbPlanModal(); return; }
+    if (document.getElementById('serverKbModal').classList.contains('open')) { requestCloseServerKbModal(); return; }
+    if (document.getElementById('kbPlanModal').classList.contains('open')) { requestCloseKbPlanModal(); return; }
     if (document.getElementById('sopEditorModal').classList.contains('open')) { requestCloseSopEditorModal(); return; }
     if (document.getElementById('importConfirmModal').classList.contains('open')) { closeImportConfirmModal(); return; }
     if (document.getElementById('copyFallbackModal').classList.contains('open')) { document.getElementById('copyFallbackModal').classList.remove('open'); return; }
@@ -4286,6 +4270,10 @@ function scheduleFirebasePush() {
   _fbPushTimer = setTimeout(() => { pushStateToFirebase(); }, 300);
 }
 function saveState() {
+  if (appState && appState.cycles && appState.activeCycle && appState.cycles[appState.activeCycle]) {
+    appState.cycles[appState.activeCycle].servers = appState.servers;
+    appState.cycles[appState.activeCycle].hcStepChecks = _hcStepChecks || {};
+  }
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
   if (!isApplyingRemoteUpdate && getFirebaseEndpoint()) scheduleFirebasePush();
 }
@@ -6029,9 +6017,73 @@ function quickFilterWeek(wk) { const el = document.getElementById('filterWeek');
 let _searchTimer = null;
 function debouncedRender() { clearTimeout(_searchTimer); _searchTimer = setTimeout(renderTable, 120); }
 
+function syncTimeWindowSuggestions(enriched, uniqueWeeks, weekLabelMap) {
+  const dl = document.getElementById('timeSuggestions');
+  if (!dl) return;
+  const options = [];
+  const seenVal = new Set();
+  const addOpt = (val, label) => {
+    const clean = String(val || '').replace(/\s+/g, ' ').trim();
+    if (!clean) return;
+    const norm = clean.toLowerCase();
+    if (seenVal.has(norm)) return;
+    seenVal.add(norm);
+    options.push({ val: clean, label: label || '' });
+  };
+
+  // 1. Add every unique active quarter weekly batch (in chronological order) + its actual scheduled windows
+  const byWeek = new Map();
+  (enriched || []).forEach(s => {
+    if (!s.weekKey || s.weekKey === '9999-W99') return;
+    if (!byWeek.has(s.weekKey)) byWeek.set(s.weekKey, []);
+    const firstLine = String(s.timeWin || '').split(/\r?\n/)[0].trim();
+    if (firstLine) byWeek.get(s.weekKey).push(firstLine);
+  });
+
+  const allWeeks = new Set((uniqueWeeks || []).filter(wk => wk && wk !== '9999-W99'));
+
+  // 2. Also include the next 6 upcoming weekends from today so future empty weekends are always selectable
+  const now = new Date();
+  const curInfo = getISOWeekInfo(now);
+  const curSat = getWeekendDatesFromISO(curInfo.isoYear, curInfo.isoWeek).sat;
+  for (let i = 0; i < 6; i++) {
+    const dt = new Date(curSat.getTime() + i * 7 * 86400000);
+    const info = getISOWeekInfo(dt);
+    const wkKey = `${info.isoYear}-W${String(info.isoWeek).padStart(2, '0')}`;
+    allWeeks.add(wkKey);
+  }
+
+  const sortedWeeks = [...allWeeks].sort((a, b) => a.localeCompare(b));
+  sortedWeeks.forEach(wk => {
+    const p = parseIsoWeekKey(wk);
+    if (!p) return;
+    const rangeStr = formatWeekendRange(p.isoYear, p.isoWeek);
+    const shortLbl = `W${String(p.isoWeek).padStart(2, '0')} (${rangeStr})`;
+    const existingLines = byWeek.get(wk) || [];
+    if (existingLines.length > 0) {
+      // Include up to 3 distinct representative time slots from this week (covers Sat/Sun/Mon variations)
+      const addedForWeek = new Set();
+      existingLines.forEach(line => {
+        const lk = line.toLowerCase();
+        if (!addedForWeek.has(lk) && addedForWeek.size < 3) {
+          addedForWeek.add(lk);
+          addOpt(line, shortLbl);
+        }
+      });
+    } else {
+      addOpt(`${rangeStr} - Saturday 10:00 - Sunday 03:00`, `${shortLbl} · Upcoming`);
+    }
+  });
+
+  dl.innerHTML = options.map(o =>
+    `<option value="${escapeHtml(o.val)}"${o.label ? ` label="${escapeHtml(o.label)}"` : ''}></option>`
+  ).join('');
+}
+
 function renderTable() {
   ensureCyclesStructure();
   const { enriched, uniqueWeeks, weekColorMap, darkWeekColorMap, weekLabelMap, weekShortMap, weekCountMap } = getSortedAndGrouped();
+  syncTimeWindowSuggestions(enriched, uniqueWeeks, weekLabelMap);
   const uiWeekColorMap = isDarkMode ? darkWeekColorMap : weekColorMap;
   window._lastLiveSig = enriched.map(s => `${s.id}:${s.isLiveWindow?1:0}:${s.isOverdue?1:0}`).join('|');
 
@@ -6509,6 +6561,9 @@ function bulkDeleteSelected() {
   showCustomConfirm('Remove Selected Servers', `Remove ${count} selected server(s) from the patching schedule?`, `Remove (${count})`, '#EF4444', () => {
     pushUndoSnapshot(`Remove ${count} servers`);
     appState.servers = appState.servers.filter(s => !selectedIds.has(s.id));
+    if (appState.cycles && appState.cycles[appState.activeCycle]) {
+      appState.cycles[appState.activeCycle].servers = appState.servers;
+    }
     selectedIds.clear();
     saveState();
     addAuditEntry(`Bulk removed ${count} servers`);
@@ -6853,6 +6908,9 @@ function deleteServer(id) {
   showCustomConfirm('Remove Server', `Remove ${item.hostname} (${item.ip || 'No IP'}) from the patching schedule?`, 'Remove', '#EF4444', () => {
     pushUndoSnapshot(`Remove ${item.hostname}`);
     appState.servers = appState.servers.filter(s => s.id !== id);
+    if (appState.cycles && appState.cycles[appState.activeCycle]) {
+      appState.cycles[appState.activeCycle].servers = appState.servers;
+    }
     selectedIds.delete(id);
     saveState();
     addAuditEntry(`Removed server ${item.hostname}`);
@@ -6983,6 +7041,9 @@ function confirmImportAction(mode) {
     showToast(`➕ Appended ${appended.length} servers from ${pending.fileName}`);
   } else {
     appState.servers = pending.servers;
+    if (appState.cycles && appState.cycles[appState.activeCycle]) {
+      appState.cycles[appState.activeCycle].servers = appState.servers;
+    }
     selectedIds.clear();
     addAuditEntry(`Replaced schedule with ${pending.servers.length} servers from ${pending.fileName}`);
     showToast(`✓ Imported ${pending.servers.length} servers from ${pending.fileName}`);
@@ -9560,6 +9621,21 @@ function renderKbPlanRowHtml(osFam, entry, srvCount, patchedCount, isCustomOs) {
   `;
 }
 
+let _kbPlanInitialSnapshot = '';
+function getKbPlanFormSnapshot() {
+  const rows = [];
+  document.querySelectorAll('#kbPlanRowsContainer .kb-plan-row').forEach(row => {
+    rows.push({
+      os: row.getAttribute('data-os-family') || '',
+      cu: row.querySelector('.kb-cu-inp')?.value || '',
+      ssu: row.querySelector('.kb-ssu-inp')?.value || '',
+      dotnet: row.querySelector('.kb-dotnet-inp')?.value || '',
+      extra: row.querySelector('.kb-extra-inp')?.value || ''
+    });
+  });
+  return JSON.stringify(rows);
+}
+
 function openKbPlanModal() {
   ensureCyclesStructure();
   const cyc = appState.cycles[appState.activeCycle];
@@ -9578,11 +9654,27 @@ function openKbPlanModal() {
   }).join('');
 
   document.getElementById('kbPlanNewOsInput').value = '';
+  _kbPlanInitialSnapshot = getKbPlanFormSnapshot();
   document.getElementById('kbPlanModal').classList.add('open');
+}
+
+function requestCloseKbPlanModal() {
+  if (getKbPlanFormSnapshot() === _kbPlanInitialSnapshot) {
+    closeKbPlanModal();
+    return;
+  }
+  showCustomConfirm(
+    'Discard Unsaved KB Baseline Changes?',
+    'You have unsaved edits in the Quarter Patch KB Baseline. Discard them and close?',
+    'Discard & Close',
+    '#EF4444',
+    () => closeKbPlanModal()
+  );
 }
 
 function closeKbPlanModal() {
   document.getElementById('kbPlanModal').classList.remove('open');
+  _kbPlanInitialSnapshot = '';
 }
 
 function addCustomKbOsRow() {
@@ -9691,6 +9783,16 @@ function copyQuarterKbSummary() {
 }
 
 let _activeServerKbId = null;
+let _serverKbInitialSnapshot = '';
+
+function getServerKbFormSnapshot() {
+  return JSON.stringify({
+    cu: document.getElementById('srvKbCuInput')?.value || '',
+    ssu: document.getElementById('srvKbSsuInput')?.value || '',
+    dotnet: document.getElementById('srvKbDotnetInput')?.value || '',
+    extra: document.getElementById('srvKbExtraInput')?.value || ''
+  });
+}
 
 function openServerKbModal(serverId) {
   const srv = (appState.servers || []).find(s => s.id === serverId);
@@ -9737,12 +9839,28 @@ function openServerKbModal(serverId) {
   document.getElementById('srvKbExtraInput').value = ov.extra;
   document.getElementById('srvKbResetBtn').style.display = ov.hasKb ? 'inline-flex' : 'none';
 
+  _serverKbInitialSnapshot = getServerKbFormSnapshot();
   document.getElementById('serverKbModal').classList.add('open');
+}
+
+function requestCloseServerKbModal() {
+  if (getServerKbFormSnapshot() === _serverKbInitialSnapshot) {
+    closeServerKbModal();
+    return;
+  }
+  showCustomConfirm(
+    'Discard Unsaved KB Override?',
+    'You have unsaved edits in this server\'s Patch KB override. Discard changes and close?',
+    'Discard & Close',
+    '#EF4444',
+    () => closeServerKbModal()
+  );
 }
 
 function closeServerKbModal() {
   document.getElementById('serverKbModal').classList.remove('open');
   _activeServerKbId = null;
+  _serverKbInitialSnapshot = '';
 }
 
 function saveServerKbOverride() {
