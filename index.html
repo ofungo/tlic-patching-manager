@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Windows Server Patching Schedule Manager (v5.40)</title>
+<title>Windows Server Patching Schedule Manager (v5.41)</title>
 <style>
   :root {
     --bg: #F1F5F9;
@@ -2719,7 +2719,7 @@
   <div class="header-left-group">
     <div class="title-glass-card" title="Windows Server Patching Schedule Manager — TLIC Patch Ops">
       <h1>🛡️ Windows Server Patching Schedule Manager</h1>
-      <span class="ver-pill">v5.40</span>
+      <span class="ver-pill">v5.41</span>
     </div>
     <button type="button" class="btn btn-live-pill" id="syncStatusBtn" onclick="openSyncModal()" title="Configure or inspect Firebase Real-Time Sync">
       <span id="syncDot" class="live-dot-pulse" style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#10B981;"></span>
@@ -2857,6 +2857,7 @@
         <option value="__OVERDUE__">🔴 Overdue (Pending Past Window)</option>
         <option value="__ALERTS__">⚠️ Any Alert / Conflict / Duplicate</option>
         <option value="__DUPLICATES__">🔁 Duplicate in Quarter Only</option>
+        <option value="__SEQUENCED__">🔢 Sequenced (SEQ / SHUT / BOOT)</option>
         <option value="__UEM_ON__">🟠 UEM Enabled Only</option>
         <option value="__UEM_OFF__">⚪ UEM Disabled (Manual)</option>
       </select>
@@ -5222,6 +5223,15 @@ function parseShutBootOrder(srv) {
   return { shutOrder, bootOrder };
 }
 
+const ALERT_FLAG_CLASSES = new Set(['tag-warn', 'tag-dup', 'tag-conflict']);
+const SEQUENCE_FLAG_CLASSES = new Set(['tag-seq1', 'tag-seq2', 'tag-shut1', 'tag-shut2', 'tag-boot1', 'tag-boot2']);
+function hasRealAlertFlag(srv) {
+  return !!(srv && Array.isArray(srv.flags) && srv.flags.some(fl => ALERT_FLAG_CLASSES.has(fl.cls)));
+}
+function hasSequenceFlag(srv) {
+  return !!(srv && Array.isArray(srv.flags) && srv.flags.some(fl => SEQUENCE_FLAG_CLASSES.has(fl.cls)));
+}
+
 function detectSmartFlags(srv) {
   const flags = [];
   const { shutOrder, bootOrder } = parseShutBootOrder(srv);
@@ -6133,6 +6143,7 @@ function updateClearFiltersBtn(weekLabelMap = {}) {
     '__OVERDUE__': 'Overdue (Pending Past Window)',
     '__ALERTS__': 'Any Alert / Conflict',
     '__DUPLICATES__': 'Duplicate in Quarter',
+    '__SEQUENCED__': 'Sequenced (SEQ / SHUT / BOOT)',
     '__UEM_ON__': 'UEM Enabled',
     '__UEM_OFF__': 'UEM Disabled'
   };
@@ -6319,7 +6330,7 @@ function renderTable() {
   });
 
   const total = enriched.length, patched = enriched.filter(s => s.status === 'Patched').length, failed = enriched.filter(s => s.status === 'Failed').length, skipped = enriched.filter(s => s.status === 'Skipped').length;
-  const pending = total - patched - failed - skipped, alertCnt = enriched.filter(s => s.flags.length > 0).length;
+  const pending = total - patched - failed - skipped, alertCnt = enriched.filter(hasRealAlertFlag).length;
   const pctDone = total ? Math.round((patched / total) * 100) : 0, pctFail = total ? Math.round((failed / total) * 100) : 0, pctSkip = total ? Math.round((skipped / total) * 100) : 0;
   const pendSubParts = [];
   if (failed > 0) pendSubParts.push(failed + ' Fail');
@@ -6367,11 +6378,12 @@ function renderTable() {
     if (fStatus === '__ACTIONABLE__' && (s.status === 'Patched' || s.status === 'Skipped')) return false;
     if (fStatus === '__LIVE_NOW__' && !s.isLiveWindow) return false;
     if (fStatus === '__OVERDUE__' && !s.isOverdue) return false;
-    if (fStatus === '__ALERTS__' && s.flags.length === 0) return false;
+    if (fStatus === '__ALERTS__' && !hasRealAlertFlag(s)) return false;
     if (fStatus === '__DUPLICATES__' && !s.isDuplicate) return false;
+    if (fStatus === '__SEQUENCED__' && !hasSequenceFlag(s)) return false;
     if (fStatus === '__UEM_ON__' && s.uemEnabled === false) return false;
     if (fStatus === '__UEM_OFF__' && s.uemEnabled !== false) return false;
-    if (fStatus && !['__PENDING__','__ACTIONABLE__','__LIVE_NOW__','__OVERDUE__','__ALERTS__','__DUPLICATES__','__UEM_ON__','__UEM_OFF__'].includes(fStatus) && s.status !== fStatus) return false;
+    if (fStatus && !['__PENDING__','__ACTIONABLE__','__LIVE_NOW__','__OVERDUE__','__ALERTS__','__DUPLICATES__','__SEQUENCED__','__UEM_ON__','__UEM_OFF__'].includes(fStatus) && s.status !== fStatus) return false;
     if (q) {
       const kbInfo = resolveServerKb(s);
       const hay = `${s.hostname} ${s.ip} ${s.os} ${s.app} ${s.maintWin} ${s.timeWin} ${s.osSheet} ${s.remarks1} ${s.remarks2} ${s.by} ${s.status} ${s.statusReason || ''} ${kbInfo.osFamily} ${kbInfo.fullText}`.toLowerCase();
