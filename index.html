@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Windows Server Patching Schedule Manager (v5.41)</title>
+<title>Windows Server Patching Schedule Manager (v5.42)</title>
 <style>
   :root {
     --bg: #F1F5F9;
@@ -262,6 +262,8 @@
   body.dark-mode .tag-warn    { background: #592C12; color: #FDBA74; border-color: #F97316; }
   body.dark-mode .tag-dup     { background: #543B11; color: #FDE68A; border-color: #D97706; }
   body.dark-mode .tag-conflict{ background: #5C1C1C; color: #FCA5A5; border-color: #EF4444; }
+  body.dark-mode .tag-freeze  { background: #4C1D24; color: #FDA4AF; border-color: #FB7185; }
+  body.dark-mode .tag-holiday { background: #4A3114; color: #FDE68A; border-color: #F59E0B; }
   body.dark-mode .tag-overdue { background: #5C1C1C; color: #FECACA; border-color: #EF4444; }
   body.dark-mode .uem-pill-btn {
     background: #543B11;
@@ -538,6 +540,79 @@
   body.dark-mode .rollover-week-pill {
     background: #1E3A5F;
     color: #BAE6FD;
+    border-color: #38BDF8;
+  }
+  body.dark-mode .week-freeze-btn {
+    background: #1E293B;
+    color: #BAE6FD;
+    border-color: #38BDF8;
+  }
+  body.dark-mode .week-freeze-btn:hover {
+    background: #0C4A6E;
+    color: #FFFFFF;
+  }
+  body.dark-mode .ro-step-card {
+    background: #1C2534;
+    border-color: #36455E;
+  }
+  body.dark-mode .ro-step-hdr {
+    color: #93C5FD;
+    border-bottom-color: #2E3B52;
+  }
+  body.dark-mode .ro-freeze-bar {
+    background: #172538;
+    border-color: #2D4A6E;
+  }
+  body.dark-mode .ro-quick-freeze {
+    background: #1B2331;
+    border-color: #3B4A62;
+  }
+  body.dark-mode .ro-skip-pill {
+    background: #164E63;
+    color: #A5F3FC;
+    border-color: #06B6D4;
+  }
+  body.dark-mode .ro-conflict-pill {
+    background: #5C1C1C;
+    color: #FCA5A5;
+    border-color: #EF4444;
+  }
+  body.dark-mode .rollover-cascade-btn {
+    background: #1E3A5F;
+    color: #BAE6FD;
+    border-color: #38BDF8;
+  }
+  body.dark-mode .rollover-cascade-btn:hover {
+    background: #0284C7;
+    color: #FFFFFF;
+  }
+  body.dark-mode .bo-card {
+    background: #1C2534;
+    border-color: #36455E;
+  }
+  body.dark-mode .bo-row {
+    background: #232C3C;
+    border-color: #334155;
+  }
+  body.dark-mode .bo-mode-btn {
+    background: #232C3C;
+    color: #CBD5E1;
+    border-color: #3B4A62;
+  }
+  body.dark-mode .bo-mode-btn.active {
+    background: #0284C7;
+    color: #FFFFFF;
+    border-color: #38BDF8;
+  }
+  body.dark-mode .sw-offset-btn {
+    background: #232C3C;
+    color: #E2E8F0;
+    border-color: #3B4A62;
+  }
+  body.dark-mode .sw-offset-btn.active,
+  body.dark-mode .sw-offset-btn:hover {
+    background: #0284C7;
+    color: #FFFFFF;
     border-color: #38BDF8;
   }
   body.dark-mode .reason-preset-chip {
@@ -1057,6 +1132,65 @@
   .week-all-btn { border: 1px solid #CBD5E1; background: #F8FAFC; color: #334155; border-radius: 6px; padding: 3px 8px; font-size: 0.7rem; font-weight: 700; cursor: pointer; white-space: nowrap; transition: all 0.14s ease; }
   .week-all-btn:hover { border-color: var(--accent); background: #EFF6FF; }
   .week-all-btn.active { background: #1E3A5F; color: #FFFFFF; border-color: #1E3A5F; }
+  .week-strip-btns { display: flex; align-items: center; gap: 4px; }
+  .week-freeze-btn {
+    border: 1px solid #7DD3FC;
+    background: #F0F9FF;
+    color: #0369A1;
+    border-radius: 6px;
+    padding: 3px 7px;
+    font-size: 0.69rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.14s ease;
+  }
+  .week-freeze-btn:hover { background: #0284C7; color: #FFFFFF; border-color: #0284C7; }
+  .week-freeze-cnt {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 15px;
+    height: 15px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: #0284C7;
+    color: #FFFFFF;
+    font-size: 0.62rem;
+    font-weight: 800;
+  }
+  .week-freeze-btn:hover .week-freeze-cnt { background: rgba(255,255,255,0.28); }
+  .wb-freeze-pill {
+    display: inline-flex;
+    align-items: center;
+    margin-left: 3px;
+    padding: 0 4px;
+    border-radius: 4px;
+    background: #FFE4E6;
+    color: #BE123C;
+    border: 1px solid #FDA4AF;
+    font-size: 0.6rem;
+    font-weight: 800;
+    line-height: 1.35;
+  }
+  .wb-holiday-pill {
+    display: inline-flex;
+    align-items: center;
+    margin-left: 3px;
+    padding: 0 4px;
+    border-radius: 4px;
+    background: #FEF3C7;
+    color: #92400E;
+    border: 1px solid #F59E0B;
+    font-size: 0.6rem;
+    font-weight: 800;
+    line-height: 1.35;
+  }
+  .week-batch-card.active .wb-freeze-pill { background: #FB7185; color: #FFFFFF; border-color: #FECDD3; }
+  .week-batch-card.active .wb-holiday-pill { background: #F59E0B; color: #FFFFFF; border-color: #FDE68A; }
   .week-pills { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px; flex: 1; min-width: 0; }
   .week-batch-card {
     border: 1px solid #CBD5E1;
@@ -2485,6 +2619,8 @@
     box-shadow: inset 3.5px 0 0 #EF4444;
   }
   .tag-conflict { background: #FEE2E2; color: #991B1B; border: 1px solid #F87171; }
+  .tag-freeze   { background: #FFE4E6; color: #9F1239; border: 1px solid #FB7185; }
+  .tag-holiday  { background: #FEF3C7; color: #92400E; border: 1px solid #F59E0B; }
   .tag-dup      { background: #FEF3C7; color: #92400E; border: 1px solid #F59E0B; }
   .hc-open-mini {
     background: #0284C7;
@@ -2597,7 +2733,7 @@
     letter-spacing: 0.25px;
   }
   .rollover-preview-list {
-    max-height: 168px;
+    max-height: 225px;
     overflow-y: auto;
   }
   .rollover-preview-row {
@@ -2605,7 +2741,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding: 5px 10px;
+    padding: 6px 10px;
     border-bottom: 1px solid var(--border-light);
     font-size: 0.75rem;
   }
@@ -2628,12 +2764,222 @@
     background: #FFFFFF;
     color: #334155;
     border-radius: 4px;
-    padding: 1px 6px;
+    padding: 2px 6px;
     font-size: 0.68rem;
     font-weight: 700;
     cursor: pointer;
   }
   .rollover-nudge-btn:hover { background: #0284C7; color: #FFFFFF; border-color: #0284C7; }
+  .rollover-cascade-btn {
+    border: 1px solid #93C5FD;
+    background: #EFF6FF;
+    color: #1D4ED8;
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .rollover-cascade-btn:hover { background: #0284C7; color: #FFFFFF; border-color: #0284C7; }
+  .ro-modal-hdr {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .ro-step-card {
+    border: 1px solid var(--border-light);
+    border-radius: 8px;
+    background: var(--surface-subtle);
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+  .ro-step-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    color: var(--primary);
+    padding-bottom: 6px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid var(--border-light);
+  }
+  .ro-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 12px;
+    align-items: end;
+  }
+  .ro-grid-2 .form-group { min-width: 0; }
+  .ro-grid-2 .form-group label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    white-space: nowrap;
+    margin-bottom: 2px;
+  }
+  .ro-grid-2 input, .ro-grid-2 select {
+    width: 100%;
+    height: 36px;
+    padding: 6px 10px;
+    box-sizing: border-box;
+  }
+  .ro-date-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .ro-date-wrap input[type="date"] { flex: 1; min-width: 0; }
+  .ro-freeze-bar {
+    margin-top: 10px;
+    padding: 8px 10px;
+    border-radius: 7px;
+    background: #F0F9FF;
+    border: 1px solid #BAE6FD;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 0.76rem;
+  }
+  .ro-quick-freeze {
+    margin-top: 8px;
+    padding: 8px 10px;
+    border-radius: 7px;
+    background: #FFFFFF;
+    border: 1px dashed #38BDF8;
+    display: none;
+    grid-template-columns: 1.5fr 1fr 1fr auto;
+    gap: 6px;
+    align-items: center;
+  }
+  .ro-quick-freeze.open { display: grid; }
+  .ro-quick-freeze input {
+    height: 30px;
+    padding: 4px 7px;
+    font-size: 0.75rem;
+    border: 1px solid #CBD5E1;
+    border-radius: 5px;
+    min-width: 0;
+  }
+  .ro-skip-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: #ECFEFF;
+    color: #0E7490;
+    border: 1px solid #67E8F9;
+    font-size: 0.65rem;
+    font-weight: 700;
+  }
+  .ro-conflict-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: #FEE2E2;
+    color: #991B1B;
+    border: 1px solid #F87171;
+    font-size: 0.65rem;
+    font-weight: 700;
+  }
+  .ro-opts-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px 14px;
+    font-size: 0.76rem;
+  }
+  .ro-opt-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    cursor: pointer;
+    line-height: 1.35;
+  }
+  .ro-opt-item input[type="checkbox"] { margin-top: 2px; flex-shrink: 0; }
+  .ro-opt-item.full { grid-column: span 2; }
+  .bo-card {
+    border: 1px solid var(--border-light);
+    border-radius: 8px;
+    background: var(--surface-subtle);
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+  .bo-add-grid {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr 1fr auto;
+    gap: 8px;
+    align-items: end;
+    margin-bottom: 10px;
+  }
+  .bo-add-grid input { height: 34px; padding: 5px 8px; font-size: 0.78rem; width: 100%; box-sizing: border-box; }
+  .bo-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 205px;
+    overflow-y: auto;
+  }
+  .bo-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 9px;
+    border: 1px solid var(--border-light);
+    border-radius: 6px;
+    background: #FFFFFF;
+    font-size: 0.76rem;
+  }
+  .bo-row.is-disabled { opacity: 0.55; }
+  .bo-mode-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .bo-mode-grp { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+  .bo-mode-btn {
+    border: 1px solid #CBD5E1;
+    background: #FFFFFF;
+    color: #334155;
+    border-radius: 6px;
+    padding: 4px 9px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .bo-mode-btn.active { background: #0284C7; color: #FFFFFF; border-color: #0284C7; }
+  .sw-offset-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .sw-offset-btn {
+    border: 1px solid #CBD5E1;
+    background: #FFFFFF;
+    color: #334155;
+    border-radius: 6px;
+    padding: 5px 11px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .sw-offset-btn.active, .sw-offset-btn:hover { background: #0284C7; color: #FFFFFF; border-color: #0284C7; }
   .rollover-week-pill {
     display: inline-flex;
     align-items: center;
@@ -2719,7 +3065,7 @@
   <div class="header-left-group">
     <div class="title-glass-card" title="Windows Server Patching Schedule Manager — TLIC Patch Ops">
       <h1>🛡️ Windows Server Patching Schedule Manager</h1>
-      <span class="ver-pill">v5.41</span>
+      <span class="ver-pill">v5.42</span>
     </div>
     <button type="button" class="btn btn-live-pill" id="syncStatusBtn" onclick="openSyncModal()" title="Configure or inspect Firebase Real-Time Sync">
       <span id="syncDot" class="live-dot-pulse" style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#10B981;"></span>
@@ -2745,6 +3091,9 @@
       <button type="button" class="hdr-seg-btn" onclick="openHealthCheckLibrary()" title="Browse & manage Post-Patch Health Check SOP procedures">🩺 SOP</button>
       <button type="button" class="hdr-seg-btn" id="kbPlanHdrBtn" onclick="openKbPlanModal()" title="Configure & view Quarter Patch KB Baseline per OS version">
         📦 KBs <span class="log-badge-pill" id="kbCountBadge" style="display:none;">0</span>
+      </button>
+      <button type="button" class="hdr-seg-btn" id="freezeHdrBtn" onclick="openBlackoutModal()" title="Manage Change Freeze Periods & Hong Kong Public Holidays">
+        ❄️ Freeze <span class="log-badge-pill" id="freezeCountBadge" style="display:none;">0</span>
       </button>
       <button type="button" class="hdr-seg-btn" onclick="openAuditDrawer()" title="View shift handover summary & recent change log">
         📋 <span class="log-badge-pill" id="logCountBadge">0</span>
@@ -3127,91 +3476,253 @@
   </div>
 </div>
 
-<!-- Next Quarter Cycle Rollover Modal (Enhanced v5.33) -->
-<div class="modal-backdrop" id="rolloverModal" style="z-index:1230;" onclick="if(event.target===this) closeRolloverModal()">
-  <div class="modal" style="width:620px;max-height:92vh;overflow-y:auto;">
-    <h3 style="margin-bottom:6px;">🚀 Rollover / Clone Schedule to Next Quarter</h3>
-    <p style="margin:0 0 10px;font-size:0.8rem;color:var(--text-muted);line-height:1.45;">
-      Create a new quarterly cycle from <strong><span id="rolloverSourceName">2026 Q4</span></strong> (<strong><span id="rolloverSourceCount">0</span> servers</strong>) while keeping the current cycle archived in the dropdown.
-    </p>
-
-    <div class="form-grid" style="margin-bottom:10px;">
-      <div class="form-group">
-        <label>Target Quarter Name *</label>
-        <input type="text" id="rolloverTargetLabel" value="2027 Q1" placeholder="e.g. 2027 Q1" oninput="updateRolloverPreview()" />
+<!-- Next Quarter Cycle Rollover Modal (Redesigned v5.42) -->
+<div class="modal-backdrop" id="rolloverModal" style="z-index:1230;">
+  <div class="modal" style="width:740px;max-width:96vw;max-height:92vh;overflow-y:auto;">
+    <div class="ro-modal-hdr">
+      <div>
+        <h3 style="margin:0 0 4px;">🚀 Rollover / Clone Schedule to Next Quarter</h3>
+        <p style="margin:0;font-size:0.78rem;color:var(--text-muted);line-height:1.4;">
+          Clone from <strong><span id="rolloverSourceName">2026 Q4</span></strong> (<strong><span id="rolloverSourceCount">0</span> servers</strong>) into a new cycle while keeping the current quarter archived.
+        </p>
       </div>
-      <div class="form-group">
-        <label>Date Shift Strategy</label>
-        <select id="rolloverDateMode" onchange="onRolloverModeChange()">
-          <option value="start_date">Pick Start Date of 1st Week (Auto-Shift All Batches)</option>
-          <option value="shift13w">Auto-Shift +13 Weeks (+91 Days, keeps Sat/Sun)</option>
-          <option value="clear_tw">Clear Time Windows (Set to TBC for fresh planning)</option>
-          <option value="keep_tw">Keep Exact Same Time Windows</option>
-        </select>
-      </div>
+      <button type="button" class="drawer-close" onclick="closeRolloverModal()" title="Close">✕</button>
     </div>
 
     <div id="rolloverOverwriteWarn" class="rollover-overwrite-warn"></div>
 
-    <div id="rolloverStartDateRow" class="form-grid" style="margin-bottom:10px;">
-      <div class="form-group">
-        <label style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
-          <span>1st Week Start Date (Snaps to Weekend)</span>
-          <span id="rolloverFirstWeekBadge" class="rollover-week-pill"></span>
-        </label>
-        <input type="date" id="rolloverFirstWeekDate" onchange="resetRolloverNudges();updateRolloverPreview()" />
+    <!-- Step 1: Cycle & Schedule Settings -->
+    <div class="ro-step-card">
+      <div class="ro-step-hdr">
+        <span>1. Target Cycle &amp; Date Shift</span>
+        <span id="rolloverFirstWeekBadge" class="rollover-week-pill" style="display:none;"></span>
       </div>
-      <div class="form-group">
-        <label>Batch Spacing Mode</label>
-        <select id="rolloverSpacingMode" onchange="resetRolloverNudges();updateRolloverPreview()">
-          <option value="preserve_gaps">Preserve original week gaps</option>
-          <option value="consecutive">Consecutive weekends (+1 week apart)</option>
-        </select>
+      <div class="ro-grid-2">
+        <div class="form-group">
+          <label for="rolloverTargetLabel">Target Quarter Name *</label>
+          <input type="text" id="rolloverTargetLabel" value="2027 Q1" placeholder="e.g. 2027 Q1" oninput="updateRolloverPreview()" />
+        </div>
+        <div class="form-group">
+          <label for="rolloverDateMode">Date Shift Strategy</label>
+          <select id="rolloverDateMode" onchange="onRolloverModeChange()">
+            <option value="start_date">Pick Start Date of 1st Week (Auto-Shift All)</option>
+            <option value="shift13w">Auto-Shift +13 Weeks (+91 Days, keeps Sat/Sun)</option>
+            <option value="clear_tw">Clear Time Windows (Set to TBC)</option>
+            <option value="keep_tw">Keep Exact Same Time Windows</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="rolloverStartDateRow" class="ro-grid-2" style="margin-top:10px;">
+        <div class="form-group">
+          <label for="rolloverFirstWeekDate">1st Week Start Date <span style="font-weight:500;font-size:0.69rem;color:var(--text-muted);">(Snaps to Weekend)</span></label>
+          <div class="ro-date-wrap">
+            <input type="date" id="rolloverFirstWeekDate" onchange="resetRolloverNudges();updateRolloverPreview()" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="rolloverSpacingMode">Batch Spacing Mode</label>
+          <select id="rolloverSpacingMode" onchange="resetRolloverNudges();updateRolloverPreview()">
+            <option value="preserve_gaps">Preserve original week gaps</option>
+            <option value="consecutive">Consecutive weekends (+1 week apart)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Freeze & HK Long Holiday Auto-Skip Bar -->
+      <div id="rolloverFreezeBar" class="ro-freeze-bar">
+        <label style="display:flex;align-items:center;gap:7px;cursor:pointer;font-weight:700;color:var(--text-main);">
+          <input type="checkbox" id="rolloverAutoSkipBlackouts" checked onchange="updateRolloverPreview()" />
+          <span>❄️ Auto-skip Change Freezes &amp; HK Long Holidays (Cascade)</span>
+        </label>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <span id="rolloverBlackoutSummary" style="font-size:0.71rem;color:var(--text-muted);font-weight:600;"></span>
+          <button type="button" class="rollover-nudge-btn" onclick="toggleQuickRolloverFreeze()" title="Add a 1-2 week Change Freeze right here">+ Quick Freeze</button>
+          <button type="button" class="rollover-cascade-btn" onclick="openBlackoutModal()" title="Manage all Change Freezes & HK Public Holidays">❄️ Manage Calendar</button>
+        </div>
+      </div>
+      <div id="rolloverQuickFreezeBox" class="ro-quick-freeze">
+        <input type="text" id="rqfName" placeholder="Freeze name (e.g. CNY / Year-End Freeze)" />
+        <input type="date" id="rqfStart" title="Freeze Start Date" />
+        <input type="date" id="rqfEnd" title="Freeze End Date" />
+        <button type="button" class="btn btn-primary" style="height:30px;padding:0 10px;font-size:0.73rem;" onclick="addQuickRolloverFreeze()">+ Add</button>
       </div>
     </div>
 
+    <!-- Step 2: Weekly Batch Shift Preview -->
     <div id="rolloverPreviewWrap" class="rollover-preview-box">
       <div class="rollover-preview-hdr">
-        <span>📅 Weekly Batch Shift Preview (Click -1w / +1w to skip holidays)</span>
-        <button type="button" id="rolloverResetNudgeBtn" class="rollover-nudge-btn" style="display:none;" onclick="resetRolloverNudges();updateRolloverPreview()">↺ Reset Nudges</button>
+        <span>2. Weekly Batch Shift Preview <span id="rolloverPreviewStats" style="font-weight:600;text-transform:none;margin-left:4px;"></span></span>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span style="font-size:0.65rem;font-weight:600;text-transform:none;color:var(--text-muted);">Single: -1w/+1w · Cascade: ⏮/⏭</span>
+          <button type="button" id="rolloverResetNudgeBtn" class="rollover-nudge-btn" style="display:none;" onclick="resetRolloverNudges();updateRolloverPreview()">↺ Reset Nudges</button>
+        </div>
       </div>
       <div id="rolloverPreviewList" class="rollover-preview-list"></div>
     </div>
 
-    <div style="background:var(--surface-subtle);border:1px solid var(--border-light);border-radius:7px;padding:9px 12px;margin-bottom:12px;display:flex;flex-direction:column;gap:6px;font-size:0.79rem;">
-      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
-        <input type="checkbox" id="rolloverResetStatus" checked />
-        <span>Reset <strong>Status</strong> to blank (Pending), Status Reasons &amp; Health Check Passed flags</span>
-      </label>
-      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
-        <input type="checkbox" id="rolloverKeepEngineers" checked />
-        <span>Keep existing <strong>Engineer (By: Andy / Don / Fung / Operator)</strong> assignments</span>
-      </label>
-      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
-        <input type="checkbox" id="rolloverClearRemarks2" checked />
-        <span>Clear temporary execution notes in <strong>Remarks</strong> (keep permanent notes in SOP Notes)</span>
-      </label>
-      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
-        <input type="checkbox" id="rolloverExcludeSkipped" onchange="updateRolloverPreview()" />
-        <span>Exclude <strong>Skipped</strong> servers (e.g., decommissioned / retired hosts)</span>
-      </label>
-      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
-        <input type="checkbox" id="rolloverDeduplicate" onchange="updateRolloverPreview()" />
-        <span>Auto-deduplicate repeated <strong>Hostnames</strong> (keep 1st occurrence per host)</span>
-      </label>
-      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
-        <input type="checkbox" id="rolloverKeepKbPlan" />
-        <span>Carry over previous quarter's <strong>OS Patch KB Baseline &amp; overrides</strong> (unchecked = start fresh)</span>
-      </label>
-      <label id="rolloverFilteredOnlyWrap" style="display:none;align-items:center;gap:8px;cursor:pointer;">
-        <input type="checkbox" id="rolloverFilteredOnly" onchange="updateRolloverPreview()" />
-        <span id="rolloverFilteredOnlyLabel">Clone only currently filtered rows</span>
-      </label>
+    <!-- Step 3: Cloning Options -->
+    <div class="ro-step-card" style="margin-bottom:4px;">
+      <div class="ro-step-hdr">
+        <span>3. Cloning Options</span>
+        <span style="font-size:0.68rem;font-weight:600;text-transform:none;color:var(--text-muted);">Only Reset Status is checked by default</span>
+      </div>
+      <div class="ro-opts-grid">
+        <label class="ro-opt-item full">
+          <input type="checkbox" id="rolloverResetStatus" checked />
+          <span>Reset <strong>Status</strong> to blank (Pending), Status Reasons &amp; Health Check Passed flags</span>
+        </label>
+        <label class="ro-opt-item">
+          <input type="checkbox" id="rolloverKeepEngineers" />
+          <span>Keep existing <strong>Engineer (By)</strong> assignments</span>
+        </label>
+        <label class="ro-opt-item">
+          <input type="checkbox" id="rolloverClearRemarks2" />
+          <span>Clear temporary notes in <strong>Remarks</strong></span>
+        </label>
+        <label class="ro-opt-item">
+          <input type="checkbox" id="rolloverExcludeSkipped" onchange="updateRolloverPreview()" />
+          <span>Exclude <strong>Skipped</strong> servers (retired hosts)</span>
+        </label>
+        <label class="ro-opt-item">
+          <input type="checkbox" id="rolloverDeduplicate" onchange="updateRolloverPreview()" />
+          <span>Auto-deduplicate repeated <strong>Hostnames</strong></span>
+        </label>
+        <label class="ro-opt-item full">
+          <input type="checkbox" id="rolloverKeepKbPlan" />
+          <span>Carry over previous quarter's <strong>OS Patch KB Baseline &amp; overrides</strong> (unchecked = start fresh)</span>
+        </label>
+        <label id="rolloverFilteredOnlyWrap" class="ro-opt-item full" style="display:none;">
+          <input type="checkbox" id="rolloverFilteredOnly" onchange="updateRolloverPreview()" />
+          <span id="rolloverFilteredOnlyLabel">Clone only currently filtered rows</span>
+        </label>
+      </div>
     </div>
 
     <div class="modal-actions">
       <button type="button" class="btn btn-secondary" onclick="closeRolloverModal()">Cancel</button>
       <button type="button" class="btn btn-primary" id="rolloverCreateBtn" onclick="executeQuarterRollover()">✨ Create New Quarter Cycle</button>
+    </div>
+  </div>
+</div>
+
+<!-- Mid-Quarter Shift Week & Ripple Modal (v5.42) -->
+<div class="modal-backdrop" id="shiftWeekModal" style="z-index:1245;">
+  <div class="modal" style="width:620px;max-width:95vw;max-height:90vh;overflow-y:auto;">
+    <div class="ro-modal-hdr">
+      <div>
+        <h3 style="margin:0 0 4px;">📅 Shift Weekly Batch</h3>
+        <p id="shiftWeekSubtitle" style="margin:0;font-size:0.78rem;color:var(--text-muted);"></p>
+      </div>
+      <button type="button" class="drawer-close" onclick="closeShiftWeekModal()" title="Close">✕</button>
+    </div>
+
+    <div class="ro-step-card">
+      <div class="ro-step-hdr">
+        <span>Shift Offset (Weeks)</span>
+        <span style="font-size:0.69rem;font-weight:600;text-transform:none;color:var(--text-muted);">Supports Ctrl+Z Undo</span>
+      </div>
+      <div class="sw-offset-bar" id="shiftWeekOffsetBar">
+        <button type="button" class="sw-offset-btn" data-off="-2" onclick="setShiftWeekOffset(-2)">-2w</button>
+        <button type="button" class="sw-offset-btn" data-off="-1" onclick="setShiftWeekOffset(-1)">-1w</button>
+        <button type="button" class="sw-offset-btn active" data-off="1" onclick="setShiftWeekOffset(1)">+1w</button>
+        <button type="button" class="sw-offset-btn" data-off="2" onclick="setShiftWeekOffset(2)">+2w</button>
+        <button type="button" class="sw-offset-btn" data-off="3" onclick="setShiftWeekOffset(3)">+3w</button>
+        <button type="button" class="sw-offset-btn" data-off="4" onclick="setShiftWeekOffset(4)">+4w</button>
+        <div style="display:inline-flex;align-items:center;gap:5px;margin-left:auto;font-size:0.74rem;font-weight:700;color:var(--text-muted);">
+          <span>Custom:</span>
+          <input type="number" id="shiftWeekCustomOffset" value="1" min="-26" max="26" style="width:64px;height:29px;padding:3px 6px;border:1px solid #CBD5E1;border-radius:5px;font-size:0.78rem;" oninput="onShiftWeekCustomInput()" />
+          <span>wk(s)</span>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:6px;font-size:0.77rem;">
+        <label style="display:flex;align-items:center;gap:7px;cursor:pointer;">
+          <input type="checkbox" id="shiftWeekRipple" checked onchange="updateShiftWeekPreview()" />
+          <span><strong>Also ripple-shift all later batches</strong> in this quarter (prevents batch collisions)</span>
+        </label>
+        <label style="display:flex;align-items:center;gap:7px;cursor:pointer;">
+          <input type="checkbox" id="shiftWeekAutoSkip" checked onchange="updateShiftWeekPreview()" />
+          <span>❄️ <strong>Auto-skip Change Freezes &amp; HK Long Holidays</strong> when shifting forward</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="rollover-preview-box">
+      <div class="rollover-preview-hdr">
+        <span>Affected Batches Preview</span>
+        <span id="shiftWeekPreviewCount" style="font-weight:600;text-transform:none;"></span>
+      </div>
+      <div id="shiftWeekPreviewList" class="rollover-preview-list"></div>
+    </div>
+
+    <div class="modal-actions">
+      <button type="button" class="btn btn-secondary" onclick="closeShiftWeekModal()">Cancel</button>
+      <button type="button" class="btn btn-primary" id="shiftWeekApplyBtn" onclick="executeShiftWeek()">📅 Apply Week Shift</button>
+    </div>
+  </div>
+</div>
+
+<!-- Holidays & Change Freeze Calendar Manager (v5.42) -->
+<div class="modal-backdrop" id="blackoutModal" style="z-index:1265;">
+  <div class="modal" style="width:700px;max-width:96vw;max-height:92vh;overflow-y:auto;">
+    <div class="ro-modal-hdr">
+      <div>
+        <h3 style="margin:0 0 4px;">❄️ Change Freeze &amp; Hong Kong Holidays Calendar</h3>
+        <p style="margin:0;font-size:0.78rem;color:var(--text-muted);line-height:1.4;">
+          Synced across your workspace. Rollover &amp; Shift Week auto-skip blocked dates, and any server scheduled inside a <strong>Change Freeze</strong> is flagged in <strong>⚠️ Flags</strong>.
+        </p>
+      </div>
+      <button type="button" class="drawer-close" onclick="closeBlackoutModal()" title="Close">✕</button>
+    </div>
+
+    <!-- Custom Change Freezes -->
+    <div class="bo-card">
+      <div class="ro-step-hdr">
+        <span>❄️ Custom Change Freeze Periods (1–2 Weeks / Blackout Windows)</span>
+        <span id="boFreezeCountLabel" style="font-size:0.69rem;font-weight:600;text-transform:none;color:var(--text-muted);"></span>
+      </div>
+      <div class="bo-add-grid">
+        <div class="form-group">
+          <label for="boFreezeName">Freeze Name *</label>
+          <input type="text" id="boFreezeName" placeholder="e.g. Year-End Change Freeze / Audit Freeze" />
+        </div>
+        <div class="form-group">
+          <label for="boFreezeStart">Start Date *</label>
+          <input type="date" id="boFreezeStart" />
+        </div>
+        <div class="form-group">
+          <label for="boFreezeEnd">End Date *</label>
+          <input type="date" id="boFreezeEnd" />
+        </div>
+        <button type="button" class="btn btn-primary" style="height:34px;padding:0 12px;font-size:0.76rem;" onclick="addCustomFreezeFromModal()">+ Add Freeze</button>
+      </div>
+      <div id="boCustomFreezeList" class="bo-list"></div>
+    </div>
+
+    <!-- Built-in Hong Kong General Holidays -->
+    <div class="bo-card" style="margin-bottom:4px;">
+      <div class="ro-step-hdr">
+        <span>🇭🇰 Built-in Hong Kong General Holidays (2026–2028)</span>
+        <span style="font-size:0.68rem;font-weight:600;text-transform:none;color:var(--text-muted);">Default: Long Holiday Weekends only</span>
+      </div>
+      <div class="bo-mode-bar">
+        <div class="bo-mode-grp" id="boHkModeBtns">
+          <button type="button" class="bo-mode-btn" data-mode="long_weekends" onclick="setHkHolidayMode('long_weekends')">Long Holiday Weekends (Default)</button>
+          <button type="button" class="bo-mode-btn" data-mode="all" onclick="setHkHolidayMode('all')">All HK Holidays</button>
+          <button type="button" class="bo-mode-btn" data-mode="off" onclick="setHkHolidayMode('off')">Off</button>
+        </div>
+        <div class="bo-mode-grp" id="boHkYearTabs">
+          <button type="button" class="bo-mode-btn active" data-yr="2026" onclick="setBlackoutHkYear(2026)">2026</button>
+          <button type="button" class="bo-mode-btn" data-yr="2027" onclick="setBlackoutHkYear(2027)">2027</button>
+          <button type="button" class="bo-mode-btn" data-yr="2028" onclick="setBlackoutHkYear(2028)">2028</button>
+        </div>
+      </div>
+      <div id="boHkHolidayList" class="bo-list"></div>
+    </div>
+
+    <div class="modal-actions">
+      <button type="button" class="btn btn-primary" onclick="closeBlackoutModal()">Done</button>
     </div>
   </div>
 </div>
@@ -3914,6 +4425,8 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     if (document.getElementById('sopImageLightbox').classList.contains('open')) { closeSopImageLightbox(); return; }
     if (document.getElementById('confirmModal').classList.contains('open')) { closeConfirmModal(false); return; }
+    if (document.getElementById('blackoutModal') && document.getElementById('blackoutModal').classList.contains('open')) { closeBlackoutModal(); return; }
+    if (document.getElementById('shiftWeekModal') && document.getElementById('shiftWeekModal').classList.contains('open')) { closeShiftWeekModal(); return; }
     if (document.getElementById('statusReasonModal').classList.contains('open')) { cancelStatusReasonModal(); return; }
     if (document.getElementById('serverKbModal').classList.contains('open')) { requestCloseServerKbModal(); return; }
     if (document.getElementById('kbPlanModal').classList.contains('open')) { requestCloseKbPlanModal(); return; }
@@ -4169,6 +4682,7 @@ async function pushStateToFirebase() {
       hcStepChecks: _hcStepChecks || {},
       customSops: appState.customSops || {},
       sopSettings: appState.sopSettings || { docBaseUrl: '', attachedDocs: {} },
+      blackoutSettings: ensureBlackoutSettings(),
       auditLogs: auditLogs.slice(0, 80),
       updatedBy: clientSessionId,
       updatedAt: Date.now()
@@ -4210,6 +4724,7 @@ function startFirebaseRealtimeStream() {
             if (msg.data.hcStepChecks) { appState.hcStepChecks = msg.data.hcStepChecks; _hcStepChecks = appState.hcStepChecks; }
             if (msg.data.customSops) { appState.customSops = msg.data.customSops; }
             if (msg.data.sopSettings) { appState.sopSettings = msg.data.sopSettings; }
+            if (msg.data.blackoutSettings) { appState.blackoutSettings = msg.data.blackoutSettings; }
             ensureCyclesStructure();
             if (Array.isArray(msg.data.auditLogs)) { auditLogs = msg.data.auditLogs; localStorage.setItem(AUDIT_KEY, JSON.stringify(auditLogs)); updateAuditUI(); }
             localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
@@ -4227,6 +4742,7 @@ function startFirebaseRealtimeStream() {
               if (remoteData.hcStepChecks) { appState.hcStepChecks = remoteData.hcStepChecks; _hcStepChecks = appState.hcStepChecks; }
               if (remoteData.customSops) { appState.customSops = remoteData.customSops; }
               if (remoteData.sopSettings) { appState.sopSettings = remoteData.sopSettings; }
+              if (remoteData.blackoutSettings) { appState.blackoutSettings = remoteData.blackoutSettings; }
               ensureCyclesStructure();
               if (Array.isArray(remoteData.auditLogs)) { auditLogs = remoteData.auditLogs; updateAuditUI(); }
               localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
@@ -5223,7 +5739,195 @@ function parseShutBootOrder(srv) {
   return { shutOrder, bootOrder };
 }
 
-const ALERT_FLAG_CLASSES = new Set(['tag-warn', 'tag-dup', 'tag-conflict']);
+/* Built-in Official Hong Kong General Holidays (2026–2028) & Change Freeze Calendar Engine (v5.42) */
+const HK_GENERAL_HOLIDAYS = [
+  // 2026 Hong Kong General Holidays
+  { id: 'hk_2026_nyd', year: 2026, name: "New Year's Day", startDate: '2026-01-01', endDate: '2026-01-01', isLongHoliday: false, desc: 'Thu · 1 day' },
+  { id: 'hk_2026_cny', year: 2026, name: 'Lunar New Year', startDate: '2026-02-17', endDate: '2026-02-19', isLongHoliday: true, desc: 'Tue–Thu · 3-day break' },
+  { id: 'hk_2026_easter_cm', year: 2026, name: 'Easter & Ching Ming Long Holiday', startDate: '2026-04-03', endDate: '2026-04-07', isLongHoliday: true, desc: 'Fri–Tue · 5-day long weekend' },
+  { id: 'hk_2026_labour', year: 2026, name: 'Labour Day', startDate: '2026-05-01', endDate: '2026-05-01', isLongHoliday: true, desc: 'Fri · 3-day long weekend' },
+  { id: 'hk_2026_buddha', year: 2026, name: 'Birthday of the Buddha (Observed)', startDate: '2026-05-25', endDate: '2026-05-25', isLongHoliday: true, desc: 'Mon · 3-day long weekend' },
+  { id: 'hk_2026_tuenng', year: 2026, name: 'Tuen Ng Festival', startDate: '2026-06-19', endDate: '2026-06-19', isLongHoliday: true, desc: 'Fri · 3-day long weekend' },
+  { id: 'hk_2026_hksar', year: 2026, name: 'HKSAR Establishment Day', startDate: '2026-07-01', endDate: '2026-07-01', isLongHoliday: false, desc: 'Wed · 1 day' },
+  { id: 'hk_2026_midautumn', year: 2026, name: 'Day following Mid-Autumn Festival', startDate: '2026-09-26', endDate: '2026-09-26', isLongHoliday: true, desc: 'Sat · Weekend holiday' },
+  { id: 'hk_2026_natday', year: 2026, name: 'National Day', startDate: '2026-10-01', endDate: '2026-10-01', isLongHoliday: false, desc: 'Thu · 1 day' },
+  { id: 'hk_2026_chungyeung', year: 2026, name: 'Chung Yeung Festival (Observed)', startDate: '2026-10-19', endDate: '2026-10-19', isLongHoliday: true, desc: 'Mon · 3-day long weekend' },
+  { id: 'hk_2026_xmas', year: 2026, name: 'Christmas Long Weekend', startDate: '2026-12-25', endDate: '2026-12-26', isLongHoliday: true, desc: 'Fri–Sat · 3-day long weekend' },
+
+  // 2027 Hong Kong General Holidays
+  { id: 'hk_2027_nyd', year: 2027, name: "New Year's Day", startDate: '2027-01-01', endDate: '2027-01-01', isLongHoliday: true, desc: 'Fri · 3-day long weekend' },
+  { id: 'hk_2027_cny', year: 2027, name: 'Lunar New Year', startDate: '2027-02-06', endDate: '2027-02-09', isLongHoliday: true, desc: 'Sat–Tue · 4-day long weekend' },
+  { id: 'hk_2027_easter', year: 2027, name: 'Easter Long Weekend', startDate: '2027-03-26', endDate: '2027-03-29', isLongHoliday: true, desc: 'Fri–Mon · 4-day long weekend' },
+  { id: 'hk_2027_chingming', year: 2027, name: 'Ching Ming Festival', startDate: '2027-04-05', endDate: '2027-04-05', isLongHoliday: true, desc: 'Mon · 3-day long weekend' },
+  { id: 'hk_2027_labour', year: 2027, name: 'Labour Day', startDate: '2027-05-01', endDate: '2027-05-01', isLongHoliday: true, desc: 'Sat · Weekend holiday' },
+  { id: 'hk_2027_buddha', year: 2027, name: 'Birthday of the Buddha', startDate: '2027-05-13', endDate: '2027-05-13', isLongHoliday: false, desc: 'Thu · 1 day' },
+  { id: 'hk_2027_tuenng', year: 2027, name: 'Tuen Ng Festival', startDate: '2027-06-09', endDate: '2027-06-09', isLongHoliday: false, desc: 'Wed · 1 day' },
+  { id: 'hk_2027_hksar', year: 2027, name: 'HKSAR Establishment Day', startDate: '2027-07-01', endDate: '2027-07-01', isLongHoliday: false, desc: 'Thu · 1 day' },
+  { id: 'hk_2027_midautumn', year: 2027, name: 'Day following Mid-Autumn Festival', startDate: '2027-09-16', endDate: '2027-09-16', isLongHoliday: false, desc: 'Thu · 1 day' },
+  { id: 'hk_2027_natday', year: 2027, name: 'National Day', startDate: '2027-10-01', endDate: '2027-10-01', isLongHoliday: true, desc: 'Fri · 3-day long weekend' },
+  { id: 'hk_2027_chungyeung', year: 2027, name: 'Chung Yeung Festival', startDate: '2027-10-08', endDate: '2027-10-08', isLongHoliday: true, desc: 'Fri · 3-day long weekend' },
+  { id: 'hk_2027_xmas', year: 2027, name: 'Christmas Long Weekend', startDate: '2027-12-25', endDate: '2027-12-27', isLongHoliday: true, desc: 'Sat–Mon · 3-day long weekend' },
+
+  // 2028 Hong Kong General Holidays
+  { id: 'hk_2028_nyd', year: 2028, name: "New Year's Day", startDate: '2028-01-01', endDate: '2028-01-01', isLongHoliday: true, desc: 'Sat · Weekend holiday' },
+  { id: 'hk_2028_cny', year: 2028, name: 'Lunar New Year', startDate: '2028-01-26', endDate: '2028-01-28', isLongHoliday: true, desc: 'Wed–Fri · 5-day long break' },
+  { id: 'hk_2028_chingming', year: 2028, name: 'Ching Ming Festival', startDate: '2028-04-04', endDate: '2028-04-04', isLongHoliday: false, desc: 'Tue · 1 day' },
+  { id: 'hk_2028_easter', year: 2028, name: 'Easter Long Weekend', startDate: '2028-04-14', endDate: '2028-04-17', isLongHoliday: true, desc: 'Fri–Mon · 4-day long weekend' },
+  { id: 'hk_2028_labour_buddha', year: 2028, name: 'Labour Day & Birthday of the Buddha', startDate: '2028-05-01', endDate: '2028-05-02', isLongHoliday: true, desc: 'Mon–Tue · 4-day long weekend' },
+  { id: 'hk_2028_tuenng', year: 2028, name: 'Tuen Ng Festival (Observed)', startDate: '2028-05-29', endDate: '2028-05-29', isLongHoliday: true, desc: 'Mon · 3-day long weekend' },
+  { id: 'hk_2028_hksar', year: 2028, name: 'HKSAR Establishment Day', startDate: '2028-07-01', endDate: '2028-07-01', isLongHoliday: true, desc: 'Sat · Weekend holiday' },
+  { id: 'hk_2028_natday', year: 2028, name: 'National Day (Observed)', startDate: '2028-10-02', endDate: '2028-10-02', isLongHoliday: true, desc: 'Mon · 3-day long weekend' },
+  { id: 'hk_2028_midautumn', year: 2028, name: 'Day following Mid-Autumn Festival', startDate: '2028-10-04', endDate: '2028-10-04', isLongHoliday: false, desc: 'Wed · 1 day' },
+  { id: 'hk_2028_chungyeung', year: 2028, name: 'Chung Yeung Festival', startDate: '2028-10-26', endDate: '2028-10-26', isLongHoliday: false, desc: 'Thu · 1 day' },
+  { id: 'hk_2028_xmas', year: 2028, name: 'Christmas Long Weekend', startDate: '2028-12-25', endDate: '2028-12-26', isLongHoliday: true, desc: 'Mon–Tue · 4-day long weekend' }
+];
+
+function ensureBlackoutSettings() {
+  if (!appState) return { hkMode: 'long_weekends', disabledHkIds: [], freezes: [] };
+  if (!appState.blackoutSettings || typeof appState.blackoutSettings !== 'object' || Array.isArray(appState.blackoutSettings)) {
+    appState.blackoutSettings = { hkMode: 'long_weekends', disabledHkIds: [], freezes: [] };
+  }
+  const bs = appState.blackoutSettings;
+  if (!['long_weekends', 'all', 'off'].includes(bs.hkMode)) bs.hkMode = 'long_weekends';
+  if (!Array.isArray(bs.disabledHkIds)) bs.disabledHkIds = [];
+  if (!Array.isArray(bs.freezes)) bs.freezes = [];
+  bs.freezes = bs.freezes
+    .filter(f => f && typeof f === 'object' && f.startDate && f.endDate)
+    .map(f => ({
+      id: String(f.id || ('frz_' + Math.random().toString(36).slice(2, 9))),
+      name: String(f.name || 'Change Freeze').trim(),
+      startDate: String(f.startDate).slice(0, 10),
+      endDate: String(f.endDate).slice(0, 10),
+      enabled: f.enabled !== false
+    }));
+  return bs;
+}
+
+function parseYmdToUtcMs(ymd) {
+  const m = String(ymd || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!m) return null;
+  return Date.UTC(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10));
+}
+
+function formatBlackoutSpan(startDate, endDate) {
+  const sMs = parseYmdToUtcMs(startDate);
+  const eMs = parseYmdToUtcMs(endDate || startDate);
+  if (sMs === null) return String(startDate || '');
+  const sDt = new Date(sMs);
+  const eDt = new Date(eMs === null ? sMs : eMs);
+  const sd = sDt.getUTCDate(), sm = MONTH_NAMES[sDt.getUTCMonth()], sy = sDt.getUTCFullYear();
+  const ed = eDt.getUTCDate(), em = MONTH_NAMES[eDt.getUTCMonth()], ey = eDt.getUTCFullYear();
+  if (sMs === eMs || eMs === null) return `${sd} ${sm} ${sy}`;
+  if (sm === em && sy === ey) return `${sd}–${ed} ${sm} ${sy}`;
+  if (sy === ey) return `${sd} ${sm}–${ed} ${em} ${sy}`;
+  return `${sd} ${sm} ${sy}–${ed} ${em} ${ey}`;
+}
+
+function getActiveBlackoutPeriods() {
+  const bs = ensureBlackoutSettings();
+  const freezes = [];
+  bs.freezes.forEach(f => {
+    if (!f.enabled) return;
+    const sMs = parseYmdToUtcMs(f.startDate);
+    const eMs = parseYmdToUtcMs(f.endDate);
+    if (sMs === null || eMs === null) return;
+    freezes.push({
+      ...f,
+      type: 'freeze',
+      startMs: Math.min(sMs, eMs),
+      endMs: Math.max(sMs, eMs)
+    });
+  });
+
+  const holidays = [];
+  const disabledSet = new Set(bs.disabledHkIds || []);
+  if (bs.hkMode !== 'off') {
+    HK_GENERAL_HOLIDAYS.forEach(h => {
+      if (bs.hkMode === 'long_weekends' && !h.isLongHoliday) return;
+      if (disabledSet.has(h.id)) return;
+      const sMs = parseYmdToUtcMs(h.startDate);
+      const eMs = parseYmdToUtcMs(h.endDate);
+      if (sMs === null || eMs === null) return;
+      holidays.push({
+        ...h,
+        type: 'holiday',
+        startMs: Math.min(sMs, eMs),
+        endMs: Math.max(sMs, eMs)
+      });
+    });
+  }
+  return { freezes, holidays };
+}
+
+function findBlackoutMatchesForRange(startUtcMs, endUtcMs, isWeekendBatch) {
+  if (startUtcMs === null || startUtcMs === undefined) return { freezes: [], holidays: [], all: [] };
+  const sMs = Math.min(startUtcMs, endUtcMs != null ? endUtcMs : startUtcMs);
+  const eMs = Math.max(startUtcMs, endUtcMs != null ? endUtcMs : startUtcMs);
+  const { freezes, holidays } = getActiveBlackoutPeriods();
+
+  // Custom Change Freezes use exact inclusive date overlap
+  const matchedFreezes = freezes.filter(f => sMs <= f.endMs && eMs >= f.startMs);
+
+  // HK Holidays: for Weekend batches, treat adjacent Fri/Mon long-weekend holidays as overlapping that weekend
+  const holCheckStart = isWeekendBatch ? (sMs - 86400000) : sMs;
+  const holCheckEnd = isWeekendBatch ? (eMs + 86400000) : eMs;
+  const matchedHolidays = holidays.filter(h => {
+    if (isWeekendBatch && h.isLongHoliday) {
+      return holCheckStart <= h.endMs && holCheckEnd >= h.startMs;
+    }
+    return sMs <= h.endMs && eMs >= h.startMs;
+  });
+
+  return {
+    freezes: matchedFreezes,
+    holidays: matchedHolidays,
+    all: [...matchedFreezes, ...matchedHolidays]
+  };
+}
+
+function findBlackoutMatchesForServer(srv, meta) {
+  if (!meta || meta.weekKey === '9999-W99') return { freezes: [], holidays: [], all: [] };
+  let sMs = meta.startDateUtcMs;
+  let eMs = meta.startDateUtcMs;
+  if (!meta.isWeekdayBatch && meta.isoYear && meta.isoWeek && meta.isoYear < 9000) {
+    const { sat, sun } = getWeekendDatesFromISO(meta.isoYear, meta.isoWeek);
+    sMs = sat.getTime();
+    eMs = sun.getTime();
+    if (meta.startDateUtcMs && meta.startDateUtcMs < sMs) sMs = meta.startDateUtcMs;
+  }
+  if (meta.localEndMs && meta.localStartMs) {
+    const endLocal = new Date(meta.localEndMs);
+    const endUtcDay = Date.UTC(endLocal.getFullYear(), endLocal.getMonth(), endLocal.getDate());
+    if (eMs !== null && endUtcDay > eMs && (endUtcDay - eMs) <= 3 * 86400000) {
+      // Only extend into Monday if end time is past 00:00 (e.g. Sunday 10:00 - Monday 07:30)
+      if (endLocal.getHours() > 0 || endLocal.getMinutes() > 0) {
+        eMs = endUtcDay;
+      }
+    }
+  }
+  return findBlackoutMatchesForRange(sMs, eMs, !meta.isWeekdayBatch);
+}
+
+function updateFreezeBadgeUI() {
+  const bs = ensureBlackoutSettings();
+  const activeFreezes = bs.freezes.filter(f => f.enabled).length;
+  const cntEl = document.getElementById('freezeCountBadge');
+  const btnEl = document.getElementById('freezeHdrBtn');
+  if (cntEl) {
+    if (activeFreezes > 0) {
+      cntEl.textContent = String(activeFreezes);
+      cntEl.style.display = 'inline-block';
+    } else {
+      cntEl.style.display = 'none';
+    }
+  }
+  if (btnEl) {
+    const hkLbl = bs.hkMode === 'long_weekends' ? 'HK Long Weekends ON' : (bs.hkMode === 'all' ? 'All HK Holidays ON' : 'HK Holidays OFF');
+    btnEl.title = `Manage Change Freeze Periods (${activeFreezes} active) & Hong Kong Holidays (${hkLbl})`;
+  }
+}
+
+const ALERT_FLAG_CLASSES = new Set(['tag-warn', 'tag-dup', 'tag-conflict', 'tag-freeze']);
 const SEQUENCE_FLAG_CLASSES = new Set(['tag-seq1', 'tag-seq2', 'tag-shut1', 'tag-shut2', 'tag-boot1', 'tag-boot2']);
 function hasRealAlertFlag(srv) {
   return !!(srv && Array.isArray(srv.flags) && srv.flags.some(fl => ALERT_FLAG_CLASSES.has(fl.cls)));
@@ -5292,6 +5996,23 @@ function getSortedAndGrouped() {
     const env = detectEnvironment(s.hostname);
     const seqRank = getSequenceRank(s);
     const flags = detectSmartFlags(s);
+    const boMatch = findBlackoutMatchesForServer(s, meta);
+    if (boMatch.freezes.length > 0) {
+      const fDesc = boMatch.freezes.map(f => `${f.name} (${formatBlackoutSpan(f.startDate, f.endDate)})`).join('; ');
+      flags.push({
+        cls: 'tag-freeze',
+        text: '❄️ Freeze Conflict',
+        title: `Scheduled inside Change Freeze: ${fDesc}`
+      });
+    }
+    if (boMatch.holidays.length > 0) {
+      const hDesc = boMatch.holidays.map(h => `${h.name} (${formatBlackoutSpan(h.startDate, h.endDate)})`).join('; ');
+      flags.push({
+        cls: 'tag-holiday',
+        text: '🇭🇰 Holiday',
+        title: `Overlaps HK Public Holiday: ${hDesc}`
+      });
+    }
     const suggestedTwList = buildSuggestedTimeWindows(s.timeWin, s.maintWin);
     const suggestedTw = buildSuggestedTimeWindow(s.timeWin, s.maintWin);
     const isInLiveSpan = Array.isArray(meta.localWindows) && meta.localWindows.length > 0
@@ -5573,8 +6294,10 @@ function ensureCyclesStructure() {
     activeCycObj.kbPlan = {};
   }
   appState.servers = activeCycObj.servers;
+  ensureBlackoutSettings();
   sanitizeAllServerOsLabels();
   updateCycleSelectorUI();
+  updateFreezeBadgeUI();
   if (typeof updateKbHeaderBadge === 'function') updateKbHeaderBadge();
 }
 function updateCycleSelectorUI() {
@@ -5708,9 +6431,43 @@ function computeRolloverWeekPlan(sourceList) {
     if (!distinctIsoWeeks.includes(isoId)) distinctIsoWeeks.push(isoId);
   });
 
+  const autoSkipEl = document.getElementById('rolloverAutoSkipBlackouts');
+  const autoSkip = !!(autoSkipEl && autoSkipEl.checked) && (mode === 'start_date' || mode === 'shift13w');
+
+  const getTargetRangeForDelta = (b, deltaWks) => {
+    const srcSat = getWeekendDatesFromISO(b.isoYear, b.isoWeek).sat;
+    const tgtSat = new Date(srcSat.getTime() + deltaWks * 7 * 86400000);
+    const tgtInfo = getISOWeekInfo(new Date(tgtSat.getUTCFullYear(), tgtSat.getUTCMonth(), tgtSat.getUTCDate()));
+    const tgtWkPad = String(tgtInfo.isoWeek).padStart(2, '0');
+    if (b.isWeekdayBatch && b.minDateUtcMs) {
+      const sMs = b.minDateUtcMs + deltaWks * 7 * 86400000;
+      const eMs = (b.maxDateUtcMs || b.minDateUtcMs) + deltaWks * 7 * 86400000;
+      return {
+        tgtInfo,
+        targetShort: `W${tgtWkPad}·WD`,
+        targetRange: formatDateSpanLabel(sMs, eMs),
+        startMs: sMs,
+        endMs: eMs,
+        isWeekend: false
+      };
+    }
+    const { sat, sun } = getWeekendDatesFromISO(tgtInfo.isoYear, tgtInfo.isoWeek);
+    return {
+      tgtInfo,
+      targetShort: `W${tgtWkPad}`,
+      targetRange: formatWeekendRange(tgtInfo.isoYear, tgtInfo.isoWeek),
+      startMs: sat.getTime(),
+      endMs: sun.getTime(),
+      isWeekend: true
+    };
+  };
+
   const deltaByWeek = {};
   const rows = [];
-  datedKeys.forEach(wk => {
+  let cascadeAutoSkip = 0;
+  let totalAutoSkippedBatches = 0;
+
+  datedKeys.forEach((wk, wkPos) => {
     const b = weekBuckets[wk];
     const srcSat = getWeekendDatesFromISO(b.isoYear, b.isoWeek).sat;
     const isoIdx = distinctIsoWeeks.indexOf(`${b.isoYear}-W${String(b.isoWeek).padStart(2, '0')}`);
@@ -5726,26 +6483,50 @@ function computeRolloverWeekPlan(sourceList) {
         baseDelta = Math.round((targetFirstSat.getTime() - sourceFirstSat.getTime()) / (7 * 86400000));
       }
     }
-    const totalDelta = baseDelta + nudge;
+
+    let autoDelta = baseDelta + cascadeAutoSkip;
+    let skippedWeeksHere = 0;
+    const skippedReasons = [];
+    if (autoSkip) {
+      let guard = 0;
+      while (guard < 26) {
+        const cand = getTargetRangeForDelta(b, autoDelta);
+        const match = findBlackoutMatchesForRange(cand.startMs, cand.endMs, cand.isWeekend);
+        if (match.all.length === 0) break;
+        const names = [...new Set(match.all.map(x => x.name))];
+        skippedReasons.push(`${cand.targetShort} (${names.join(', ')})`);
+        cascadeAutoSkip += 1;
+        autoDelta += 1;
+        skippedWeeksHere += 1;
+        guard += 1;
+      }
+    }
+    if (skippedWeeksHere > 0) totalAutoSkippedBatches += 1;
+
+    const totalDelta = autoDelta + nudge;
     deltaByWeek[wk] = totalDelta;
 
-    const tgtSat = new Date(srcSat.getTime() + totalDelta * 7 * 86400000);
-    const tgtInfo = getISOWeekInfo(new Date(tgtSat.getUTCFullYear(), tgtSat.getUTCMonth(), tgtSat.getUTCDate()));
-    const tgtWkPad = String(tgtInfo.isoWeek).padStart(2, '0');
+    const finalInfo = getTargetRangeForDelta(b, totalDelta);
+    const finalConflict = (mode === 'start_date' || mode === 'shift13w')
+      ? findBlackoutMatchesForRange(finalInfo.startMs, finalInfo.endMs, finalInfo.isWeekend)
+      : { freezes: [], holidays: [], all: [] };
     const srcRange = (b.isWeekdayBatch && b.minDateUtcMs)
       ? formatDateSpanLabel(b.minDateUtcMs, b.maxDateUtcMs || b.minDateUtcMs)
       : formatWeekendRange(b.isoYear, b.isoWeek);
-    const tgtRange = (b.isWeekdayBatch && b.minDateUtcMs)
-      ? formatDateSpanLabel(b.minDateUtcMs + totalDelta * 7 * 86400000, (b.maxDateUtcMs || b.minDateUtcMs) + totalDelta * 7 * 86400000)
-      : formatWeekendRange(tgtInfo.isoYear, tgtInfo.isoWeek);
+
     rows.push({
       weekKey: wk,
+      wkPos,
       sourceShort: b.shortWeek,
       sourceRange: srcRange,
-      targetShort: b.isWeekdayBatch ? `W${tgtWkPad}·WD` : `W${tgtWkPad}`,
-      targetRange: tgtRange,
+      targetShort: finalInfo.targetShort,
+      targetRange: finalInfo.targetRange,
       count: b.count,
       nudge,
+      autoShiftTotal: cascadeAutoSkip,
+      skippedWeeksHere,
+      skippedReasons,
+      finalConflict,
       totalDelta,
       isTbc: false
     });
@@ -5760,12 +6541,16 @@ function computeRolloverWeekPlan(sourceList) {
       targetRange: 'Kept as TBC',
       count: weekBuckets['9999-W99'].count,
       nudge: 0,
+      autoShiftTotal: 0,
+      skippedWeeksHere: 0,
+      skippedReasons: [],
+      finalConflict: { freezes: [], holidays: [], all: [] },
       totalDelta: 0,
       isTbc: true
     });
   }
 
-  return { rows, deltaByWeek, targetFirstInfo };
+  return { rows, deltaByWeek, targetFirstInfo, totalAutoSkippedBatches, datedKeys };
 }
 function resetRolloverNudges() {
   _rolloverWeekNudges = {};
@@ -5775,6 +6560,56 @@ function nudgeRolloverWeek(wk, delta) {
   if (_rolloverWeekNudges[wk] === 0) delete _rolloverWeekNudges[wk];
   updateRolloverPreview();
 }
+function nudgeRolloverCascade(wk, delta) {
+  const sourceList = getRolloverSourceList();
+  const { datedKeys } = computeRolloverWeekPlan(sourceList);
+  const startIdx = datedKeys.indexOf(wk);
+  if (startIdx < 0) { nudgeRolloverWeek(wk, delta); return; }
+  for (let i = startIdx; i < datedKeys.length; i++) {
+    const k = datedKeys[i];
+    _rolloverWeekNudges[k] = (_rolloverWeekNudges[k] || 0) + delta;
+    if (_rolloverWeekNudges[k] === 0) delete _rolloverWeekNudges[k];
+  }
+  updateRolloverPreview();
+}
+function toggleQuickRolloverFreeze() {
+  const box = document.getElementById('rolloverQuickFreezeBox');
+  if (!box) return;
+  const opening = !box.classList.contains('open');
+  box.classList.toggle('open', opening);
+  if (opening) {
+    const nameEl = document.getElementById('rqfName');
+    if (nameEl) nameEl.focus();
+  }
+}
+function addQuickRolloverFreeze() {
+  const name = (document.getElementById('rqfName').value || '').trim() || 'Change Freeze';
+  const startDate = (document.getElementById('rqfStart').value || '').trim();
+  const endDate = (document.getElementById('rqfEnd').value || '').trim() || startDate;
+  if (!startDate) { showToast('⚠️ Please select a Start Date for the Change Freeze'); return; }
+  const sMs = parseYmdToUtcMs(startDate);
+  const eMs = parseYmdToUtcMs(endDate);
+  const normStart = (sMs !== null && eMs !== null && eMs < sMs) ? endDate : startDate;
+  const normEnd = (sMs !== null && eMs !== null && eMs < sMs) ? startDate : endDate;
+
+  const bs = ensureBlackoutSettings();
+  bs.freezes.push({
+    id: 'frz_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+    name,
+    startDate: normStart,
+    endDate: normEnd,
+    enabled: true
+  });
+  saveState();
+  updateFreezeBadgeUI();
+  renderTable();
+  document.getElementById('rqfName').value = '';
+  document.getElementById('rqfStart').value = '';
+  document.getElementById('rqfEnd').value = '';
+  document.getElementById('rolloverQuickFreezeBox').classList.remove('open');
+  updateRolloverPreview();
+  showToast(`❄️ Added Change Freeze: ${name} (${formatBlackoutSpan(normStart, normEnd)})`);
+}
 function onRolloverModeChange() {
   resetRolloverNudges();
   updateRolloverPreview();
@@ -5782,23 +6617,37 @@ function onRolloverModeChange() {
 function updateRolloverPreview() {
   const mode = document.getElementById('rolloverDateMode').value;
   const startRow = document.getElementById('rolloverStartDateRow');
+  const freezeBar = document.getElementById('rolloverFreezeBar');
   const prevWrap = document.getElementById('rolloverPreviewWrap');
   const badgeEl = document.getElementById('rolloverFirstWeekBadge');
   const listEl = document.getElementById('rolloverPreviewList');
+  const statsEl = document.getElementById('rolloverPreviewStats');
+  const sumEl = document.getElementById('rolloverBlackoutSummary');
   const resetBtn = document.getElementById('rolloverResetNudgeBtn');
   const warnEl = document.getElementById('rolloverOverwriteWarn');
   const createBtn = document.getElementById('rolloverCreateBtn');
 
+  const isDateShift = (mode === 'start_date' || mode === 'shift13w');
   if (startRow) startRow.style.display = mode === 'start_date' ? 'grid' : 'none';
-  if (prevWrap) prevWrap.style.display = (mode === 'start_date' || mode === 'shift13w') ? 'block' : 'none';
+  if (freezeBar) freezeBar.style.display = isDateShift ? 'flex' : 'none';
+  if (!isDateShift) {
+    const qf = document.getElementById('rolloverQuickFreezeBox');
+    if (qf) qf.classList.remove('open');
+  }
+  if (prevWrap) prevWrap.style.display = isDateShift ? 'block' : 'none';
+
+  const bs = ensureBlackoutSettings();
+  const activeFreezes = bs.freezes.filter(f => f.enabled).length;
+  const hkLbl = bs.hkMode === 'long_weekends' ? 'HK Long Weekends ON' : (bs.hkMode === 'all' ? 'All HK Holidays ON' : 'HK Holidays OFF');
+  if (sumEl) sumEl.textContent = `${activeFreezes} Freeze${activeFreezes === 1 ? '' : 's'} · ${hkLbl}`;
 
   const sourceList = getRolloverSourceList();
-  const { rows, targetFirstInfo } = computeRolloverWeekPlan(sourceList);
+  const { rows, targetFirstInfo, totalAutoSkippedBatches } = computeRolloverWeekPlan(sourceList);
 
   if (badgeEl) {
-    if (targetFirstInfo) {
+    if (mode === 'start_date' && targetFirstInfo) {
       const wkPad = String(targetFirstInfo.isoWeek).padStart(2, '0');
-      badgeEl.textContent = `W${wkPad} · ${formatWeekendRange(targetFirstInfo.isoYear, targetFirstInfo.isoWeek)}`;
+      badgeEl.textContent = `1st Batch: W${wkPad} · ${formatWeekendRange(targetFirstInfo.isoYear, targetFirstInfo.isoWeek)}`;
       badgeEl.style.display = 'inline-flex';
     } else {
       badgeEl.style.display = 'none';
@@ -5808,7 +6657,16 @@ function updateRolloverPreview() {
   const hasNudges = Object.keys(_rolloverWeekNudges).length > 0;
   if (resetBtn) resetBtn.style.display = hasNudges ? 'inline-block' : 'none';
 
-  if (listEl && (mode === 'start_date' || mode === 'shift13w')) {
+  if (statsEl) {
+    const datedCount = rows.filter(r => !r.isTbc).length;
+    const conflictCount = rows.filter(r => !r.isTbc && r.finalConflict && r.finalConflict.all.length > 0).length;
+    const parts = [`(${datedCount} batches)`];
+    if (totalAutoSkippedBatches > 0) parts.push(`❄️ ${totalAutoSkippedBatches} auto-skipped`);
+    if (conflictCount > 0) parts.push(`⚠️ ${conflictCount} overlap`);
+    statsEl.textContent = parts.join(' · ');
+  }
+
+  if (listEl && isDateShift) {
     if (rows.length === 0) {
       listEl.innerHTML = '<div style="padding:10px;text-align:center;color:var(--text-muted);font-size:0.75rem;">No servers match the selected cloning filters.</div>';
     } else {
@@ -5819,18 +6677,29 @@ function updateRolloverPreview() {
           </div>`;
         }
         const nudgeTag = r.nudge !== 0
-          ? `<span class="smart-tag tag-warn" style="margin-left:2px;">${r.nudge > 0 ? '+' : ''}${r.nudge}w</span>`
+          ? `<span class="smart-tag tag-warn" style="margin-left:2px;" title="Manual nudge applied">${r.nudge > 0 ? '+' : ''}${r.nudge}w</span>`
+          : '';
+        const skipTag = r.skippedWeeksHere > 0
+          ? `<span class="ro-skip-pill" title="Auto-skipped blocked week(s): ${escapeHtml(r.skippedReasons.join('; '))}">❄️ Auto-skipped +${r.skippedWeeksHere}w</span>`
+          : '';
+        const conflictNames = (r.finalConflict && r.finalConflict.all.length > 0)
+          ? [...new Set(r.finalConflict.all.map(x => x.name))].join(', ')
+          : '';
+        const conflictTag = conflictNames
+          ? `<span class="ro-conflict-pill" title="Target dates overlap: ${escapeHtml(conflictNames)}">⚠️ ${escapeHtml(conflictNames)}</span>`
           : '';
         return `<div class="rollover-preview-row">
           <div class="rollover-preview-map">
             <strong>${r.sourceShort}</strong> <span style="color:var(--text-muted);">${escapeHtml(r.sourceRange)}</span>
             <span style="color:var(--text-muted);font-size:0.69rem;">(${r.count})</span>
             <span style="font-weight:800;color:var(--accent);">→</span>
-            <strong>${r.targetShort}</strong> <span>${escapeHtml(r.targetRange)}</span>${nudgeTag}
+            <strong>${r.targetShort}</strong> <span>${escapeHtml(r.targetRange)}</span>${skipTag}${nudgeTag}${conflictTag}
           </div>
           <div class="rollover-nudge-grp">
-            <button type="button" class="rollover-nudge-btn" onclick="nudgeRolloverWeek('${r.weekKey}', -1)" title="Move this batch 1 week earlier">-1w</button>
-            <button type="button" class="rollover-nudge-btn" onclick="nudgeRolloverWeek('${r.weekKey}', 1)" title="Move this batch 1 week later (e.g. skip public holiday)">+1w</button>
+            <button type="button" class="rollover-nudge-btn" onclick="nudgeRolloverWeek('${r.weekKey}', -1)" title="Move ONLY this batch 1 week earlier">-1w</button>
+            <button type="button" class="rollover-nudge-btn" onclick="nudgeRolloverWeek('${r.weekKey}', 1)" title="Move ONLY this batch 1 week later">+1w</button>
+            <button type="button" class="rollover-cascade-btn" onclick="nudgeRolloverCascade('${r.weekKey}', -1)" title="Cascade: Move this batch AND all following batches 1 week earlier">⏮</button>
+            <button type="button" class="rollover-cascade-btn" onclick="nudgeRolloverCascade('${r.weekKey}', 1)" title="Cascade: Move this batch AND all following batches 1 week later (e.g. insert 1-week freeze gap)">⏭</button>
           </div>
         </div>`;
       }).join('');
@@ -5887,6 +6756,14 @@ function openRolloverModal() {
   document.getElementById('rolloverFirstWeekDate').value = formatUtcDateInput(defaultFirstSat);
   document.getElementById('rolloverDateMode').value = 'start_date';
   document.getElementById('rolloverSpacingMode').value = 'preserve_gaps';
+  if (document.getElementById('rolloverAutoSkipBlackouts')) document.getElementById('rolloverAutoSkipBlackouts').checked = true;
+  const qfBox = document.getElementById('rolloverQuickFreezeBox');
+  if (qfBox) qfBox.classList.remove('open');
+
+  // Cloning options: ONLY Reset Status is checked by default; all others default unchecked
+  document.getElementById('rolloverResetStatus').checked = true;
+  document.getElementById('rolloverKeepEngineers').checked = false;
+  document.getElementById('rolloverClearRemarks2').checked = false;
   document.getElementById('rolloverExcludeSkipped').checked = false;
   document.getElementById('rolloverDeduplicate').checked = false;
   if (document.getElementById('rolloverKeepKbPlan')) document.getElementById('rolloverKeepKbPlan').checked = false;
@@ -5910,6 +6787,360 @@ function openRolloverModal() {
   document.getElementById('rolloverModal').classList.add('open');
 }
 function closeRolloverModal() { document.getElementById('rolloverModal').classList.remove('open'); }
+
+/* Holidays & Change Freeze Calendar Manager (v5.42) */
+let _boActiveHkYear = 2026;
+function openBlackoutModal() {
+  ensureBlackoutSettings();
+  const nowYr = new Date().getFullYear();
+  if ([2026, 2027, 2028].includes(nowYr)) _boActiveHkYear = nowYr;
+  renderBlackoutModal();
+  document.getElementById('blackoutModal').classList.add('open');
+}
+function closeBlackoutModal() {
+  document.getElementById('blackoutModal').classList.remove('open');
+}
+function setBlackoutHkYear(yr) {
+  _boActiveHkYear = yr;
+  renderBlackoutModal();
+}
+function setHkHolidayMode(mode) {
+  const bs = ensureBlackoutSettings();
+  bs.hkMode = mode;
+  saveState();
+  updateFreezeBadgeUI();
+  renderBlackoutModal();
+  renderTable();
+  if (document.getElementById('rolloverModal').classList.contains('open')) updateRolloverPreview();
+  if (document.getElementById('shiftWeekModal').classList.contains('open')) updateShiftWeekPreview();
+}
+function toggleHkHoliday(holId) {
+  const bs = ensureBlackoutSettings();
+  const idx = bs.disabledHkIds.indexOf(holId);
+  if (idx >= 0) bs.disabledHkIds.splice(idx, 1);
+  else bs.disabledHkIds.push(holId);
+  saveState();
+  updateFreezeBadgeUI();
+  renderBlackoutModal();
+  renderTable();
+  if (document.getElementById('rolloverModal').classList.contains('open')) updateRolloverPreview();
+  if (document.getElementById('shiftWeekModal').classList.contains('open')) updateShiftWeekPreview();
+}
+function addCustomFreezeFromModal() {
+  const nameEl = document.getElementById('boFreezeName');
+  const startEl = document.getElementById('boFreezeStart');
+  const endEl = document.getElementById('boFreezeEnd');
+  const name = (nameEl.value || '').trim();
+  const startDate = (startEl.value || '').trim();
+  const endDate = (endEl.value || '').trim() || startDate;
+  if (!name) { showToast('⚠️ Please enter a Change Freeze name'); nameEl.focus(); return; }
+  if (!startDate) { showToast('⚠️ Please select a Start Date'); startEl.focus(); return; }
+  const sMs = parseYmdToUtcMs(startDate);
+  const eMs = parseYmdToUtcMs(endDate);
+  const normStart = (sMs !== null && eMs !== null && eMs < sMs) ? endDate : startDate;
+  const normEnd = (sMs !== null && eMs !== null && eMs < sMs) ? startDate : endDate;
+
+  const bs = ensureBlackoutSettings();
+  bs.freezes.push({
+    id: 'frz_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+    name,
+    startDate: normStart,
+    endDate: normEnd,
+    enabled: true
+  });
+  bs.freezes.sort((a, b) => a.startDate.localeCompare(b.startDate));
+  nameEl.value = '';
+  startEl.value = '';
+  endEl.value = '';
+  saveState();
+  updateFreezeBadgeUI();
+  renderBlackoutModal();
+  renderTable();
+  if (document.getElementById('rolloverModal').classList.contains('open')) updateRolloverPreview();
+  if (document.getElementById('shiftWeekModal').classList.contains('open')) updateShiftWeekPreview();
+  showToast(`❄️ Added Change Freeze: ${name}`);
+}
+function toggleCustomFreeze(frzId) {
+  const bs = ensureBlackoutSettings();
+  const item = bs.freezes.find(f => f.id === frzId);
+  if (!item) return;
+  item.enabled = !item.enabled;
+  saveState();
+  updateFreezeBadgeUI();
+  renderBlackoutModal();
+  renderTable();
+  if (document.getElementById('rolloverModal').classList.contains('open')) updateRolloverPreview();
+  if (document.getElementById('shiftWeekModal').classList.contains('open')) updateShiftWeekPreview();
+}
+function deleteCustomFreeze(frzId) {
+  const bs = ensureBlackoutSettings();
+  bs.freezes = bs.freezes.filter(f => f.id !== frzId);
+  saveState();
+  updateFreezeBadgeUI();
+  renderBlackoutModal();
+  renderTable();
+  if (document.getElementById('rolloverModal').classList.contains('open')) updateRolloverPreview();
+  if (document.getElementById('shiftWeekModal').classList.contains('open')) updateShiftWeekPreview();
+  showToast('🗑️ Removed Change Freeze period');
+}
+function renderBlackoutModal() {
+  const bs = ensureBlackoutSettings();
+  const cntLbl = document.getElementById('boFreezeCountLabel');
+  const activeFrz = bs.freezes.filter(f => f.enabled).length;
+  if (cntLbl) cntLbl.textContent = `${activeFrz} active of ${bs.freezes.length} total`;
+
+  const frzListEl = document.getElementById('boCustomFreezeList');
+  if (frzListEl) {
+    if (bs.freezes.length === 0) {
+      frzListEl.innerHTML = '<div style="padding:10px;text-align:center;color:var(--text-muted);font-size:0.75rem;">No custom Change Freeze periods added yet. Add 1–2 week freezes above (e.g. Year-End Freeze, Audit Freeze, Major Release Freeze).</div>';
+    } else {
+      frzListEl.innerHTML = bs.freezes.map(f => `
+        <div class="bo-row${f.enabled ? '' : ' is-disabled'}">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;flex:1;min-width:0;">
+            <input type="checkbox" ${f.enabled ? 'checked' : ''} onchange="toggleCustomFreeze('${escapeHtml(f.id)}')" />
+            <div style="min-width:0;">
+              <strong style="color:var(--text-main);">❄️ ${escapeHtml(f.name)}</strong>
+              <span style="margin-left:6px;color:var(--text-muted);font-size:0.72rem;">${escapeHtml(formatBlackoutSpan(f.startDate, f.endDate))}</span>
+            </div>
+          </label>
+          <button type="button" class="rollover-nudge-btn" style="color:#DC2626;" onclick="deleteCustomFreeze('${escapeHtml(f.id)}')" title="Remove this Change Freeze">🗑️</button>
+        </div>
+      `).join('');
+    }
+  }
+
+  document.querySelectorAll('#boHkModeBtns .bo-mode-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.getAttribute('data-mode') === bs.hkMode);
+  });
+  document.querySelectorAll('#boHkYearTabs .bo-mode-btn').forEach(btn => {
+    btn.classList.toggle('active', parseInt(btn.getAttribute('data-yr'), 10) === _boActiveHkYear);
+  });
+
+  const hkListEl = document.getElementById('boHkHolidayList');
+  if (hkListEl) {
+    const disabledSet = new Set(bs.disabledHkIds || []);
+    const yrHolidays = HK_GENERAL_HOLIDAYS.filter(h => h.year === _boActiveHkYear);
+    hkListEl.innerHTML = yrHolidays.map(h => {
+      const includedByMode = (bs.hkMode === 'all') || (bs.hkMode === 'long_weekends' && h.isLongHoliday);
+      const isEnabled = includedByMode && !disabledSet.has(h.id);
+      const badge = h.isLongHoliday
+        ? '<span class="ro-skip-pill" style="font-size:0.62rem;">Long Holiday</span>'
+        : '<span style="font-size:0.63rem;padding:1px 5px;border-radius:999px;background:var(--surface-subtle);border:1px solid var(--border-light);color:var(--text-muted);">Mid-week</span>';
+      return `
+        <div class="bo-row${isEnabled ? '' : ' is-disabled'}">
+          <label style="display:flex;align-items:center;gap:8px;cursor:${includedByMode ? 'pointer' : 'not-allowed'};flex:1;min-width:0;">
+            <input type="checkbox" ${isEnabled ? 'checked' : ''} ${includedByMode ? '' : 'disabled'} onchange="toggleHkHoliday('${escapeHtml(h.id)}')" />
+            <div style="min-width:0;display:flex;align-items:center;flex-wrap:wrap;gap:6px;">
+              <strong>🇭🇰 ${escapeHtml(h.name)}</strong>
+              <span style="color:var(--text-muted);font-size:0.72rem;">${escapeHtml(formatBlackoutSpan(h.startDate, h.endDate))} (${escapeHtml(h.desc)})</span>
+              ${badge}
+            </div>
+          </label>
+        </div>
+      `;
+    }).join('');
+  }
+}
+
+/* Mid-Quarter 1-Click Shift Week & Ripple Engine (v5.42) */
+let _shiftWeekTargetKey = '';
+let _shiftWeekOffset = 1;
+
+function openShiftWeekModal(weekKey) {
+  if (!weekKey || weekKey === '9999-W99') return;
+  _shiftWeekTargetKey = weekKey;
+  _shiftWeekOffset = 1;
+  const customInp = document.getElementById('shiftWeekCustomOffset');
+  if (customInp) customInp.value = '1';
+  const rippleEl = document.getElementById('shiftWeekRipple');
+  if (rippleEl) rippleEl.checked = true;
+  const autoSkipEl = document.getElementById('shiftWeekAutoSkip');
+  if (autoSkipEl) autoSkipEl.checked = true;
+  document.querySelectorAll('#shiftWeekOffsetBar .sw-offset-btn').forEach(btn => {
+    btn.classList.toggle('active', parseInt(btn.getAttribute('data-off'), 10) === 1);
+  });
+  updateShiftWeekPreview();
+  document.getElementById('shiftWeekModal').classList.add('open');
+}
+function closeShiftWeekModal() {
+  document.getElementById('shiftWeekModal').classList.remove('open');
+}
+function setShiftWeekOffset(off) {
+  _shiftWeekOffset = off;
+  const customInp = document.getElementById('shiftWeekCustomOffset');
+  if (customInp) customInp.value = String(off);
+  document.querySelectorAll('#shiftWeekOffsetBar .sw-offset-btn').forEach(btn => {
+    btn.classList.toggle('active', parseInt(btn.getAttribute('data-off'), 10) === off);
+  });
+  updateShiftWeekPreview();
+}
+function onShiftWeekCustomInput() {
+  const val = parseInt(document.getElementById('shiftWeekCustomOffset').value, 10);
+  _shiftWeekOffset = isNaN(val) ? 0 : Math.max(-26, Math.min(26, val));
+  document.querySelectorAll('#shiftWeekOffsetBar .sw-offset-btn').forEach(btn => {
+    btn.classList.toggle('active', parseInt(btn.getAttribute('data-off'), 10) === _shiftWeekOffset);
+  });
+  updateShiftWeekPreview();
+}
+function computeShiftWeekPlan() {
+  const ripple = !!(document.getElementById('shiftWeekRipple') && document.getElementById('shiftWeekRipple').checked);
+  const autoSkip = !!(document.getElementById('shiftWeekAutoSkip') && document.getElementById('shiftWeekAutoSkip').checked) && _shiftWeekOffset > 0;
+
+  const weekBuckets = {};
+  (appState.servers || []).forEach(s => {
+    const meta = parseTimeWindowMeta(s.timeWin);
+    if (!meta || meta.weekKey === '9999-W99') return;
+    if (!weekBuckets[meta.weekKey]) {
+      weekBuckets[meta.weekKey] = {
+        weekKey: meta.weekKey,
+        isoYear: meta.isoYear,
+        isoWeek: meta.isoWeek,
+        isWeekdayBatch: !!meta.isWeekdayBatch,
+        minDateUtcMs: meta.startDateUtcMs || null,
+        maxDateUtcMs: meta.startDateUtcMs || null,
+        shortWeek: meta.shortWeek,
+        weekLabel: meta.weekLabel,
+        count: 0
+      };
+    } else if (meta.startDateUtcMs) {
+      const wb = weekBuckets[meta.weekKey];
+      if (!wb.minDateUtcMs || meta.startDateUtcMs < wb.minDateUtcMs) wb.minDateUtcMs = meta.startDateUtcMs;
+      if (!wb.maxDateUtcMs || meta.startDateUtcMs > wb.maxDateUtcMs) wb.maxDateUtcMs = meta.startDateUtcMs;
+    }
+    weekBuckets[meta.weekKey].count++;
+  });
+
+  const sortedKeys = Object.keys(weekBuckets).sort();
+  const startIdx = sortedKeys.indexOf(_shiftWeekTargetKey);
+  if (startIdx < 0) return { rows: [], deltaByWeek: {}, totalServers: 0 };
+
+  const targetKeys = ripple ? sortedKeys.slice(startIdx) : [sortedKeys[startIdx]];
+  const deltaByWeek = {};
+  const rows = [];
+  let cascadeExtra = 0;
+  let totalServers = 0;
+
+  targetKeys.forEach(wk => {
+    const b = weekBuckets[wk];
+    totalServers += b.count;
+    const srcSat = getWeekendDatesFromISO(b.isoYear, b.isoWeek).sat;
+    let delta = _shiftWeekOffset + cascadeExtra;
+    let skippedHere = 0;
+    const skippedReasons = [];
+
+    const evalTarget = (d) => {
+      const tgtSat = new Date(srcSat.getTime() + d * 7 * 86400000);
+      const tgtInfo = getISOWeekInfo(new Date(tgtSat.getUTCFullYear(), tgtSat.getUTCMonth(), tgtSat.getUTCDate()));
+      const tgtWkPad = String(tgtInfo.isoWeek).padStart(2, '0');
+      if (b.isWeekdayBatch && b.minDateUtcMs) {
+        const sMs = b.minDateUtcMs + d * 7 * 86400000;
+        const eMs = (b.maxDateUtcMs || b.minDateUtcMs) + d * 7 * 86400000;
+        return { targetShort: `W${tgtWkPad}·WD`, targetRange: formatDateSpanLabel(sMs, eMs), startMs: sMs, endMs: eMs, isWeekend: false };
+      }
+      const { sat, sun } = getWeekendDatesFromISO(tgtInfo.isoYear, tgtInfo.isoWeek);
+      return { targetShort: `W${tgtWkPad}`, targetRange: formatWeekendRange(tgtInfo.isoYear, tgtInfo.isoWeek), startMs: sat.getTime(), endMs: sun.getTime(), isWeekend: true };
+    };
+
+    if (autoSkip) {
+      let guard = 0;
+      while (guard < 26) {
+        const cand = evalTarget(delta);
+        const match = findBlackoutMatchesForRange(cand.startMs, cand.endMs, cand.isWeekend);
+        if (match.all.length === 0) break;
+        const names = [...new Set(match.all.map(x => x.name))];
+        skippedReasons.push(`${cand.targetShort} (${names.join(', ')})`);
+        cascadeExtra += 1;
+        delta += 1;
+        skippedHere += 1;
+        guard += 1;
+      }
+    }
+
+    deltaByWeek[wk] = delta;
+    const fin = evalTarget(delta);
+    const finConflict = findBlackoutMatchesForRange(fin.startMs, fin.endMs, fin.isWeekend);
+    const srcRange = (b.isWeekdayBatch && b.minDateUtcMs)
+      ? formatDateSpanLabel(b.minDateUtcMs, b.maxDateUtcMs || b.minDateUtcMs)
+      : formatWeekendRange(b.isoYear, b.isoWeek);
+    rows.push({
+      weekKey: wk,
+      sourceShort: b.shortWeek,
+      sourceRange: srcRange,
+      targetShort: fin.targetShort,
+      targetRange: fin.targetRange,
+      count: b.count,
+      delta,
+      skippedHere,
+      skippedReasons,
+      finConflict
+    });
+  });
+
+  return { rows, deltaByWeek, totalServers, sourceBucket: weekBuckets[_shiftWeekTargetKey] };
+}
+function updateShiftWeekPreview() {
+  const { rows, totalServers, sourceBucket } = computeShiftWeekPlan();
+  const subEl = document.getElementById('shiftWeekSubtitle');
+  if (subEl && sourceBucket) {
+    subEl.innerHTML = `Starting from <strong>${escapeHtml(sourceBucket.weekLabel)}</strong> (${sourceBucket.count} server${sourceBucket.count === 1 ? '' : 's'}).`;
+  }
+  const cntEl = document.getElementById('shiftWeekPreviewCount');
+  if (cntEl) cntEl.textContent = `${rows.length} batch${rows.length === 1 ? '' : 'es'} · ${totalServers} server${totalServers === 1 ? '' : 's'}`;
+
+  const listEl = document.getElementById('shiftWeekPreviewList');
+  if (listEl) {
+    if (!rows.length) {
+      listEl.innerHTML = '<div style="padding:10px;text-align:center;color:var(--text-muted);font-size:0.75rem;">No dated batches to shift.</div>';
+    } else {
+      listEl.innerHTML = rows.map(r => {
+        const skipTag = r.skippedHere > 0
+          ? `<span class="ro-skip-pill" title="Auto-skipped: ${escapeHtml(r.skippedReasons.join('; '))}">❄️ +${r.skippedHere}w skipped</span>`
+          : '';
+        const cNames = r.finConflict && r.finConflict.all.length > 0
+          ? [...new Set(r.finConflict.all.map(x => x.name))].join(', ')
+          : '';
+        const conflictTag = cNames
+          ? `<span class="ro-conflict-pill" title="Overlaps: ${escapeHtml(cNames)}">⚠️ ${escapeHtml(cNames)}</span>`
+          : '';
+        return `<div class="rollover-preview-row">
+          <div class="rollover-preview-map">
+            <strong>${escapeHtml(r.sourceShort)}</strong> <span style="color:var(--text-muted);">${escapeHtml(r.sourceRange)}</span>
+            <span style="color:var(--text-muted);font-size:0.69rem;">(${r.count})</span>
+            <span style="font-weight:800;color:var(--accent);">→</span>
+            <strong>${escapeHtml(r.targetShort)}</strong> <span>${escapeHtml(r.targetRange)}</span>
+            <span class="smart-tag tag-seq1">${r.delta > 0 ? '+' : ''}${r.delta}w</span>${skipTag}${conflictTag}
+          </div>
+        </div>`;
+      }).join('');
+    }
+  }
+  const applyBtn = document.getElementById('shiftWeekApplyBtn');
+  if (applyBtn) {
+    applyBtn.disabled = (_shiftWeekOffset === 0 || rows.length === 0);
+    applyBtn.textContent = `📅 Shift ${rows.length} Batch${rows.length === 1 ? '' : 'es'} (${totalServers} servers)`;
+  }
+}
+function executeShiftWeek() {
+  if (_shiftWeekOffset === 0) { showToast('⚠️ Shift offset is 0 weeks'); return; }
+  const { rows, deltaByWeek, totalServers, sourceBucket } = computeShiftWeekPlan();
+  if (!rows.length) return;
+
+  pushUndoSnapshot(`Shift ${sourceBucket ? sourceBucket.shortWeek : _shiftWeekTargetKey} (${_shiftWeekOffset > 0 ? '+' : ''}${_shiftWeekOffset}w)`);
+  let moved = 0;
+  appState.servers.forEach(s => {
+    const meta = parseTimeWindowMeta(s.timeWin);
+    if (meta && (meta.weekKey in deltaByWeek) && deltaByWeek[meta.weekKey] !== 0) {
+      s.timeWin = shiftTimeWindowByWeeks(s.timeWin, deltaByWeek[meta.weekKey]);
+      moved++;
+    }
+  });
+  _twMetaCache.clear();
+  addAuditEntry(`Shifted ${rows.length} batch(es) (${moved} servers) starting at ${sourceBucket ? sourceBucket.shortWeek : _shiftWeekTargetKey} by ${_shiftWeekOffset > 0 ? '+' : ''}${_shiftWeekOffset}w`);
+  saveState();
+  closeShiftWeekModal();
+  renderTable();
+  showToast(`📅 Shifted ${moved} server${moved === 1 ? '' : 's'} across ${rows.length} batch${rows.length === 1 ? '' : 'es'} (Ctrl+Z to Undo)`);
+}
 function shiftTimeWindowByWeeks(twStr, weeksToAdd) {
   const s = String(twStr || '').trim();
   if (!s) return '';
@@ -6233,9 +7464,16 @@ function syncTimeWindowSuggestions(enriched, uniqueWeeks, weekLabelMap) {
     const rangeStr = formatWeekendRange(p.isoYear, p.isoWeek);
     const existingLines = byWeek.get(wk) || [];
     const customLabel = weekLabelMap && weekLabelMap[wk] ? weekLabelMap[wk] : '';
-    const shortLbl = p.isWeekday
+    let boSuffix = '';
+    if (!p.isWeekday) {
+      const { sat, sun } = getWeekendDatesFromISO(p.isoYear, p.isoWeek);
+      const bm = findBlackoutMatchesForRange(sat.getTime(), sun.getTime(), true);
+      if (bm.freezes.length > 0) boSuffix = ` · ❄️ Freeze: ${bm.freezes[0].name}`;
+      else if (bm.holidays.length > 0) boSuffix = ` · 🇭🇰 ${bm.holidays[0].name}`;
+    }
+    const shortLbl = (p.isWeekday
       ? (customLabel || `W${wkPad} Weekday`)
-      : `W${wkPad} (${rangeStr})`;
+      : `W${wkPad} (${rangeStr})`) + boSuffix;
     if (existingLines.length > 0) {
       const addedForWeek = new Set();
       existingLines.forEach(line => {
@@ -6315,13 +7553,26 @@ function renderTable() {
     const wdTag = isWdBatch ? '<span class="wb-wd-pill">WD</span>' : '';
     const nextTag = (wk === nextUpcomingWk) ? '<span class="wb-next-pill">NEXT</span>' : '';
 
+    const wkFreezeNames = [...new Set(wkItems.flatMap(x => (x.flags || []).filter(f => f.cls === 'tag-freeze').map(f => f.title)))];
+    const wkHolNames = [...new Set(wkItems.flatMap(x => (x.flags || []).filter(f => f.cls === 'tag-holiday').map(f => f.title)))];
+    const freezeBadge = wkFreezeNames.length > 0
+      ? `<span class="wb-freeze-pill" title="${escapeHtml(wkFreezeNames.join(' | '))}">❄️</span>`
+      : '';
+    const holBadge = (wkFreezeNames.length === 0 && wkHolNames.length > 0)
+      ? `<span class="wb-holiday-pill" title="${escapeHtml(wkHolNames.join(' | '))}">🇭🇰</span>`
+      : '';
+    const boTipExtra = [
+      wkFreezeNames.length ? ` | ${wkFreezeNames[0]}` : '',
+      wkHolNames.length ? ` | ${wkHolNames[0]}` : ''
+    ].join('');
+
     const card = document.createElement('button');
     card.type = 'button';
     card.className = 'week-batch-card' + (isWdBatch ? ' is-weekday' : '') + (filterWeekEl.value === wk ? ' active' : '');
     card.style.background = uiWeekColorMap[wk];
-    card.title = `${weekLabelMap[wk]} — ${done}/${tot} Patched${fail ? ', ' + fail + ' Failed' : ''}${skip ? ', ' + skip + ' Skipped' : ''}`;
+    card.title = `${weekLabelMap[wk]} — ${done}/${tot} Patched${fail ? ', ' + fail + ' Failed' : ''}${skip ? ', ' + skip + ' Skipped' : ''}${boTipExtra}`;
     card.innerHTML = `
-      <div class="wb-top"><span class="wb-wk-tag">${escapeHtml(wkBaseTag)}${wdTag}${nextTag}</span><span class="wb-count-pill ${isAllDone ? 'done-all' : ''}">${done}/${tot}${isAllDone ? ' ✓' : ''}</span></div>
+      <div class="wb-top"><span class="wb-wk-tag">${escapeHtml(wkBaseTag)}${wdTag}${nextTag}${freezeBadge}${holBadge}</span><span class="wb-count-pill ${isAllDone ? 'done-all' : ''}">${done}/${tot}${isAllDone ? ' ✓' : ''}</span></div>
       <div class="wb-date">${escapeHtml(shortRange)}</div>
       <div class="wb-progress-track"><div style="width:${donePct}%;background:#10B981;"></div><div style="width:${skipPct}%;background:#EAB308;"></div><div style="width:${failPct}%;background:#EF4444;"></div></div>
     `;
@@ -6421,6 +7672,15 @@ function renderTable() {
         : '';
 
       const wdBannerPill = srv.isWeekdayBatch ? '<span class="wb-wd-pill" style="font-size:0.64rem;padding:1px 6px;">WEEKDAY</span>' : '';
+      const shiftWkBtn = (currentWk !== '9999-W99')
+        ? `<button type="button" class="banner-mini-btn" onclick="openShiftWeekModal('${currentWk}')" title="Shift this weekly batch forward/backward (with optional ripple-shift for later batches)">📅 Shift Week</button>`
+        : '';
+      const wkBannerItems = enriched.filter(x => x.weekKey === currentWk);
+      const wkBannerFreeze = wkBannerItems.find(x => (x.flags || []).some(f => f.cls === 'tag-freeze'));
+      const wkBannerHol = wkBannerItems.find(x => (x.flags || []).some(f => f.cls === 'tag-holiday'));
+      const bannerBoPill = wkBannerFreeze
+        ? `<span class="smart-tag tag-freeze" style="font-size:0.64rem;padding:1px 6px;" title="${escapeHtml((wkBannerFreeze.flags.find(f => f.cls === 'tag-freeze') || {}).title || '')}">❄️ Change Freeze</span>`
+        : (wkBannerHol ? `<span class="smart-tag tag-holiday" style="font-size:0.64rem;padding:1px 6px;" title="${escapeHtml((wkBannerHol.flags.find(f => f.cls === 'tag-holiday') || {}).title || '')}">🇭🇰 HK Holiday</span>` : '');
       rowsHtml.push(`
         <tr class="week-banner">
           <td colspan="14">
@@ -6430,10 +7690,12 @@ function renderTable() {
                 <span>📅 ${srv.weekLabel}</span>
               </span>
               ${wdBannerPill}
+              ${bannerBoPill}
               <span class="banner-count-pill">Total Servers: ${countText}${isCollapsed ? ' (Collapsed)' : ''}</span>
               <button type="button" class="banner-mini-btn" onclick="selectWeekServers('${currentWk}')">☑ Select Week</button>
               <button type="button" class="banner-mini-btn" onclick="copyWeekList('${currentWk}', 'hostname')">📋 Copy Hostnames</button>
               <button type="button" class="banner-mini-btn" onclick="copyWeekList('${currentWk}', 'ip')">🌐 Copy IPs</button>
+              ${shiftWkBtn}
               ${batchSugBtn}
             </div>
           </td>
