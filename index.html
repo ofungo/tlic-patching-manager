@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Windows Server Patching Schedule Manager (v5.42)</title>
+<title>Windows Server Patching Schedule Manager (v5.43)</title>
 <style>
   :root {
     --bg: #F1F5F9;
@@ -571,6 +571,11 @@
     background: #164E63;
     color: #A5F3FC;
     border-color: #06B6D4;
+  }
+  body.dark-mode .ro-hol-pill {
+    background: #4A3114;
+    color: #FDE68A;
+    border-color: #F59E0B;
   }
   body.dark-mode .ro-conflict-pill {
     background: #5C1C1C;
@@ -2621,6 +2626,17 @@
   .tag-conflict { background: #FEE2E2; color: #991B1B; border: 1px solid #F87171; }
   .tag-freeze   { background: #FFE4E6; color: #9F1239; border: 1px solid #FB7185; }
   .tag-holiday  { background: #FEF3C7; color: #92400E; border: 1px solid #F59E0B; }
+  .tag-icon-badge {
+    padding: 1px 5px !important;
+    min-width: 22px;
+    justify-content: center;
+    line-height: 1.25;
+  }
+  .tag-icon-btn {
+    cursor: pointer;
+    transition: transform 0.12s ease, filter 0.12s ease;
+  }
+  .tag-icon-btn:hover { transform: scale(1.08); filter: brightness(0.95); }
   .tag-dup      { background: #FEF3C7; color: #92400E; border: 1px solid #F59E0B; }
   .hc-open-mini {
     background: #0284C7;
@@ -2880,6 +2896,20 @@
     border: 1px solid #67E8F9;
     font-size: 0.65rem;
     font-weight: 700;
+    cursor: help;
+  }
+  .ro-hol-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: #FEF3C7;
+    color: #92400E;
+    border: 1px solid #F59E0B;
+    font-size: 0.65rem;
+    font-weight: 700;
+    cursor: help;
   }
   .ro-conflict-pill {
     display: inline-flex;
@@ -3065,7 +3095,7 @@
   <div class="header-left-group">
     <div class="title-glass-card" title="Windows Server Patching Schedule Manager — TLIC Patch Ops">
       <h1>🛡️ Windows Server Patching Schedule Manager</h1>
-      <span class="ver-pill">v5.42</span>
+      <span class="ver-pill">v5.43</span>
     </div>
     <button type="button" class="btn btn-live-pill" id="syncStatusBtn" onclick="openSyncModal()" title="Configure or inspect Firebase Real-Time Sync">
       <span id="syncDot" class="live-dot-pulse" style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#10B981;"></span>
@@ -3247,7 +3277,7 @@
 
   <!-- Schedule Table -->
   <div class="table-card">
-    <div class="table-scroll" onscroll="hideSuggestTooltip();hideStatusReasonTooltip();hideKbTooltip();closeTwSuggestMenu()">
+    <div class="table-scroll" onscroll="hideSuggestTooltip();hideStatusReasonTooltip();hideKbTooltip();hideBlackoutTooltip();closeTwSuggestMenu()">
       <table>
         <colgroup id="scheduleColGroup">
           <col style="width: 34px;" />   <!-- Select -->
@@ -3710,7 +3740,7 @@
         <div class="bo-mode-grp" id="boHkModeBtns">
           <button type="button" class="bo-mode-btn" data-mode="long_weekends" onclick="setHkHolidayMode('long_weekends')">Long Holiday Weekends (Default)</button>
           <button type="button" class="bo-mode-btn" data-mode="all" onclick="setHkHolidayMode('all')">All HK Holidays</button>
-          <button type="button" class="bo-mode-btn" data-mode="off" onclick="setHkHolidayMode('off')">Off</button>
+          <button type="button" class="bo-mode-btn" data-mode="off" onclick="setHkHolidayMode('off')" title="Disables HK holiday auto-skip while keeping compact 🇭🇰 info badges">Off (Info Only)</button>
         </div>
         <div class="bo-mode-grp" id="boHkYearTabs">
           <button type="button" class="bo-mode-btn active" data-yr="2026" onclick="setBlackoutHkYear(2026)">2026</button>
@@ -3947,6 +3977,13 @@
   <div class="pop-hdr" id="kbGlobalTooltipHdr">📦 Patch KB Baseline</div>
   <div class="pop-val" id="kbGlobalTooltipVal" style="white-space:pre-wrap;font-weight:500;"></div>
   <div class="pop-hint">Click pill to copy, open MS Catalog, or set per-server override</div>
+</div>
+
+<!-- Global Instant Hover Tooltip for Freeze / Holiday / Auto-Skipped (v5.43) -->
+<div class="tw-global-tooltip" id="blackoutTooltip" style="z-index:1350;border-color:#38BDF8;max-width:390px;">
+  <div class="pop-hdr" id="blackoutTooltipHdr">❄️ Change Freeze / Holiday</div>
+  <div class="pop-val" id="blackoutTooltipVal" style="white-space:pre-wrap;font-weight:500;line-height:1.45;"></div>
+  <div class="pop-hint" id="blackoutTooltipHint" style="display:none;"></div>
 </div>
 
 <!-- Quarter Patch KB Baseline Modal (v5.39 — Static Backdrop + Unsaved Guard) -->
@@ -5859,8 +5896,38 @@ function getActiveBlackoutPeriods() {
   return { freezes, holidays };
 }
 
+function findDisplayHolidaysForRange(startUtcMs, endUtcMs, isWeekendBatch) {
+  if (startUtcMs === null || startUtcMs === undefined) return [];
+  const sMs = Math.min(startUtcMs, endUtcMs != null ? endUtcMs : startUtcMs);
+  const eMs = Math.max(startUtcMs, endUtcMs != null ? endUtcMs : startUtcMs);
+  const bs = ensureBlackoutSettings();
+  const disabledSet = new Set(bs.disabledHkIds || []);
+  const holCheckStart = isWeekendBatch ? (sMs - 86400000) : sMs;
+  const holCheckEnd = isWeekendBatch ? (eMs + 86400000) : eMs;
+
+  const matched = [];
+  HK_GENERAL_HOLIDAYS.forEach(h => {
+    // When hkMode === 'off', still show informational badges (Long Holiday Weekends on weekends; any HK holiday on weekdays)
+    if (bs.hkMode === 'long_weekends' && !h.isLongHoliday) return;
+    if (bs.hkMode !== 'off' && disabledSet.has(h.id)) return;
+    if (bs.hkMode === 'off' && isWeekendBatch && !h.isLongHoliday) return;
+    const hStart = parseYmdToUtcMs(h.startDate);
+    const hEnd = parseYmdToUtcMs(h.endDate);
+    if (hStart === null || hEnd === null) return;
+    const minH = Math.min(hStart, hEnd);
+    const maxH = Math.max(hStart, hEnd);
+    const overlaps = (isWeekendBatch && h.isLongHoliday)
+      ? (holCheckStart <= maxH && holCheckEnd >= minH)
+      : (sMs <= maxH && eMs >= minH);
+    if (overlaps) {
+      matched.push({ ...h, type: 'holiday', startMs: minH, endMs: maxH });
+    }
+  });
+  return matched;
+}
+
 function findBlackoutMatchesForRange(startUtcMs, endUtcMs, isWeekendBatch) {
-  if (startUtcMs === null || startUtcMs === undefined) return { freezes: [], holidays: [], all: [] };
+  if (startUtcMs === null || startUtcMs === undefined) return { freezes: [], holidays: [], displayHolidays: [], all: [] };
   const sMs = Math.min(startUtcMs, endUtcMs != null ? endUtcMs : startUtcMs);
   const eMs = Math.max(startUtcMs, endUtcMs != null ? endUtcMs : startUtcMs);
   const { freezes, holidays } = getActiveBlackoutPeriods();
@@ -5868,7 +5935,7 @@ function findBlackoutMatchesForRange(startUtcMs, endUtcMs, isWeekendBatch) {
   // Custom Change Freezes use exact inclusive date overlap
   const matchedFreezes = freezes.filter(f => sMs <= f.endMs && eMs >= f.startMs);
 
-  // HK Holidays: for Weekend batches, treat adjacent Fri/Mon long-weekend holidays as overlapping that weekend
+  // Active blocking HK Holidays (empty when hkMode === 'off')
   const holCheckStart = isWeekendBatch ? (sMs - 86400000) : sMs;
   const holCheckEnd = isWeekendBatch ? (eMs + 86400000) : eMs;
   const matchedHolidays = holidays.filter(h => {
@@ -5878,34 +5945,128 @@ function findBlackoutMatchesForRange(startUtcMs, endUtcMs, isWeekendBatch) {
     return sMs <= h.endMs && eMs >= h.startMs;
   });
 
+  // Informational HK Holidays (always populated for visual badges even when hkMode === 'off')
+  const displayHolidays = findDisplayHolidaysForRange(sMs, eMs, isWeekendBatch);
+
   return {
     freezes: matchedFreezes,
     holidays: matchedHolidays,
+    displayHolidays,
     all: [...matchedFreezes, ...matchedHolidays]
   };
 }
 
-function findBlackoutMatchesForServer(srv, meta) {
-  if (!meta || meta.weekKey === '9999-W99') return { freezes: [], holidays: [], all: [] };
-  let sMs = meta.startDateUtcMs;
-  let eMs = meta.startDateUtcMs;
-  if (!meta.isWeekdayBatch && meta.isoYear && meta.isoWeek && meta.isoYear < 9000) {
-    const { sat, sun } = getWeekendDatesFromISO(meta.isoYear, meta.isoWeek);
-    sMs = sat.getTime();
-    eMs = sun.getTime();
-    if (meta.startDateUtcMs && meta.startDateUtcMs < sMs) sMs = meta.startDateUtcMs;
-  }
-  if (meta.localEndMs && meta.localStartMs) {
-    const endLocal = new Date(meta.localEndMs);
-    const endUtcDay = Date.UTC(endLocal.getFullYear(), endLocal.getMonth(), endLocal.getDate());
-    if (eMs !== null && endUtcDay > eMs && (endUtcDay - eMs) <= 3 * 86400000) {
-      // Only extend into Monday if end time is past 00:00 (e.g. Sunday 10:00 - Monday 07:30)
-      if (endLocal.getHours() > 0 || endLocal.getMinutes() > 0) {
-        eMs = endUtcDay;
+// 08:00 AM Business-Day Cutoff Rule: maintenance windows ending at or before 08:00 AM (00:00–08:00) count as the previous day
+function getEffectiveServerBusinessDateRange(meta) {
+  if (!meta || meta.weekKey === '9999-W99') return { startMs: null, endMs: null };
+  if (Array.isArray(meta.localWindows) && meta.localWindows.length > 0) {
+    let minDay = null;
+    let maxDay = null;
+    meta.localWindows.forEach(w => {
+      if (!w || !w.startMs || !w.endMs) return;
+      const sDt = new Date(w.startMs);
+      const eDt = new Date(w.endMs);
+      const sCal = Date.UTC(sDt.getFullYear(), sDt.getMonth(), sDt.getDate());
+      const eCal = Date.UTC(eDt.getFullYear(), eDt.getMonth(), eDt.getDate());
+      const endBeforeOrAt8am = (eDt.getHours() < 8) || (eDt.getHours() === 8 && eDt.getMinutes() === 0);
+      const startBefore8am = sDt.getHours() < 8;
+      let effStart = sCal;
+      let effEnd = eCal;
+      if (eCal > sCal) {
+        // Overnight spillover (e.g. Sun 10:00 -> Mon 07:30 counts as Sunday; Mon 08:30 counts as Monday)
+        effEnd = endBeforeOrAt8am ? Math.max(sCal, eCal - 86400000) : eCal;
+      } else if (startBefore8am && endBeforeOrAt8am && sDt.getDay() !== 6) {
+        // Early-morning single-day slot ending <= 08:00 AM (e.g. Mon 00:00 - 07:30) belongs to previous day
+        effStart = sCal - 86400000;
+        effEnd = sCal - 86400000;
       }
+      if (minDay === null || effStart < minDay) minDay = effStart;
+      if (maxDay === null || effEnd > maxDay) maxDay = effEnd;
+    });
+    if (minDay !== null) return { startMs: minDay, endMs: maxDay };
+  }
+  if (!meta.isWeekdayBatch && meta.isoYear && meta.isoWeek && meta.isoYear < 9000) {
+    if (meta.startDateUtcMs) return { startMs: meta.startDateUtcMs, endMs: meta.startDateUtcMs };
+    const { sat, sun } = getWeekendDatesFromISO(meta.isoYear, meta.isoWeek);
+    return { startMs: sat.getTime(), endMs: sun.getTime() };
+  }
+  return { startMs: meta.startDateUtcMs, endMs: meta.startDateUtcMs };
+}
+
+function findBlackoutMatchesForServer(srv, meta) {
+  if (!meta || meta.weekKey === '9999-W99') return { freezes: [], holidays: [], displayHolidays: [], all: [] };
+  const { startMs, endMs } = getEffectiveServerBusinessDateRange(meta);
+  if (startMs === null || startMs === undefined) return { freezes: [], holidays: [], displayHolidays: [], all: [] };
+  return findBlackoutMatchesForRange(startMs, endMs, !meta.isWeekdayBatch);
+}
+
+function formatAutoSkipTooltipBody(origShort, origRange, skippedDetails, finalShort, finalRange) {
+  const lines = [`Originally targeted: ${origShort} (${origRange})`, 'Skipped blocked week(s):'];
+  (skippedDetails || []).forEach(item => {
+    const reasonStr = (item.entries || []).map(e => {
+      const ico = e.type === 'freeze' ? '❄️' : '🇭🇰';
+      return `${ico} ${e.name} (${formatBlackoutSpan(e.startDate, e.endDate)})`;
+    }).join(', ');
+    lines.push(`• ${item.targetShort} (${item.targetRange}) — ${reasonStr}`);
+  });
+  lines.push(`Moved to: ${finalShort} (${finalRange})`);
+  return lines.join('\n');
+}
+
+function showBlackoutTooltip(el) {
+  const tip = document.getElementById('blackoutTooltip');
+  const hdrEl = document.getElementById('blackoutTooltipHdr');
+  const valEl = document.getElementById('blackoutTooltipVal');
+  const hintEl = document.getElementById('blackoutTooltipHint');
+  if (!tip || !hdrEl || !valEl || !el) return;
+  const tone = el.getAttribute('data-bo-tone') || 'skip';
+  const hdr = el.getAttribute('data-bo-hdr') || '❄️ Notice';
+  const body = el.getAttribute('data-bo-body') || '';
+  const hint = el.getAttribute('data-bo-hint') || '';
+  if (!body) return;
+
+  hdrEl.textContent = hdr;
+  if (tone === 'freeze') {
+    hdrEl.style.color = '#FDA4AF';
+    tip.style.borderColor = '#FB7185';
+  } else if (tone === 'holiday') {
+    hdrEl.style.color = '#FDE68A';
+    tip.style.borderColor = '#F59E0B';
+  } else {
+    hdrEl.style.color = '#67E8F9';
+    tip.style.borderColor = '#06B6D4';
+  }
+  valEl.textContent = body;
+  if (hintEl) {
+    if (hint) {
+      hintEl.textContent = hint;
+      hintEl.style.display = 'block';
+    } else {
+      hintEl.style.display = 'none';
     }
   }
-  return findBlackoutMatchesForRange(sMs, eMs, !meta.isWeekdayBatch);
+  tip.style.display = 'block';
+
+  const rect = el.getBoundingClientRect();
+  const tipRect = tip.getBoundingClientRect();
+  const margin = 8;
+  let top = rect.top - tipRect.height - 6;
+  if (top < 54) top = rect.bottom + 6;
+  if (top + tipRect.height > window.innerHeight - margin) {
+    top = Math.max(margin, window.innerHeight - tipRect.height - margin);
+  }
+  let left = rect.left + (rect.width / 2) - (tipRect.width / 2);
+  if (left < margin) left = margin;
+  if (left + tipRect.width > window.innerWidth - margin) {
+    left = window.innerWidth - tipRect.width - margin;
+  }
+  tip.style.top = Math.round(top) + 'px';
+  tip.style.left = Math.round(left) + 'px';
+}
+
+function hideBlackoutTooltip() {
+  const tip = document.getElementById('blackoutTooltip');
+  if (tip) tip.style.display = 'none';
 }
 
 function updateFreezeBadgeUI() {
@@ -5997,20 +6158,34 @@ function getSortedAndGrouped() {
     const seqRank = getSequenceRank(s);
     const flags = detectSmartFlags(s);
     const boMatch = findBlackoutMatchesForServer(s, meta);
+    const bsNow = ensureBlackoutSettings();
     if (boMatch.freezes.length > 0) {
-      const fDesc = boMatch.freezes.map(f => `${f.name} (${formatBlackoutSpan(f.startDate, f.endDate)})`).join('; ');
+      const fLines = boMatch.freezes.map(f => `• ${f.name} (${formatBlackoutSpan(f.startDate, f.endDate)})`).join('\n');
+      const fShort = boMatch.freezes.map(f => `${f.name} (${formatBlackoutSpan(f.startDate, f.endDate)})`).join('; ');
       flags.push({
         cls: 'tag-freeze',
-        text: '❄️ Freeze Conflict',
-        title: `Scheduled inside Change Freeze: ${fDesc}`
+        text: '❄️',
+        iconOnly: true,
+        boTone: 'freeze',
+        boHdr: '❄️ Change Freeze Conflict',
+        boBody: `Scheduled inside Change Freeze:\n${fLines}`,
+        boHint: 'Click ❄️ to open Shift Week · Counted in ⚠️ Flags',
+        title: `Scheduled inside Change Freeze: ${fShort}`
       });
     }
-    if (boMatch.holidays.length > 0) {
-      const hDesc = boMatch.holidays.map(h => `${h.name} (${formatBlackoutSpan(h.startDate, h.endDate)})`).join('; ');
+    if (boMatch.displayHolidays.length > 0) {
+      const hLines = boMatch.displayHolidays.map(h => `• ${h.name} (${formatBlackoutSpan(h.startDate, h.endDate)})`).join('\n');
+      const hShort = boMatch.displayHolidays.map(h => `${h.name} (${formatBlackoutSpan(h.startDate, h.endDate)})`).join('; ');
+      const isInfoOnly = bsNow.hkMode === 'off';
       flags.push({
         cls: 'tag-holiday',
-        text: '🇭🇰 Holiday',
-        title: `Overlaps HK Public Holiday: ${hDesc}`
+        text: '🇭🇰',
+        iconOnly: true,
+        boTone: 'holiday',
+        boHdr: isInfoOnly ? '🇭🇰 HK Public Holiday (Info Only)' : '🇭🇰 HK Public Holiday',
+        boBody: `Overlaps Hong Kong Public Holiday:\n${hLines}`,
+        boHint: isInfoOnly ? 'HK holiday auto-skip is Off — informational badge only' : 'Active HK holiday in calendar',
+        title: `Overlaps HK Public Holiday: ${hShort}`
       });
     }
     const suggestedTwList = buildSuggestedTimeWindows(s.timeWin, s.maintWin);
@@ -6423,12 +6598,33 @@ function computeRolloverWeekPlan(sourceList) {
     if (firstP) sourceFirstSat = getWeekendDatesFromISO(firstP.isoYear, firstP.isoWeek).sat;
   }
 
-  // Group consecutive index by distinct ISO week so a Weekday + Weekend pair in the same week stays in the same target week
-  const distinctIsoWeeks = [];
-  datedKeys.forEach(wk => {
+  // Assign consecutive slot indices so standalone Weekday batches (e.g. W52-WD) share the same ISO week slot
+  // as the next Weekend batch instead of consuming/skipping an entire weekend slot.
+  const consecutiveSlotByKey = {};
+  let nextSlot = 0;
+  let lastIsoId = null;
+  let lastWasStandaloneWd = false;
+  datedKeys.forEach((wk, i) => {
     const b = weekBuckets[wk];
     const isoId = `${b.isoYear}-W${String(b.isoWeek).padStart(2, '0')}`;
-    if (!distinctIsoWeeks.includes(isoId)) distinctIsoWeeks.push(isoId);
+    const hasPairedWeekend = b.isWeekdayBatch && datedKeys.some(k2 => {
+      const b2 = weekBuckets[k2];
+      return !b2.isWeekdayBatch && `${b2.isoYear}-W${String(b2.isoWeek).padStart(2, '0')}` === isoId;
+    });
+    if (b.isWeekdayBatch) {
+      if (lastWasStandaloneWd && isoId !== lastIsoId) {
+        nextSlot += 1;
+      }
+      consecutiveSlotByKey[wk] = nextSlot;
+      lastIsoId = isoId;
+      lastWasStandaloneWd = !hasPairedWeekend;
+    } else {
+      // Weekend batch pairs onto the current slot (sharing with a preceding standalone WD or paired WD) and advances nextSlot
+      consecutiveSlotByKey[wk] = nextSlot;
+      nextSlot += 1;
+      lastIsoId = isoId;
+      lastWasStandaloneWd = false;
+    }
   });
 
   const autoSkipEl = document.getElementById('rolloverAutoSkipBlackouts');
@@ -6470,14 +6666,14 @@ function computeRolloverWeekPlan(sourceList) {
   datedKeys.forEach((wk, wkPos) => {
     const b = weekBuckets[wk];
     const srcSat = getWeekendDatesFromISO(b.isoYear, b.isoWeek).sat;
-    const isoIdx = distinctIsoWeeks.indexOf(`${b.isoYear}-W${String(b.isoWeek).padStart(2, '0')}`);
+    const slotIdx = consecutiveSlotByKey[wk] || 0;
     const nudge = _rolloverWeekNudges[wk] || 0;
     let baseDelta = 0;
     if (mode === 'shift13w') {
       baseDelta = 13;
     } else if (mode === 'start_date' && targetFirstSat && sourceFirstSat) {
       if (spacing === 'consecutive') {
-        const desiredSatMs = targetFirstSat.getTime() + isoIdx * 7 * 86400000;
+        const desiredSatMs = targetFirstSat.getTime() + slotIdx * 7 * 86400000;
         baseDelta = Math.round((desiredSatMs - srcSat.getTime()) / (7 * 86400000));
       } else {
         baseDelta = Math.round((targetFirstSat.getTime() - sourceFirstSat.getTime()) / (7 * 86400000));
@@ -6485,8 +6681,10 @@ function computeRolloverWeekPlan(sourceList) {
     }
 
     let autoDelta = baseDelta + cascadeAutoSkip;
+    const origCand = getTargetRangeForDelta(b, autoDelta);
     let skippedWeeksHere = 0;
     const skippedReasons = [];
+    const skippedDetails = [];
     if (autoSkip) {
       let guard = 0;
       while (guard < 26) {
@@ -6495,6 +6693,11 @@ function computeRolloverWeekPlan(sourceList) {
         if (match.all.length === 0) break;
         const names = [...new Set(match.all.map(x => x.name))];
         skippedReasons.push(`${cand.targetShort} (${names.join(', ')})`);
+        skippedDetails.push({
+          targetShort: cand.targetShort,
+          targetRange: cand.targetRange,
+          entries: match.all.map(x => ({ type: x.type, name: x.name, startDate: x.startDate, endDate: x.endDate }))
+        });
         cascadeAutoSkip += 1;
         autoDelta += 1;
         skippedWeeksHere += 1;
@@ -6509,7 +6712,7 @@ function computeRolloverWeekPlan(sourceList) {
     const finalInfo = getTargetRangeForDelta(b, totalDelta);
     const finalConflict = (mode === 'start_date' || mode === 'shift13w')
       ? findBlackoutMatchesForRange(finalInfo.startMs, finalInfo.endMs, finalInfo.isWeekend)
-      : { freezes: [], holidays: [], all: [] };
+      : { freezes: [], holidays: [], displayHolidays: [], all: [] };
     const srcRange = (b.isWeekdayBatch && b.minDateUtcMs)
       ? formatDateSpanLabel(b.minDateUtcMs, b.maxDateUtcMs || b.minDateUtcMs)
       : formatWeekendRange(b.isoYear, b.isoWeek);
@@ -6519,6 +6722,8 @@ function computeRolloverWeekPlan(sourceList) {
       wkPos,
       sourceShort: b.shortWeek,
       sourceRange: srcRange,
+      origTargetShort: origCand.targetShort,
+      origTargetRange: origCand.targetRange,
       targetShort: finalInfo.targetShort,
       targetRange: finalInfo.targetRange,
       count: b.count,
@@ -6526,6 +6731,7 @@ function computeRolloverWeekPlan(sourceList) {
       autoShiftTotal: cascadeAutoSkip,
       skippedWeeksHere,
       skippedReasons,
+      skippedDetails,
       finalConflict,
       totalDelta,
       isTbc: false
@@ -6679,21 +6885,36 @@ function updateRolloverPreview() {
         const nudgeTag = r.nudge !== 0
           ? `<span class="smart-tag tag-warn" style="margin-left:2px;" title="Manual nudge applied">${r.nudge > 0 ? '+' : ''}${r.nudge}w</span>`
           : '';
-        const skipTag = r.skippedWeeksHere > 0
-          ? `<span class="ro-skip-pill" title="Auto-skipped blocked week(s): ${escapeHtml(r.skippedReasons.join('; '))}">❄️ Auto-skipped +${r.skippedWeeksHere}w</span>`
-          : '';
+        let skipTag = '';
+        if (r.skippedWeeksHere > 0) {
+          const skipBody = formatAutoSkipTooltipBody(r.origTargetShort, r.origTargetRange, r.skippedDetails, r.targetShort, r.targetRange);
+          skipTag = `<span class="ro-skip-pill" data-bo-tone="skip" data-bo-hdr="❄️ Auto-Skipped (+${r.skippedWeeksHere}w)" data-bo-body="${escapeHtml(skipBody)}" data-bo-hint="Subsequent batches cascaded automatically" onmouseenter="showBlackoutTooltip(this)" onmouseleave="hideBlackoutTooltip()">❄️ Auto-skipped +${r.skippedWeeksHere}w ⓘ</span>`;
+        }
         const conflictNames = (r.finalConflict && r.finalConflict.all.length > 0)
           ? [...new Set(r.finalConflict.all.map(x => x.name))].join(', ')
           : '';
-        const conflictTag = conflictNames
-          ? `<span class="ro-conflict-pill" title="Target dates overlap: ${escapeHtml(conflictNames)}">⚠️ ${escapeHtml(conflictNames)}</span>`
-          : '';
+        let conflictTag = '';
+        if (conflictNames) {
+          const cLines = r.finalConflict.all.map(x => `• ${x.type === 'freeze' ? '❄️' : '🇭🇰'} ${x.name} (${formatBlackoutSpan(x.startDate, x.endDate)})`).join('\n');
+          conflictTag = `<span class="ro-conflict-pill" data-bo-tone="freeze" data-bo-hdr="⚠️ Overlaps Blocked Period" data-bo-body="${escapeHtml(cLines)}" onmouseenter="showBlackoutTooltip(this)" onmouseleave="hideBlackoutTooltip()">⚠️ ${escapeHtml(conflictNames)}</span>`;
+        }
+        // Informational HK Holiday pill when HK auto-skip is Off (or holiday isn't already listed in conflictTag)
+        const activeIds = new Set((r.finalConflict && r.finalConflict.all ? r.finalConflict.all : []).map(x => x.id));
+        const infoHols = (r.finalConflict && Array.isArray(r.finalConflict.displayHolidays))
+          ? r.finalConflict.displayHolidays.filter(h => !activeIds.has(h.id))
+          : [];
+        let holInfoTag = '';
+        if (infoHols.length > 0) {
+          const hNames = [...new Set(infoHols.map(h => h.name))].join(', ');
+          const hLines = infoHols.map(h => `• 🇭🇰 ${h.name} (${formatBlackoutSpan(h.startDate, h.endDate)})`).join('\n');
+          holInfoTag = `<span class="ro-hol-pill" data-bo-tone="holiday" data-bo-hdr="🇭🇰 HK Public Holiday (Info Only)" data-bo-body="${escapeHtml(hLines)}" data-bo-hint="HK holiday auto-skip is Off — click +1w or ⏭ if you prefer to skip" onmouseenter="showBlackoutTooltip(this)" onmouseleave="hideBlackoutTooltip()">🇭🇰 ${escapeHtml(hNames)}</span>`;
+        }
         return `<div class="rollover-preview-row">
           <div class="rollover-preview-map">
             <strong>${r.sourceShort}</strong> <span style="color:var(--text-muted);">${escapeHtml(r.sourceRange)}</span>
             <span style="color:var(--text-muted);font-size:0.69rem;">(${r.count})</span>
             <span style="font-weight:800;color:var(--accent);">→</span>
-            <strong>${r.targetShort}</strong> <span>${escapeHtml(r.targetRange)}</span>${skipTag}${nudgeTag}${conflictTag}
+            <strong>${r.targetShort}</strong> <span>${escapeHtml(r.targetRange)}</span>${skipTag}${nudgeTag}${conflictTag}${holInfoTag}
           </div>
           <div class="rollover-nudge-grp">
             <button type="button" class="rollover-nudge-btn" onclick="nudgeRolloverWeek('${r.weekKey}', -1)" title="Move ONLY this batch 1 week earlier">-1w</button>
@@ -6786,7 +7007,7 @@ function openRolloverModal() {
   updateRolloverPreview();
   document.getElementById('rolloverModal').classList.add('open');
 }
-function closeRolloverModal() { document.getElementById('rolloverModal').classList.remove('open'); }
+function closeRolloverModal() { hideBlackoutTooltip(); document.getElementById('rolloverModal').classList.remove('open'); }
 
 /* Holidays & Change Freeze Calendar Manager (v5.42) */
 let _boActiveHkYear = 2026;
@@ -6798,6 +7019,7 @@ function openBlackoutModal() {
   document.getElementById('blackoutModal').classList.add('open');
 }
 function closeBlackoutModal() {
+  hideBlackoutTooltip();
   document.getElementById('blackoutModal').classList.remove('open');
 }
 function setBlackoutHkYear(yr) {
@@ -6963,6 +7185,7 @@ function openShiftWeekModal(weekKey) {
   document.getElementById('shiftWeekModal').classList.add('open');
 }
 function closeShiftWeekModal() {
+  hideBlackoutTooltip();
   document.getElementById('shiftWeekModal').classList.remove('open');
 }
 function setShiftWeekOffset(off) {
@@ -7027,6 +7250,7 @@ function computeShiftWeekPlan() {
     let delta = _shiftWeekOffset + cascadeExtra;
     let skippedHere = 0;
     const skippedReasons = [];
+    const skippedDetails = [];
 
     const evalTarget = (d) => {
       const tgtSat = new Date(srcSat.getTime() + d * 7 * 86400000);
@@ -7041,6 +7265,7 @@ function computeShiftWeekPlan() {
       return { targetShort: `W${tgtWkPad}`, targetRange: formatWeekendRange(tgtInfo.isoYear, tgtInfo.isoWeek), startMs: sat.getTime(), endMs: sun.getTime(), isWeekend: true };
     };
 
+    const origCand = evalTarget(delta);
     if (autoSkip) {
       let guard = 0;
       while (guard < 26) {
@@ -7049,6 +7274,11 @@ function computeShiftWeekPlan() {
         if (match.all.length === 0) break;
         const names = [...new Set(match.all.map(x => x.name))];
         skippedReasons.push(`${cand.targetShort} (${names.join(', ')})`);
+        skippedDetails.push({
+          targetShort: cand.targetShort,
+          targetRange: cand.targetRange,
+          entries: match.all.map(x => ({ type: x.type, name: x.name, startDate: x.startDate, endDate: x.endDate }))
+        });
         cascadeExtra += 1;
         delta += 1;
         skippedHere += 1;
@@ -7066,12 +7296,15 @@ function computeShiftWeekPlan() {
       weekKey: wk,
       sourceShort: b.shortWeek,
       sourceRange: srcRange,
+      origTargetShort: origCand.targetShort,
+      origTargetRange: origCand.targetRange,
       targetShort: fin.targetShort,
       targetRange: fin.targetRange,
       count: b.count,
       delta,
       skippedHere,
       skippedReasons,
+      skippedDetails,
       finConflict
     });
   });
@@ -7093,14 +7326,23 @@ function updateShiftWeekPreview() {
       listEl.innerHTML = '<div style="padding:10px;text-align:center;color:var(--text-muted);font-size:0.75rem;">No dated batches to shift.</div>';
     } else {
       listEl.innerHTML = rows.map(r => {
-        const skipTag = r.skippedHere > 0
-          ? `<span class="ro-skip-pill" title="Auto-skipped: ${escapeHtml(r.skippedReasons.join('; '))}">❄️ +${r.skippedHere}w skipped</span>`
-          : '';
+        let skipTag = '';
+        if (r.skippedHere > 0) {
+          const skipBody = formatAutoSkipTooltipBody(r.origTargetShort, r.origTargetRange, r.skippedDetails, r.targetShort, r.targetRange);
+          skipTag = `<span class="ro-skip-pill" data-bo-tone="skip" data-bo-hdr="❄️ Auto-Skipped (+${r.skippedHere}w)" data-bo-body="${escapeHtml(skipBody)}" onmouseenter="showBlackoutTooltip(this)" onmouseleave="hideBlackoutTooltip()">❄️ Auto-skipped +${r.skippedHere}w ⓘ</span>`;
+        }
         const cNames = r.finConflict && r.finConflict.all.length > 0
           ? [...new Set(r.finConflict.all.map(x => x.name))].join(', ')
           : '';
         const conflictTag = cNames
-          ? `<span class="ro-conflict-pill" title="Overlaps: ${escapeHtml(cNames)}">⚠️ ${escapeHtml(cNames)}</span>`
+          ? `<span class="ro-conflict-pill" data-bo-tone="freeze" data-bo-hdr="⚠️ Overlaps Blocked Period" data-bo-body="${escapeHtml(r.finConflict.all.map(x => `• ${x.type === 'freeze' ? '❄️' : '🇭🇰'} ${x.name} (${formatBlackoutSpan(x.startDate, x.endDate)})`).join('\n'))}" onmouseenter="showBlackoutTooltip(this)" onmouseleave="hideBlackoutTooltip()">⚠️ ${escapeHtml(cNames)}</span>`
+          : '';
+        const activeIds = new Set((r.finConflict && r.finConflict.all ? r.finConflict.all : []).map(x => x.id));
+        const infoHols = (r.finConflict && Array.isArray(r.finConflict.displayHolidays))
+          ? r.finConflict.displayHolidays.filter(h => !activeIds.has(h.id))
+          : [];
+        const holInfoTag = infoHols.length > 0
+          ? `<span class="ro-hol-pill" data-bo-tone="holiday" data-bo-hdr="🇭🇰 HK Public Holiday (Info Only)" data-bo-body="${escapeHtml(infoHols.map(h => `• 🇭🇰 ${h.name} (${formatBlackoutSpan(h.startDate, h.endDate)})`).join('\n'))}" onmouseenter="showBlackoutTooltip(this)" onmouseleave="hideBlackoutTooltip()">🇭🇰 ${escapeHtml([...new Set(infoHols.map(h => h.name))].join(', '))}</span>`
           : '';
         return `<div class="rollover-preview-row">
           <div class="rollover-preview-map">
@@ -7108,7 +7350,7 @@ function updateShiftWeekPreview() {
             <span style="color:var(--text-muted);font-size:0.69rem;">(${r.count})</span>
             <span style="font-weight:800;color:var(--accent);">→</span>
             <strong>${escapeHtml(r.targetShort)}</strong> <span>${escapeHtml(r.targetRange)}</span>
-            <span class="smart-tag tag-seq1">${r.delta > 0 ? '+' : ''}${r.delta}w</span>${skipTag}${conflictTag}
+            <span class="smart-tag tag-seq1">${r.delta > 0 ? '+' : ''}${r.delta}w</span>${skipTag}${conflictTag}${holInfoTag}
           </div>
         </div>`;
       }).join('');
@@ -7469,7 +7711,7 @@ function syncTimeWindowSuggestions(enriched, uniqueWeeks, weekLabelMap) {
       const { sat, sun } = getWeekendDatesFromISO(p.isoYear, p.isoWeek);
       const bm = findBlackoutMatchesForRange(sat.getTime(), sun.getTime(), true);
       if (bm.freezes.length > 0) boSuffix = ` · ❄️ Freeze: ${bm.freezes[0].name}`;
-      else if (bm.holidays.length > 0) boSuffix = ` · 🇭🇰 ${bm.holidays[0].name}`;
+      else if (bm.displayHolidays && bm.displayHolidays.length > 0) boSuffix = ` · 🇭🇰 ${bm.displayHolidays[0].name}`;
     }
     const shortLbl = (p.isWeekday
       ? (customLabel || `W${wkPad} Weekday`)
@@ -7738,7 +7980,18 @@ function renderTable() {
     const tagsHtml = [
       `<span class="smart-tag ${envBadgeCls}" style="${!srv.env ? 'background:#E2E8F0;color:#475569;' : ''}">${envLabel}</span>`,
       uemPillHtml,
-      ...srv.flags.map(fl => `<span class="smart-tag ${fl.cls}" title="${escapeHtml(fl.title || '')}">${fl.text}</span>`)
+      ...srv.flags.map(fl => {
+        if (fl.cls === 'tag-freeze' && fl.iconOnly) {
+          const clickAttr = (srv.weekKey && srv.weekKey !== '9999-W99')
+            ? ` onclick="hideBlackoutTooltip();openShiftWeekModal('${srv.weekKey}')"`
+            : '';
+          return `<button type="button" class="smart-tag tag-freeze tag-icon-badge tag-icon-btn" data-bo-tone="freeze" data-bo-hdr="${escapeHtml(fl.boHdr || '❄️ Change Freeze Conflict')}" data-bo-body="${escapeHtml(fl.boBody || fl.title || '')}" data-bo-hint="${escapeHtml(fl.boHint || '')}" onmouseenter="showBlackoutTooltip(this)" onmouseleave="hideBlackoutTooltip()" onfocus="showBlackoutTooltip(this)" onblur="hideBlackoutTooltip()"${clickAttr}>❄️</button>`;
+        }
+        if (fl.cls === 'tag-holiday' && fl.iconOnly) {
+          return `<span class="smart-tag tag-holiday tag-icon-badge" data-bo-tone="holiday" data-bo-hdr="${escapeHtml(fl.boHdr || '🇭🇰 HK Public Holiday')}" data-bo-body="${escapeHtml(fl.boBody || fl.title || '')}" data-bo-hint="${escapeHtml(fl.boHint || '')}" onmouseenter="showBlackoutTooltip(this)" onmouseleave="hideBlackoutTooltip()">🇭🇰</span>`;
+        }
+        return `<span class="smart-tag ${fl.cls}" title="${escapeHtml(fl.title || '')}">${fl.text}</span>`;
+      })
     ].join('');
     const matchedHcList = matchHealthCheckProcedures(srv);
     const hcPillsHtml = matchedHcList.length > 0 ? `
