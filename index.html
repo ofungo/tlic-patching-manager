@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Windows Server Patching Schedule Manager (v5.43)</title>
+<title>Windows Server Patching Schedule Manager (v5.44)</title>
 <style>
   :root {
     --bg: #F1F5F9;
@@ -3095,7 +3095,7 @@
   <div class="header-left-group">
     <div class="title-glass-card" title="Windows Server Patching Schedule Manager — TLIC Patch Ops">
       <h1>🛡️ Windows Server Patching Schedule Manager</h1>
-      <span class="ver-pill">v5.43</span>
+      <span class="ver-pill">v5.44</span>
     </div>
     <button type="button" class="btn btn-live-pill" id="syncStatusBtn" onclick="openSyncModal()" title="Configure or inspect Firebase Real-Time Sync">
       <span id="syncDot" class="live-dot-pulse" style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#10B981;"></span>
@@ -5037,27 +5037,45 @@ function dayWordToIsoWeekOffset(word) {
   return null;
 }
 
-function detectDateDayOffset(str) {
-  const clean = String(str || '').replace(/[–—]/g, '-');
-  let year = null, monIdx = null, day1 = null;
+function parseStartDateToken(str) {
+  const clean = String(str || '').replace(/[–—]/g, '-').replace(/\s+/g, ' ').trim();
+  // 1. Cross-month range (e.g. "30 Jan-1 Feb 2027", "28 Feb-1 Mar 2027", "30 Dec 2026-1 Jan 2027")
+  const mCross = clean.match(/(\d{1,2})\s+([A-Za-z]{3,9})(?:\s+(\d{4}))?\s*-\s*(\d{1,2})\s+([A-Za-z]{3,9})[\s,/-]+(\d{4})/i);
+  if (mCross && (mCross[2].toLowerCase() in MONTHS) && (mCross[5].toLowerCase() in MONTHS)) {
+    const day1 = parseInt(mCross[1], 10);
+    const mon1 = MONTHS[mCross[2].toLowerCase()];
+    const mon2 = MONTHS[mCross[5].toLowerCase()];
+    const yr2 = parseInt(mCross[6], 10);
+    const yr1 = mCross[3] ? parseInt(mCross[3], 10) : (mon1 > mon2 ? yr2 - 1 : yr2);
+    if (day1 >= 1 && day1 <= 31) return { year: yr1, monIdx: mon1, day1, hasRange: true };
+  }
+  // 2. Single-month text date or range (e.g. "14-15 Nov 2026", "21 Dec 2026")
   const mText = clean.match(/(\d{1,2})(?:\s*-\s*(\d{1,2}))?[\s/-]+([A-Za-z]{3,9})[\s,/-]+(\d{4})/i);
   if (mText && (mText[3].toLowerCase() in MONTHS)) {
-    day1 = parseInt(mText[1], 10);
-    monIdx = MONTHS[mText[3].toLowerCase()];
-    year = parseInt(mText[4], 10);
-  } else {
-    const mIso = clean.match(/(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
-    if (mIso) {
-      year = parseInt(mIso[1], 10); monIdx = parseInt(mIso[2], 10) - 1; day1 = parseInt(mIso[3], 10);
-    } else {
-      const mDmy = clean.match(/(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
-      if (mDmy) {
-        day1 = parseInt(mDmy[1], 10); monIdx = parseInt(mDmy[2], 10) - 1; year = parseInt(mDmy[3], 10);
-      }
-    }
+    const day1 = parseInt(mText[1], 10);
+    const monIdx = MONTHS[mText[3].toLowerCase()];
+    const year = parseInt(mText[4], 10);
+    if (day1 >= 1 && day1 <= 31) return { year, monIdx, day1, hasRange: !!mText[2] };
   }
-  if (year === null || monIdx < 0 || monIdx > 11 || day1 < 1 || day1 > 31) return null;
-  const dow = new Date(year, monIdx, day1).getDay();
+  // 3. ISO YYYY-MM-DD
+  const mIso = clean.match(/(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+  if (mIso) {
+    const year = parseInt(mIso[1], 10), monIdx = parseInt(mIso[2], 10) - 1, day1 = parseInt(mIso[3], 10);
+    if (monIdx >= 0 && monIdx <= 11 && day1 >= 1 && day1 <= 31) return { year, monIdx, day1, hasRange: false };
+  }
+  // 4. DMY DD/MM/YYYY
+  const mDmy = clean.match(/(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+  if (mDmy) {
+    const day1 = parseInt(mDmy[1], 10), monIdx = parseInt(mDmy[2], 10) - 1, year = parseInt(mDmy[3], 10);
+    if (monIdx >= 0 && monIdx <= 11 && day1 >= 1 && day1 <= 31) return { year, monIdx, day1, hasRange: false };
+  }
+  return null;
+}
+
+function detectDateDayOffset(str) {
+  const parsed = parseStartDateToken(str);
+  if (!parsed) return null;
+  const dow = new Date(parsed.year, parsed.monIdx, parsed.day1).getDay();
   return dowToIsoWeekOffset(dow);
 }
 
@@ -5329,36 +5347,11 @@ function buildWeekMetaResult(year, monIdx, day1, rawStr) {
 function parseTimeWindowMeta(twRaw) {
   const key = String(twRaw || '');
   if (_twMetaCache.has(key)) return _twMetaCache.get(key);
-  const clean = key.replace(/[–—]/g, '-').replace(/\s+/g, ' ').trim();
-
-  const mText = clean.match(/(\d{1,2})(?:\s*-\s*(\d{1,2}))?[\s/-]+([A-Za-z]{3,9})[\s,/-]+(\d{4})/i);
-  if (mText) {
-    const day1 = parseInt(mText[1], 10);
-    const monStr = mText[3].toLowerCase();
-    const year = parseInt(mText[4], 10);
-    if (monStr in MONTHS) {
-      const res = buildWeekMetaResult(year, MONTHS[monStr], day1, key);
-      _twMetaCache.set(key, res);
-      return res;
-    }
-  }
-  const mIso = clean.match(/(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
-  if (mIso) {
-    const year = parseInt(mIso[1], 10), monIdx = parseInt(mIso[2], 10) - 1, day1 = parseInt(mIso[3], 10);
-    if (monIdx >= 0 && monIdx <= 11 && day1 >= 1 && day1 <= 31) {
-      const res = buildWeekMetaResult(year, monIdx, day1, key);
-      _twMetaCache.set(key, res);
-      return res;
-    }
-  }
-  const mDmy = clean.match(/(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
-  if (mDmy) {
-    const day1 = parseInt(mDmy[1], 10), monIdx = parseInt(mDmy[2], 10) - 1, year = parseInt(mDmy[3], 10);
-    if (monIdx >= 0 && monIdx <= 11 && day1 >= 1 && day1 <= 31) {
-      const res = buildWeekMetaResult(year, monIdx, day1, key);
-      _twMetaCache.set(key, res);
-      return res;
-    }
+  const parsed = parseStartDateToken(key);
+  if (parsed) {
+    const res = buildWeekMetaResult(parsed.year, parsed.monIdx, parsed.day1, key);
+    _twMetaCache.set(key, res);
+    return res;
   }
   const fallback = { weekKey: '9999-W99', isoYear: 9999, isoWeek: 99, isWeekdayBatch: false, startDateUtcMs: null, startDayShort: '', shortWeek: 'TBC', weekLabel: 'Other / TBC', startEpoch: Number.MAX_SAFE_INTEGER, localStartMs: null, localEndMs: null, localWindows: [] };
   _twMetaCache.set(key, fallback);
@@ -5465,27 +5458,9 @@ function hasSingleDateDayMismatch(twStr) {
     if (!line) continue;
     const lineSpans = parseWeekendSpans(line);
     if (lineSpans.length === 0 || !lineSpans[0].hasExplicitDay) continue;
-    const clean = line.replace(/[–—]/g, '-');
-    let year = null, monIdx = null, day1 = null, hasRange = false;
-    const mText = clean.match(/(\d{1,2})(?:\s*-\s*(\d{1,2}))?[\s/-]+([A-Za-z]{3,9})[\s,/-]+(\d{4})/i);
-    if (mText && (mText[3].toLowerCase() in MONTHS)) {
-      day1 = parseInt(mText[1], 10);
-      hasRange = !!mText[2];
-      monIdx = MONTHS[mText[3].toLowerCase()];
-      year = parseInt(mText[4], 10);
-    } else {
-      const mIso = clean.match(/(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
-      if (mIso) {
-        year = parseInt(mIso[1], 10); monIdx = parseInt(mIso[2], 10) - 1; day1 = parseInt(mIso[3], 10);
-      } else {
-        const mDmy = clean.match(/(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
-        if (mDmy) {
-          day1 = parseInt(mDmy[1], 10); monIdx = parseInt(mDmy[2], 10) - 1; year = parseInt(mDmy[3], 10);
-        }
-      }
-    }
-    if (hasRange || year === null || monIdx < 0 || monIdx > 11 || day1 < 1 || day1 > 31) continue;
-    const dow = new Date(year, monIdx, day1).getDay();
+    const parsed = parseStartDateToken(line);
+    if (!parsed || parsed.hasRange) continue;
+    const dow = new Date(parsed.year, parsed.monIdx, parsed.day1).getDay();
     const dateOffset = dowToIsoWeekOffset(dow);
     const spanNormOff = lineSpans[0].startOffset >= 2880 ? lineSpans[0].startOffset - 10080 : lineSpans[0].startOffset;
     if (dateOffset !== null && dateOffset !== spanNormOff) return true;
@@ -5896,27 +5871,26 @@ function getActiveBlackoutPeriods() {
   return { freezes, holidays };
 }
 
-function findDisplayHolidaysForRange(startUtcMs, endUtcMs, isWeekendBatch) {
+function findDisplayHolidaysForRange(startUtcMs, endUtcMs, isWeekendBatch, exactOnly) {
   if (startUtcMs === null || startUtcMs === undefined) return [];
   const sMs = Math.min(startUtcMs, endUtcMs != null ? endUtcMs : startUtcMs);
   const eMs = Math.max(startUtcMs, endUtcMs != null ? endUtcMs : startUtcMs);
   const bs = ensureBlackoutSettings();
   const disabledSet = new Set(bs.disabledHkIds || []);
-  const holCheckStart = isWeekendBatch ? (sMs - 86400000) : sMs;
-  const holCheckEnd = isWeekendBatch ? (eMs + 86400000) : eMs;
+  const useExact = !!exactOnly || bs.hkMode === 'off';
+  const holCheckStart = (!useExact && isWeekendBatch) ? (sMs - 86400000) : sMs;
+  const holCheckEnd = (!useExact && isWeekendBatch) ? (eMs + 86400000) : eMs;
 
   const matched = [];
   HK_GENERAL_HOLIDAYS.forEach(h => {
-    // When hkMode === 'off', still show informational badges (Long Holiday Weekends on weekends; any HK holiday on weekdays)
-    if (bs.hkMode === 'long_weekends' && !h.isLongHoliday) return;
+    if (bs.hkMode === 'long_weekends' && !exactOnly && !h.isLongHoliday) return;
     if (bs.hkMode !== 'off' && disabledSet.has(h.id)) return;
-    if (bs.hkMode === 'off' && isWeekendBatch && !h.isLongHoliday) return;
     const hStart = parseYmdToUtcMs(h.startDate);
     const hEnd = parseYmdToUtcMs(h.endDate);
     if (hStart === null || hEnd === null) return;
     const minH = Math.min(hStart, hEnd);
     const maxH = Math.max(hStart, hEnd);
-    const overlaps = (isWeekendBatch && h.isLongHoliday)
+    const overlaps = (!useExact && isWeekendBatch && h.isLongHoliday)
       ? (holCheckStart <= maxH && holCheckEnd >= minH)
       : (sMs <= maxH && eMs >= minH);
     if (overlaps) {
@@ -5926,7 +5900,7 @@ function findDisplayHolidaysForRange(startUtcMs, endUtcMs, isWeekendBatch) {
   return matched;
 }
 
-function findBlackoutMatchesForRange(startUtcMs, endUtcMs, isWeekendBatch) {
+function findBlackoutMatchesForRange(startUtcMs, endUtcMs, isWeekendBatch, exactHolidayOnly) {
   if (startUtcMs === null || startUtcMs === undefined) return { freezes: [], holidays: [], displayHolidays: [], all: [] };
   const sMs = Math.min(startUtcMs, endUtcMs != null ? endUtcMs : startUtcMs);
   const eMs = Math.max(startUtcMs, endUtcMs != null ? endUtcMs : startUtcMs);
@@ -5936,17 +5910,17 @@ function findBlackoutMatchesForRange(startUtcMs, endUtcMs, isWeekendBatch) {
   const matchedFreezes = freezes.filter(f => sMs <= f.endMs && eMs >= f.startMs);
 
   // Active blocking HK Holidays (empty when hkMode === 'off')
-  const holCheckStart = isWeekendBatch ? (sMs - 86400000) : sMs;
-  const holCheckEnd = isWeekendBatch ? (eMs + 86400000) : eMs;
+  const holCheckStart = (!exactHolidayOnly && isWeekendBatch) ? (sMs - 86400000) : sMs;
+  const holCheckEnd = (!exactHolidayOnly && isWeekendBatch) ? (eMs + 86400000) : eMs;
   const matchedHolidays = holidays.filter(h => {
-    if (isWeekendBatch && h.isLongHoliday) {
+    if (!exactHolidayOnly && isWeekendBatch && h.isLongHoliday) {
       return holCheckStart <= h.endMs && holCheckEnd >= h.startMs;
     }
     return sMs <= h.endMs && eMs >= h.startMs;
   });
 
-  // Informational HK Holidays (always populated for visual badges even when hkMode === 'off')
-  const displayHolidays = findDisplayHolidaysForRange(sMs, eMs, isWeekendBatch);
+  // Informational HK Holidays (server rows pass exactHolidayOnly=true so 🇭🇰 badge shows ONLY on exact holiday dates)
+  const displayHolidays = findDisplayHolidaysForRange(sMs, eMs, isWeekendBatch, !!exactHolidayOnly);
 
   return {
     freezes: matchedFreezes,
@@ -5956,7 +5930,7 @@ function findBlackoutMatchesForRange(startUtcMs, endUtcMs, isWeekendBatch) {
   };
 }
 
-// 08:00 AM Business-Day Cutoff Rule: maintenance windows ending at or before 08:00 AM (00:00–08:00) count as the previous day
+// Before 09:00 AM Business-Day Cutoff Rule: maintenance/time windows ending before 09:00 AM (00:00–08:59, e.g. 07:30 or 08:30) count as the previous day
 function getEffectiveServerBusinessDateRange(meta) {
   if (!meta || meta.weekKey === '9999-W99') return { startMs: null, endMs: null };
   if (Array.isArray(meta.localWindows) && meta.localWindows.length > 0) {
@@ -5968,15 +5942,15 @@ function getEffectiveServerBusinessDateRange(meta) {
       const eDt = new Date(w.endMs);
       const sCal = Date.UTC(sDt.getFullYear(), sDt.getMonth(), sDt.getDate());
       const eCal = Date.UTC(eDt.getFullYear(), eDt.getMonth(), eDt.getDate());
-      const endBeforeOrAt8am = (eDt.getHours() < 8) || (eDt.getHours() === 8 && eDt.getMinutes() === 0);
-      const startBefore8am = sDt.getHours() < 8;
+      const endBefore9am = eDt.getHours() < 9;
+      const startBefore9am = sDt.getHours() < 9;
       let effStart = sCal;
       let effEnd = eCal;
       if (eCal > sCal) {
-        // Overnight spillover (e.g. Sun 10:00 -> Mon 07:30 counts as Sunday; Mon 08:30 counts as Monday)
-        effEnd = endBeforeOrAt8am ? Math.max(sCal, eCal - 86400000) : eCal;
-      } else if (startBefore8am && endBeforeOrAt8am && sDt.getDay() !== 6) {
-        // Early-morning single-day slot ending <= 08:00 AM (e.g. Mon 00:00 - 07:30) belongs to previous day
+        // Overnight spillover (e.g. Sat 13:00 -> Mon 08:30 counts as Sun; Mon 09:00+ counts as Monday)
+        effEnd = endBefore9am ? Math.max(sCal, eCal - 86400000) : eCal;
+      } else if (startBefore9am && endBefore9am && sDt.getDay() !== 6) {
+        // Early-morning single-day slot ending before 09:00 AM (e.g. Mon 00:00 - 08:30) belongs to previous day
         effStart = sCal - 86400000;
         effEnd = sCal - 86400000;
       }
@@ -5997,7 +5971,8 @@ function findBlackoutMatchesForServer(srv, meta) {
   if (!meta || meta.weekKey === '9999-W99') return { freezes: [], holidays: [], displayHolidays: [], all: [] };
   const { startMs, endMs } = getEffectiveServerBusinessDateRange(meta);
   if (startMs === null || startMs === undefined) return { freezes: [], holidays: [], displayHolidays: [], all: [] };
-  return findBlackoutMatchesForRange(startMs, endMs, !meta.isWeekdayBatch);
+  // Server-level HK holiday badge only appears when the server's effective scheduled date(s) EXACTLY fall on the holiday
+  return findBlackoutMatchesForRange(startMs, endMs, !meta.isWeekdayBatch, true);
 }
 
 function formatAutoSkipTooltipBody(origShort, origRange, skippedDetails, finalShort, finalRange) {
