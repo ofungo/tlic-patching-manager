@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Windows Server Patching Schedule Manager (v5.45)</title>
+<title>Windows Server Patching Schedule Manager (v5.46)</title>
 <style>
   :root {
     --bg: #F1F5F9;
@@ -461,11 +461,11 @@
     border-color: #2D3B50;
   }
   body.dark-mode .week-batch-card.is-next {
-    border-color: #10B981;
-    box-shadow: inset 3.5px 0 0 #34D399;
+    border-color: #38BDF8;
+    box-shadow: inset 3.5px 0 0 #38BDF8;
   }
   body.dark-mode .week-batch-card.is-next.active {
-    box-shadow: inset 3.5px 0 0 #34D399, 0 3px 8px rgba(2, 132, 199, 0.35);
+    box-shadow: inset 3.5px 0 0 #BAE6FD, 0 3px 8px rgba(2, 132, 199, 0.35);
   }
   body.dark-mode .wb-freeze-pill {
     background: #0C4A6E;
@@ -2651,11 +2651,11 @@
   }
   .week-batch-card.active .wb-next-pill { background: #38BDF8; color: #0F172A; }
   .week-batch-card.is-next {
-    border-color: #059669;
-    box-shadow: inset 3.5px 0 0 #10B981;
+    border-color: #0284C7;
+    box-shadow: inset 3.5px 0 0 #0284C7;
   }
   .week-batch-card.is-next.active {
-    box-shadow: inset 3.5px 0 0 #34D399, 0 3px 8px rgba(30, 58, 95, 0.28);
+    box-shadow: inset 3.5px 0 0 #38BDF8, 0 3px 8px rgba(30, 58, 95, 0.28);
   }
   .wb-wd-pill {
     display: inline-flex;
@@ -3136,6 +3136,233 @@
   .unlock-submit:hover { background: #0369A1; }
   .unlock-local-btn { width: 100%; justify-content: center; padding: 8px 12px; font-size: 0.79rem; background: #F1F5F9; color: #475569; border: 1px solid #CBD5E1; box-shadow: none; }
   .unlock-local-btn:hover { background: #E2E8F0; color: #0F172A; }
+
+  /* Narrow Browser & Mobile Responsive Enhancements (v5.46 — Desktop > 1024px untouched) */
+  @media (max-width: 1024px) {
+    header {
+      padding: 6px 10px;
+      gap: 6px;
+    }
+    .header-left-group, .header-right-group {
+      width: 100%;
+      justify-content: space-between;
+    }
+    .week-strip-wrap {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 6px;
+    }
+    .week-strip-header {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      border-right: none;
+      padding-right: 0;
+      padding-bottom: 5px;
+      border-bottom: 1px solid var(--border-light);
+    }
+    body.dark-mode .week-strip-header {
+      border-right: none;
+      border-bottom-color: var(--border-light);
+    }
+    .week-pills {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      gap: 5px;
+      overflow: visible;
+    }
+    .week-batch-card {
+      min-width: 0;
+      width: 100%;
+      padding: 4px 7px;
+      gap: 2px;
+    }
+    .week-batch-card .wb-top {
+      gap: 3px;
+    }
+    .week-batch-card .wb-wk-tag {
+      font-size: 0.67rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .week-batch-card .wb-date {
+      font-size: 0.62rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .week-batch-card .wb-freeze-name {
+      max-width: 100%;
+    }
+    .shift-focus-block {
+      margin-left: 0;
+      padding-left: 0;
+      padding-top: 6px;
+      border-left: none;
+      border-top: 1px solid var(--border-light);
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    body.dark-mode .shift-focus-block {
+      border-left: none;
+      border-top-color: var(--border-light);
+    }
+    .shift-focus-hdr {
+      width: auto;
+    }
+    .shift-focus-pills {
+      flex-wrap: wrap;
+      justify-content: flex-start;
+    }
+  }
+
+  @media (max-width: 720px) {
+    html, body {
+      height: auto;
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
+    .container {
+      padding: 6px;
+      overflow: visible;
+    }
+    .title-glass-card {
+      max-width: 100%;
+    }
+    .title-glass-card h1 {
+      font-size: 0.84rem;
+    }
+    .header-left-group {
+      gap: 5px;
+    }
+    .header-right-group {
+      gap: 5px;
+      justify-content: flex-start;
+    }
+    .cycle-pill-box {
+      flex: 1 1 100%;
+      max-width: 100%;
+    }
+    .cycle-select {
+      flex: 1;
+      min-width: 0;
+      max-width: none;
+    }
+    .filter-bar {
+      gap: 5px;
+    }
+    .filter-bar .search-input-wrap {
+      flex: 1 1 100%;
+      min-width: 0;
+      width: 100%;
+    }
+    .filter-bar input {
+      width: 100%;
+      min-width: 0;
+    }
+    .filter-bar select {
+      flex: 1 1 calc(50% - 4px);
+      min-width: 0;
+      max-width: 100%;
+    }
+    .filter-bar .btn {
+      flex: 1 1 auto;
+      justify-content: center;
+    }
+    .week-pills {
+      grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+      gap: 4px;
+    }
+    .week-batch-card {
+      padding: 3px 6px;
+      border-radius: 6px;
+      gap: 2px;
+    }
+    .week-batch-card .wb-wk-tag {
+      font-size: 0.64rem;
+    }
+    .week-batch-card .wb-count-pill {
+      font-size: 0.58rem;
+      padding: 0 4px;
+    }
+    .week-batch-card .wb-date {
+      font-size: 0.59rem;
+    }
+    .week-batch-card .wb-next-pill,
+    .week-batch-card .wb-wd-pill,
+    .week-batch-card .wb-holiday-pill {
+      font-size: 0.5rem;
+      padding: 0 3px;
+      margin-left: 2px;
+    }
+    .week-batch-card .wb-freeze-pill {
+      padding: 1px 3px;
+      margin-left: 2px;
+    }
+    .week-batch-card .wb-freeze-lbl {
+      font-size: 0.5rem;
+      padding: 0 4px;
+    }
+    .week-batch-card .wb-freeze-name {
+      font-size: 0.55rem;
+    }
+    .table-card {
+      min-height: 360px;
+    }
+    .table-scroll {
+      max-height: 75vh;
+      -webkit-overflow-scrolling: touch;
+    }
+    table {
+      min-width: 1120px;
+    }
+    th.sticky-col-1, td.sticky-col-1,
+    th.sticky-col-2, td.sticky-col-2,
+    th.sticky-col-3, td.sticky-col-3 {
+      position: static !important;
+      left: auto !important;
+      box-shadow: none !important;
+    }
+    .banner-inner {
+      gap: 5px;
+    }
+    .bulk-bar {
+      left: 8px;
+      right: 8px;
+      width: auto;
+      max-width: none;
+      flex-wrap: wrap;
+      gap: 5px;
+      padding: 7px 9px;
+      transform: translateY(130%);
+    }
+    .bulk-bar.visible {
+      transform: translateY(0);
+    }
+    .modal {
+      width: 96vw !important;
+      max-width: 96vw !important;
+      padding: 14px 12px;
+    }
+    .form-grid, .ro-grid-2, .ro-opts-grid, .bo-add-grid, .ro-quick-freeze, .kb-plan-inputs {
+      grid-template-columns: 1fr !important;
+    }
+    .form-group.full, .ro-opt-item.full {
+      grid-column: span 1 !important;
+    }
+    .rollover-preview-row {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 5px;
+    }
+    .drawer {
+      width: 100vw !important;
+      max-width: 100vw !important;
+    }
+  }
 </style>
 </head>
 <body class="expanded-rows">
@@ -3180,7 +3407,7 @@
   <div class="header-left-group">
     <div class="title-glass-card" title="Windows Server Patching Schedule Manager — TLIC Patch Ops">
       <h1>🛡️ Windows Server Patching Schedule Manager</h1>
-      <span class="ver-pill">v5.45</span>
+      <span class="ver-pill">v5.46</span>
     </div>
     <button type="button" class="btn btn-live-pill" id="syncStatusBtn" onclick="openSyncModal()" title="Configure or inspect Firebase Real-Time Sync">
       <span id="syncDot" class="live-dot-pulse" style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#10B981;"></span>
