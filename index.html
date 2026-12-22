@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Windows Server Patching Schedule Manager (v5.48)</title>
+<title>Windows Server Patching Schedule Manager (v5.49)</title>
 <style>
   :root {
     --bg: #F1F5F9;
@@ -455,10 +455,86 @@
     color: #94A3B8;
     border-bottom-color: #334155;
   }
+  body.dark-mode .kb-plan-row {
+    background: #1C2534;
+    border-color: #334155;
+  }
+  body.dark-mode .kb-plan-row.has-kb {
+    background: #1E293B;
+    border-color: #3B4E6B;
+    border-left-color: #34D399;
+  }
+  body.dark-mode .kb-row-status-pill.is-empty {
+    background: #161E2B;
+    color: #64748B;
+    border-color: #334155;
+  }
+  body.dark-mode .kb-row-status-pill.is-set {
+    background: #064E3B;
+    color: #6EE7B7;
+    border-color: #10B981;
+  }
+  body.dark-mode .kb-plan-summary-pill {
+    background: #172538;
+    color: #93C5FD;
+    border-color: #2D4A6E;
+  }
+  body.dark-mode .kb-plan-summary-pill.has-any {
+    background: #064E3B;
+    color: #6EE7B7;
+    border-color: #10B981;
+  }
+  body.dark-mode .kb-plan-inputs input:placeholder-shown,
+  body.dark-mode .kb-override-inp:placeholder-shown {
+    background: #141B27;
+    border: 1px dashed #3B4A62;
+    color: #94A3B8;
+  }
+  body.dark-mode .kb-plan-inputs input::placeholder,
+  body.dark-mode .kb-override-inp::placeholder {
+    color: #64748B;
+    opacity: 0.72;
+  }
+  body.dark-mode .kb-plan-inputs input:not(:placeholder-shown),
+  body.dark-mode .kb-override-inp:not(:placeholder-shown) {
+    background: #1A2B3F;
+    border: 1.5px solid #38BDF8;
+    color: #F8FAFC;
+  }
+  body.dark-mode .kb-plan-inputs input:focus,
+  body.dark-mode .kb-override-inp:focus {
+    background: #1E293B;
+    border: 1.5px solid #38BDF8;
+    box-shadow: 0 0 0 2.5px rgba(56, 189, 248, 0.2);
+  }
+  body.dark-mode .kb-catalog-hdr-btn.has-kbs {
+    background: #0C4A6E;
+    color: #BAE6FD;
+    border-color: #38BDF8;
+  }
+  body.dark-mode .kb-catalog-hdr-btn.has-kbs:hover {
+    background: #0284C7;
+    color: #FFFFFF;
+  }
   body.dark-mode .kb-ssu-na {
-    background: #18212F;
+    background: #141B27;
     color: #64748B;
     border-color: #2D3B50;
+  }
+  body.dark-mode .add-sop-select {
+    background: #172538;
+    color: #BAE6FD;
+    border-color: #38BDF8;
+  }
+  body.dark-mode .add-modal-textarea {
+    background: #18212F;
+    color: #E2E8F0;
+    border-color: #3B4A62;
+  }
+  body.dark-mode .add-host-env-pill {
+    background: #232C3C;
+    color: #94A3B8;
+    border-color: #3B4A62;
   }
   body.dark-mode .week-batch-card.is-next {
     border-color: #38BDF8;
@@ -2265,12 +2341,19 @@
   }
   .kb-plan-row {
     border: 1px solid var(--border);
-    border-radius: 7px;
+    border-left: 3px solid transparent;
+    border-radius: 8px;
     background: var(--surface-subtle);
-    padding: 8px 10px;
+    padding: 9px 11px;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 7px;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+  .kb-plan-row.has-kb {
+    background: #FFFFFF;
+    border-color: #CBD5E1;
+    border-left-color: #10B981;
   }
   .kb-plan-row-hdr {
     display: flex;
@@ -2279,6 +2362,45 @@
     gap: 8px;
     flex-wrap: wrap;
   }
+  .kb-row-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.15px;
+    white-space: nowrap;
+  }
+  .kb-row-status-pill.is-empty {
+    background: #F1F5F9;
+    color: #94A3B8;
+    border: 1px dashed #CBD5E1;
+  }
+  .kb-row-status-pill.is-set {
+    background: #DCFCE7;
+    color: #166534;
+    border: 1px solid #86EFAC;
+  }
+  .kb-plan-summary-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    background: #F1F5F9;
+    color: #64748B;
+    border: 1px solid #CBD5E1;
+    white-space: nowrap;
+  }
+  .kb-plan-summary-pill.has-any {
+    background: #ECFDF5;
+    color: #065F46;
+    border-color: #6EE7B7;
+  }
   .kb-plan-inputs {
     display: grid;
     grid-template-columns: 1fr 0.95fr 0.95fr 1.25fr;
@@ -2286,11 +2408,11 @@
     align-items: center;
   }
   .kb-ssu-na {
-    height: 29px;
+    height: 31px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 0.7rem;
+    font-size: 0.69rem;
     font-style: italic;
     color: #94A3B8;
     background: #F1F5F9;
@@ -2298,24 +2420,131 @@
     border-radius: 5px;
     user-select: none;
   }
+  .kb-catalog-hdr-btn.is-empty {
+    opacity: 0.5;
+  }
+  .kb-catalog-hdr-btn.has-kbs {
+    background: #EFF6FF;
+    color: #1D4ED8;
+    border-color: #93C5FD;
+    font-weight: 700;
+  }
+  .kb-catalog-hdr-btn.has-kbs:hover {
+    background: #0284C7;
+    color: #FFFFFF;
+    border-color: #0284C7;
+  }
   .kb-catalog-hdr-btn.kb-cat-remaining {
     background: #D97706 !important;
     border-color: #FBBF24 !important;
     color: #FFFFFF !important;
+    opacity: 1 !important;
   }
-  .kb-plan-inputs input {
+  .kb-plan-inputs input,
+  .kb-override-inp {
     min-width: 0;
     width: 100%;
+    height: 31px;
     padding: 5px 8px;
-    font-size: 0.77rem;
-    border: 1px solid var(--border);
+    font-size: 0.78rem;
     border-radius: 5px;
+    font-family: Consolas, monospace;
+    font-weight: 700;
+    box-sizing: border-box;
+    outline: none;
+    transition: background-color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+  }
+  .kb-override-inp {
+    height: 36px;
+    padding: 6px 10px;
+  }
+  /* Empty vs Filled unmistakable state (v5.49) */
+  .kb-plan-inputs input:placeholder-shown,
+  .kb-override-inp:placeholder-shown {
+    background: #F8FAFC;
+    border: 1px dashed #CBD5E1;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-weight: 400;
+  }
+  .kb-plan-inputs input::placeholder,
+  .kb-override-inp::placeholder {
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: 0.72rem;
+    color: #94A3B8;
+    opacity: 0.65;
+  }
+  .kb-plan-inputs input:not(:placeholder-shown),
+  .kb-override-inp:not(:placeholder-shown) {
+    background: #F0F9FF;
+    border: 1.5px solid #0284C7;
+    color: #0F172A;
+  }
+  .kb-plan-inputs input:focus,
+  .kb-override-inp:focus {
+    background: #FFFFFF;
+    border: 1.5px solid #0284C7;
+    border-style: solid;
+    box-shadow: 0 0 0 2.5px rgba(2, 132, 199, 0.18);
+  }
+  .kb-plan-inputs input.kb-extra-inp,
+  .kb-override-inp.kb-extra-inp {
+    font-family: inherit;
+    font-weight: 600;
+  }
+  /* Add New Server Modal Enhancements (v5.49) */
+  .add-sop-select {
+    max-width: 280px;
+    width: 280px;
+    min-width: 0;
+    height: 27px;
+    padding: 2px 8px;
+    font-size: 0.72rem;
+    border-radius: 5px;
+    border: 1px solid #93C5FD;
+    background: #EFF6FF;
+    color: #1D4ED8;
+    font-weight: 700;
+    cursor: pointer;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .add-modal-textarea {
+    width: 100%;
+    min-height: 78px;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 0.81rem;
+    line-height: 1.45;
     background: var(--input-bg);
     color: var(--text-main);
-    font-family: Consolas, monospace;
+    resize: vertical;
+    box-sizing: border-box;
+    outline: none;
   }
-  .kb-plan-inputs input.kb-extra-inp {
-    font-family: inherit;
+  .add-modal-textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2.5px rgba(2, 132, 199, 0.16);
+  }
+  .add-host-env-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 7px;
+    border-radius: 999px;
+    font-size: 0.65rem;
+    font-weight: 700;
+    background: #F1F5F9;
+    color: #64748B;
+    border: 1px solid #CBD5E1;
+    text-transform: none;
+    letter-spacing: 0;
   }
   .kb-catalog-chip {
     display: inline-flex;
@@ -3399,6 +3628,10 @@
     .form-group.full, .ro-opt-item.full {
       grid-column: span 1 !important;
     }
+    .add-sop-select {
+      width: 100%;
+      max-width: 100%;
+    }
     .rollover-preview-row {
       flex-direction: column;
       align-items: flex-start;
@@ -3453,7 +3686,7 @@
   <div class="header-left-group">
     <div class="title-glass-card" title="Windows Server Patching Schedule Manager — TLIC Patch Ops">
       <h1>🛡️ Windows Server Patching Schedule Manager</h1>
-      <span class="ver-pill">v5.48</span>
+      <span class="ver-pill">v5.49</span>
     </div>
     <button type="button" class="btn btn-live-pill" id="syncStatusBtn" onclick="openSyncModal()" title="Configure or inspect Firebase Real-Time Sync">
       <span id="syncDot" class="live-dot-pulse" style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#10B981;"></span>
@@ -3744,81 +3977,117 @@
   🔄 Teammate updated schedule · Click to refresh
 </button>
 
-<!-- Add Server Modal -->
+<!-- Add Server Modal (v5.49 — Structured 3-Section Layout) -->
 <div class="modal-backdrop" id="addModal">
-  <div class="modal">
-    <h3>Add New Server to Patching Schedule</h3>
-    <div class="form-grid">
-      <div class="form-group">
-        <label>Hostname *</label>
-        <input type="text" id="newHost" placeholder="e.g. PRDVNEW01" />
+  <div class="modal" style="width:680px;max-width:96vw;max-height:92vh;overflow-y:auto;">
+    <div class="ro-modal-hdr">
+      <div>
+        <h3 style="margin:0 0 3px;">➕ Add New Server to Patching Schedule</h3>
+        <div style="font-size:0.76rem;color:var(--text-muted);line-height:1.4;">
+          Fields marked with <strong>*</strong> are required. The server will auto-sort into its matching weekly batch.
+        </div>
       </div>
-      <div class="form-group">
-        <label>IP Address</label>
-        <input type="text" id="newIp" placeholder="e.g. 10.19.32.100" />
+      <button type="button" class="del-btn" style="font-size:1.15rem;" onclick="closeAddModal()" title="Close">✕</button>
+    </div>
+
+    <!-- Section 1: Server Identity -->
+    <div class="ro-step-card">
+      <div class="ro-step-hdr">
+        <span>1. Server Identity</span>
+        <span id="newHostEnvPreview" class="add-host-env-pill">Env auto-detected</span>
       </div>
-      <div class="form-group">
-        <label>Operating System</label>
-        <input type="text" id="newOs" value="Microsoft Windows Server 2019" />
-      </div>
-      <div class="form-group">
-        <label>OS Sheet</label>
-        <select id="newSheet">
-          <option value="Win SVR 2019">Win SVR 2019</option>
-          <option value="Win SRV 2022">Win SRV 2022</option>
-          <option value="Win SVR 2016">Win SVR 2016</option>
-          <option value="Win SVR 2012R2">Win SVR 2012R2</option>
-          <option value="Ripen Infra SVR">Ripen Infra SVR</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label>Application</label>
-        <input type="text" id="newApp" placeholder="e.g. WeChat / IIS" />
-      </div>
-      <div class="form-group">
-        <label>Maintenance Windows</label>
-        <input type="text" id="newMaint" value="Sunday 00:00 – 03:00" oninput="refreshNewServerSuggestion()" />
-      </div>
-      <div class="form-group full">
-        <label>Time Windows * (Determines Week &amp; Auto-Sort Position)</label>
-        <input type="text" id="newTime" value="6-7 Mar 2027 - Saturday - 10:00 - Sunday 03:00" list="timeSuggestions" oninput="refreshNewServerSuggestion()" />
-        <div id="newTimeSuggestBox" style="margin-top:4px;display:none;"></div>
-      </div>
-      <div class="form-group">
-        <label>Assigned By</label>
-        <select id="newBy">
-          <option value="">-- Blank --</option>
-          <option value="Andy">Andy</option>
-          <option value="Don">Don</option>
-          <option value="Fung">Fung</option>
-          <option value="Operator">Operator</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label>Status</label>
-        <select id="newStatus">
-          <option value="">-- Blank --</option>
-          <option value="Patched">Patched</option>
-          <option value="Failed">Failed</option>
-          <option value="Skipped">Skipped</option>
-        </select>
-      </div>
-      <div class="form-group full">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <label>SOP Notes / Health Check Procedure (Supports multiple lines)</label>
-          <select id="newSopQuickSelect" style="padding:2px 6px;font-size:0.74rem;border-radius:4px;border:1px solid #93C5FD;background:#EFF6FF;color:#1D4ED8;font-weight:700;" onchange="insertSopIntoNewModal(this.value);this.value='';">
-            <option value="">+ Insert Health Check Procedure...</option>
+      <div class="ro-grid-2">
+        <div class="form-group">
+          <label>Hostname *</label>
+          <input type="text" id="newHost" placeholder="e.g. PRDVNEW01" oninput="updateNewHostPreview()" />
+        </div>
+        <div class="form-group">
+          <label>IP Address</label>
+          <input type="text" id="newIp" placeholder="e.g. 10.19.32.100" />
+        </div>
+        <div class="form-group">
+          <label>Operating System</label>
+          <input type="text" id="newOs" value="Microsoft Windows Server 2019" list="newOsPresets" oninput="autoSyncNewOsSheet()" />
+        </div>
+        <div class="form-group">
+          <label>OS Sheet</label>
+          <select id="newSheet">
+            <option value="Win SVR 2019">Win SVR 2019</option>
+            <option value="Win SRV 2022">Win SRV 2022</option>
+            <option value="Win SVR 2016">Win SVR 2016</option>
+            <option value="Win SVR 2012R2">Win SVR 2012R2</option>
+            <option value="Ripen Infra SVR">Ripen Infra SVR</option>
           </select>
         </div>
-        <textarea id="newRem1" rows="3" placeholder="Type notes or select a Health Check SOP from the dropdown above..."></textarea>
+        <div class="form-group full" style="grid-column:1 / -1;">
+          <label>Application</label>
+          <input type="text" id="newApp" placeholder="e.g. WeChat / IIS / Life 21" />
+        </div>
       </div>
     </div>
+
+    <!-- Section 2: Schedule & Assignment -->
+    <div class="ro-step-card">
+      <div class="ro-step-hdr">
+        <span>2. Schedule &amp; Assignment</span>
+        <span style="font-size:0.68rem;font-weight:600;color:var(--text-muted);text-transform:none;letter-spacing:0;">Auto-validates against Maintenance Window</span>
+      </div>
+      <div class="ro-grid-2">
+        <div class="form-group full" style="grid-column:1 / -1;">
+          <label>Maintenance Windows</label>
+          <input type="text" id="newMaint" value="Sunday 00:00 – 03:00" placeholder="e.g. Sunday 00:00 – 03:00" oninput="refreshNewServerSuggestion()" />
+        </div>
+        <div class="form-group full" style="grid-column:1 / -1;">
+          <label>Time Windows * <span style="font-weight:500;color:var(--text-muted);font-size:0.7rem;">(Determines Week &amp; Auto-Sort Position)</span></label>
+          <input type="text" id="newTime" value="" list="timeSuggestions" placeholder="e.g. 13-14 Mar 2027 - Sunday 00:00 - 03:00" oninput="refreshNewServerSuggestion()" />
+          <div id="newTimeSuggestBox" style="margin-top:5px;display:none;"></div>
+        </div>
+        <div class="form-group">
+          <label>Assigned By</label>
+          <select id="newBy">
+            <option value="">-- Blank --</option>
+            <option value="Andy">Andy</option>
+            <option value="Don">Don</option>
+            <option value="Fung">Fung</option>
+            <option value="Operator">Operator</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select id="newStatus">
+            <option value="">-- Blank (Pending) --</option>
+            <option value="Patched">Patched</option>
+            <option value="Failed">Failed</option>
+            <option value="Skipped">Skipped</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 3: SOP Notes & Health Check -->
+    <div class="ro-step-card" style="margin-bottom:4px;">
+      <div class="ro-step-hdr" style="flex-wrap:wrap;">
+        <span>3. SOP Notes &amp; Health Check</span>
+        <select id="newSopQuickSelect" class="add-sop-select" onchange="insertSopIntoNewModal(this.value);this.value='';" title="Insert a Post-Patch Health Check SOP tag">
+          <option value="">+ Insert Health Check SOP...</option>
+        </select>
+      </div>
+      <textarea id="newRem1" class="add-modal-textarea" rows="3" placeholder="Optional SOP notes, reboot sequence, or pick a Health Check procedure from the dropdown above..."></textarea>
+    </div>
+
     <div class="modal-actions">
-      <button class="btn btn-secondary"  onclick="closeAddModal()">Cancel</button>
-      <button class="btn btn-add" onclick="saveNewServer()">Add Server</button>
+      <button type="button" class="btn btn-secondary" onclick="closeAddModal()">Cancel</button>
+      <button type="button" class="btn btn-add" onclick="saveNewServer()">➕ Add Server</button>
     </div>
   </div>
 </div>
+
+<datalist id="newOsPresets">
+  <option value="Microsoft Windows Server 2022"></option>
+  <option value="Microsoft Windows Server 2019"></option>
+  <option value="Windows 2016"></option>
+  <option value="Microsoft Windows Server 2012 R2"></option>
+</datalist>
 
 <datalist id="timeSuggestions"></datalist>
 
@@ -4363,16 +4632,21 @@
   <div class="pop-hint" id="blackoutTooltipHint" style="display:none;"></div>
 </div>
 
-<!-- Quarter Patch KB Baseline Modal (v5.39 — Static Backdrop + Unsaved Guard) -->
+<!-- Quarter Patch KB Baseline Modal (v5.49 — Distinct Empty vs Filled State, Zero Fake KB Placeholders) -->
 <div class="modal-backdrop" id="kbPlanModal" style="z-index:1235;">
-  <div class="modal" style="width:780px;max-height:92vh;overflow-y:auto;">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
-      <h3 id="kbPlanModalTitle" style="margin:0;">📦 Quarter Patch KB Baseline</h3>
+  <div class="modal" style="width:790px;max-height:92vh;overflow-y:auto;">
+    <div class="ro-modal-hdr">
+      <div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+          <h3 id="kbPlanModalTitle" style="margin:0;">📦 Quarter Patch KB Baseline</h3>
+          <span id="kbPlanSummaryPill" class="kb-plan-summary-pill">0 / 4 OS configured</span>
+        </div>
+        <p style="margin:0;font-size:0.76rem;color:var(--text-muted);line-height:1.45;">
+          Set target <strong>CU + SSU + .NET KB</strong> once per OS for <strong><span id="kbPlanCycleLabel">2026 Q4</span></strong> (format: <code>KBxxxxxxx</code>). Dashed boxes are <strong>empty</strong>; filled fields highlight automatically.
+        </p>
+      </div>
       <button type="button" class="del-btn" style="font-size:1.15rem;" onclick="requestCloseKbPlanModal()" title="Close">✕</button>
     </div>
-    <p style="margin:0 0 10px;font-size:0.78rem;color:var(--text-muted);line-height:1.45;">
-      Define the target Windows Update <strong>CU + SSU (where applicable) + .NET Framework KB</strong> once per OS version for <strong><span id="kbPlanCycleLabel">2026 Q4</span></strong>. All matching servers inherit it automatically (including mixed-OS servers inside <em>Ripen Infra SVR</em>), and individual servers can still set a custom override.
-    </p>
     <div class="kb-plan-col-hdr">
       <span>Primary KB (CU)</span>
       <span>SSU KB</span>
@@ -4394,38 +4668,43 @@
   </div>
 </div>
 
-<!-- Per-Server Patch KB Inspector & Override Modal (v5.39 — Static Backdrop + Unsaved Guard) -->
+<!-- Per-Server Patch KB Inspector & Override Modal (v5.49 — Distinct Empty vs Filled State) -->
 <div class="modal-backdrop" id="serverKbModal" style="z-index:1255;">
-  <div class="modal" style="width:540px;max-height:92vh;overflow-y:auto;">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
-      <h3 id="serverKbModalTitle" style="margin:0;">📦 Server Patch KB</h3>
+  <div class="modal" style="width:560px;max-height:92vh;overflow-y:auto;">
+    <div class="ro-modal-hdr">
+      <div>
+        <h3 id="serverKbModalTitle" style="margin:0 0 3px;">📦 Server Patch KB</h3>
+        <div id="serverKbModalMeta" style="font-size:0.76rem;color:var(--text-muted);line-height:1.45;"></div>
+      </div>
       <button type="button" class="del-btn" style="font-size:1.15rem;" onclick="requestCloseServerKbModal()" title="Close">✕</button>
     </div>
-    <div id="serverKbModalMeta" style="font-size:0.78rem;color:var(--text-muted);margin-bottom:10px;line-height:1.45;"></div>
 
     <div id="serverKbInheritedBox" style="background:var(--info-box-bg);border:1px solid var(--info-box-border);border-radius:6px;padding:8px 10px;margin-bottom:10px;font-size:0.76rem;color:var(--info-box-text);"></div>
 
-    <div id="serverKbCatalogLinks" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:12px;"></div>
+    <div id="serverKbCatalogLinks" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px;"></div>
 
-    <div style="font-size:0.72rem;font-weight:800;text-transform:uppercase;color:var(--text-muted);letter-spacing:0.25px;margin-bottom:6px;">
-      Optional Per-Server Override (Leave blank to inherit Quarter Baseline)
-    </div>
-    <div class="form-grid">
-      <div class="form-group">
-        <label>Primary KB (CU / Rollup)</label>
-        <input type="text" id="srvKbCuInput" placeholder="e.g. KB5126868" style="font-family:Consolas,monospace;" />
+    <div class="ro-step-card" style="margin-bottom:4px;">
+      <div class="ro-step-hdr">
+        <span>Optional Per-Server Override</span>
+        <span style="font-size:0.68rem;font-weight:600;color:var(--text-muted);text-transform:none;letter-spacing:0;">Leave dashed fields empty to inherit Quarter Baseline</span>
       </div>
-      <div class="form-group" id="srvKbSsuGroup">
-        <label>SSU KB (Optional)</label>
-        <input type="text" id="srvKbSsuInput" placeholder="e.g. KB5126649" style="font-family:Consolas,monospace;" />
-      </div>
-      <div class="form-group" id="srvKbDotnetGroup">
-        <label>.NET Framework KB (Optional)</label>
-        <input type="text" id="srvKbDotnetInput" placeholder="e.g. KB5044030" style="font-family:Consolas,monospace;" />
-      </div>
-      <div class="form-group full">
-        <label>Extra KBs / Notes (Optional)</label>
-        <input type="text" id="srvKbExtraInput" placeholder="e.g. SQL KB50xxxxx, SSU already installed" />
+      <div class="ro-grid-2">
+        <div class="form-group">
+          <label>Primary KB (CU / Rollup)</label>
+          <input type="text" id="srvKbCuInput" class="kb-override-inp" placeholder="Inherit baseline" />
+        </div>
+        <div class="form-group" id="srvKbSsuGroup">
+          <label>SSU KB (Optional)</label>
+          <input type="text" id="srvKbSsuInput" class="kb-override-inp" placeholder="Inherit baseline" />
+        </div>
+        <div class="form-group" id="srvKbDotnetGroup">
+          <label>.NET Framework KB (Optional)</label>
+          <input type="text" id="srvKbDotnetInput" class="kb-override-inp" placeholder="Inherit baseline" />
+        </div>
+        <div class="form-group full" style="grid-column:1 / -1;">
+          <label>Extra KBs / Notes (Optional)</label>
+          <input type="text" id="srvKbExtraInput" class="kb-override-inp kb-extra-inp" placeholder="Optional notes or extra KB" />
+        </div>
       </div>
     </div>
 
@@ -9233,10 +9512,75 @@ function deleteServer(id) {
   });
 }
 
+function updateNewHostPreview() {
+  const pill = document.getElementById('newHostEnvPreview');
+  if (!pill) return;
+  const host = (document.getElementById('newHost')?.value || '').trim().toUpperCase();
+  const env = detectEnvironment(host);
+  pill.className = 'add-host-env-pill';
+  if (env === 'PRD') {
+    pill.textContent = 'PRD';
+    pill.style.cssText = 'background:#FEE2E2;color:#991B1B;border-color:#FCA5A5;';
+  } else if (env === 'UAT') {
+    pill.textContent = 'UAT';
+    pill.style.cssText = 'background:#DCFCE7;color:#166534;border-color:#86EFAC;';
+  } else if (env === 'DEV') {
+    pill.textContent = 'DEV';
+    pill.style.cssText = 'background:#DBEAFE;color:#1E40AF;border-color:#93C5FD;';
+  } else if (env === 'DR') {
+    pill.textContent = 'DR';
+    pill.style.cssText = 'background:#E0E7FF;color:#3730A3;border-color:#A5B4FC;';
+  } else {
+    pill.textContent = host ? 'Other / Custom' : 'Env auto-detected';
+    pill.style.cssText = '';
+  }
+}
+
+function autoSyncNewOsSheet() {
+  const osVal = (document.getElementById('newOs')?.value || '').toLowerCase();
+  const sheetEl = document.getElementById('newSheet');
+  if (!sheetEl || sheetEl.value === 'Ripen Infra SVR') return;
+  let target = '';
+  if (osVal.includes('2022')) target = 'Win SRV 2022';
+  else if (osVal.includes('2019')) target = 'Win SVR 2019';
+  else if (osVal.includes('2016')) target = 'Win SVR 2016';
+  else if (osVal.includes('2012')) target = 'Win SVR 2012R2';
+  if (target && Array.from(sheetEl.options).some(o => o.value === target)) {
+    sheetEl.value = target;
+  }
+}
+
+function populateNewModalOsSheets() {
+  const sel = document.getElementById('newSheet');
+  if (!sel) return;
+  const prev = sel.value;
+  const defaults = ['Win SVR 2019', 'Win SRV 2022', 'Win SVR 2016', 'Win SVR 2012R2', 'Ripen Infra SVR'];
+  const rawSheets = Array.isArray(appState.osSheets)
+    ? appState.osSheets
+    : (appState.osSheets && typeof appState.osSheets === 'object' ? Object.keys(appState.osSheets) : []);
+  const dynamic = [...new Set([...rawSheets, ...(appState.servers || []).map(s => String(s.osSheet || '').trim()).filter(Boolean)])];
+  const allSheets = [...defaults, ...dynamic.filter(sh => !defaults.includes(sh))];
+  sel.innerHTML = allSheets.map(sh => `<option value="${escapeHtml(sh)}">${escapeHtml(sh)}</option>`).join('');
+  if (prev && allSheets.includes(prev)) sel.value = prev;
+}
+
 function openAddModal() {
   populateNewModalSopSelect();
+  populateNewModalOsSheets();
+  const timeEl = document.getElementById('newTime');
+  if (timeEl && !timeEl.value.trim()) {
+    const { enriched } = getSortedAndGrouped();
+    const nowMs = Date.now();
+    const upcoming = enriched.find(s => s.timeWin && s.sortTs && s.sortTs >= nowMs);
+    const fallback = upcoming || enriched.find(s => s.timeWin);
+    if (fallback && fallback.timeWin) {
+      timeEl.value = fallback.timeWin;
+    }
+  }
+  updateNewHostPreview();
   document.getElementById('addModal').classList.add('open');
   refreshNewServerSuggestion();
+  setTimeout(() => document.getElementById('newHost')?.focus(), 40);
 }
 function closeAddModal() { document.getElementById('addModal').classList.remove('open'); }
 function saveNewServer() {
@@ -9260,6 +9604,7 @@ function saveNewServer() {
   document.getElementById('newRem1').value = '';
   document.getElementById('newBy').value = '';
   document.getElementById('newStatus').value = '';
+  updateNewHostPreview();
   closeAddModal();
   renderTable();
   showToast(`✓ Added ${host}`);
@@ -10124,7 +10469,7 @@ function exportFullWorkspaceJson() {
   appState.cycles[appState.activeCycle].hcStepChecks = _hcStepChecks || {};
   const payload = {
     schema: 'tlic-patching-workspace-backup-v1',
-    appVersion: 'v5.48',
+    appVersion: 'v5.49',
     exportedAt: new Date().toISOString(),
     activeCycle: appState.activeCycle,
     cycles: appState.cycles,
@@ -10318,7 +10663,7 @@ function insertHcCodeIntoServer(serverId, code) {
 function populateNewModalSopSelect() {
   const sel = document.getElementById('newSopQuickSelect');
   if (!sel) return;
-  sel.innerHTML = '<option value="">+ Insert Health Check Procedure...</option>' +
+  sel.innerHTML = '<option value="">+ Insert Health Check SOP...</option>' +
     getAllSopProcedures().map(p => `<option value="${escapeHtml(p.code)}">[${escapeHtml(p.code)}] ${escapeHtml(p.title)}</option>`).join('');
 }
 function insertSopIntoNewModal(code) {
@@ -12072,18 +12417,53 @@ function getKbTokensFromPlanRow(row) {
   return [cu, ssu, dotnet].filter(Boolean);
 }
 
+function refreshKbPlanSummary() {
+  const pill = document.getElementById('kbPlanSummaryPill');
+  if (!pill) return;
+  const rows = Array.from(document.querySelectorAll('#kbPlanRowsContainer .kb-plan-row'));
+  const total = rows.length;
+  const configured = rows.filter(r => r.classList.contains('has-kb')).length;
+  pill.textContent = `${configured} / ${total} OS configured`;
+  pill.classList.toggle('has-any', configured > 0);
+}
+
+function getKbRowFillState(row) {
+  const cu = (row.querySelector('.kb-cu-inp')?.value || '').trim();
+  const ssu = (row.querySelector('.kb-ssu-inp')?.value || '').trim();
+  const dotnet = (row.querySelector('.kb-dotnet-inp')?.value || '').trim();
+  const extra = (row.querySelector('.kb-extra-inp')?.value || '').trim();
+  const tokens = getKbTokensFromPlanRow(row);
+  const hasAny = !!(cu || ssu || dotnet || extra);
+  return { hasAny, tokens };
+}
+
 function refreshKbRowCatalogBtn(el) {
   const row = el.closest ? el.closest('.kb-plan-row') : el;
   if (!row) return;
+  const { hasAny, tokens } = getKbRowFillState(row);
+  row.classList.toggle('has-kb', hasAny);
+
+  const statusPill = row.querySelector('.kb-row-status-pill');
+  if (statusPill) {
+    statusPill.classList.toggle('is-set', hasAny);
+    statusPill.classList.toggle('is-empty', !hasAny);
+    statusPill.textContent = !hasAny
+      ? 'Not set'
+      : (tokens.length > 0 ? `✓ ${tokens.length} KB${tokens.length === 1 ? '' : 's'}` : '✓ Notes set');
+  }
+
   const btn = row.querySelector('.kb-catalog-hdr-btn');
-  if (!btn) return;
-  const tokens = getKbTokensFromPlanRow(row);
-  btn.removeAttribute('data-remaining-kbs');
-  btn.classList.remove('kb-cat-remaining');
-  btn.textContent = tokens.length > 1 ? `↗ Catalog All (${tokens.length})` : '↗ Catalog';
-  btn.title = tokens.length > 0
-    ? `Search Microsoft Update Catalog for: ${tokens.join(', ')}`
-    : 'Enter any KB number in this row to search Microsoft Update Catalog';
+  if (btn) {
+    btn.removeAttribute('data-remaining-kbs');
+    btn.classList.remove('kb-cat-remaining');
+    btn.classList.toggle('is-empty', tokens.length === 0);
+    btn.classList.toggle('has-kbs', tokens.length > 0);
+    btn.textContent = tokens.length > 1 ? `↗ Catalog All (${tokens.length})` : '↗ Catalog';
+    btn.title = tokens.length > 0
+      ? `Search Microsoft Update Catalog for: ${tokens.join(', ')}`
+      : 'Enter any KB number in this row to search Microsoft Update Catalog';
+  }
+  refreshKbPlanSummary();
 }
 
 function renderKbPlanRowHtml(osFam, entry, srvCount, patchedCount, isCustomOs) {
@@ -12091,33 +12471,38 @@ function renderKbPlanRowHtml(osFam, entry, srvCount, patchedCount, isCustomOs) {
   const e = normalizeKbEntry(entry, osFam);
   const statsTxt = srvCount > 0 ? `${srvCount} server${srvCount === 1 ? '' : 's'} · ${patchedCount}/${srvCount} Patched` : '0 servers in quarter';
   const delCustomBtn = isCustomOs
-    ? `<button type="button" class="del-btn" onclick="this.closest('.kb-plan-row').remove()" title="Remove custom OS row">✕</button>`
+    ? `<button type="button" class="del-btn" onclick="this.closest('.kb-plan-row').remove();refreshKbPlanSummary();" title="Remove custom OS row">✕</button>`
     : '';
   const ssuColHtml = needsSsu
-    ? `<input type="text" class="kb-ssu-inp" placeholder="KB5126649" value="${escapeHtml(e.ssu)}" oninput="refreshKbRowCatalogBtn(this)" />`
+    ? `<input type="text" class="kb-ssu-inp" placeholder="Not set" value="${escapeHtml(e.ssu)}" oninput="refreshKbRowCatalogBtn(this)" />`
     : `<div class="kb-ssu-na" title="${escapeHtml(osFam)} bundles SSU inside the combined Cumulative Update">Bundled in LCU</div>`;
   const initTokens = e.kbTokens.length ? e.kbTokens : [e.cu, e.ssu, e.dotnet].filter(Boolean);
+  const hasAny = e.hasKb;
+  const statusCls = hasAny ? 'is-set' : 'is-empty';
+  const statusTxt = !hasAny ? 'Not set' : (initTokens.length > 0 ? `✓ ${initTokens.length} KB${initTokens.length === 1 ? '' : 's'}` : '✓ Notes set');
   const catBtnLabel = initTokens.length > 1 ? `↗ Catalog All (${initTokens.length})` : '↗ Catalog';
+  const catBtnCls = initTokens.length > 0 ? 'has-kbs' : 'is-empty';
   const catBtnTitle = initTokens.length > 0
     ? `Search Microsoft Update Catalog for: ${initTokens.join(', ')}`
     : 'Enter any KB number in this row to search Microsoft Update Catalog';
   return `
-    <div class="kb-plan-row" data-os-family="${escapeHtml(osFam)}">
+    <div class="kb-plan-row${hasAny ? ' has-kb' : ''}" data-os-family="${escapeHtml(osFam)}">
       <div class="kb-plan-row-hdr">
-        <div style="display:flex;align-items:center;gap:6px;">
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
           <strong style="font-size:0.82rem;color:var(--text-main);">🖥️ ${escapeHtml(osFam)}</strong>
+          <span class="kb-row-status-pill ${statusCls}">${statusTxt}</span>
           <span style="font-size:0.7rem;color:var(--text-muted);">(${statsTxt})</span>
         </div>
         <div style="display:flex;align-items:center;gap:5px;">
-          <button type="button" class="btn btn-toggle kb-catalog-hdr-btn" style="height:24px;padding:0 9px;font-size:0.69rem;" onclick="openMsCatalogForKbRow(this)" title="${escapeHtml(catBtnTitle)}">${catBtnLabel}</button>
+          <button type="button" class="btn btn-toggle kb-catalog-hdr-btn ${catBtnCls}" style="height:24px;padding:0 9px;font-size:0.69rem;" onclick="openMsCatalogForKbRow(this)" title="${escapeHtml(catBtnTitle)}">${catBtnLabel}</button>
           ${delCustomBtn}
         </div>
       </div>
       <div class="kb-plan-inputs">
-        <input type="text" class="kb-cu-inp" placeholder="KB5126868" value="${escapeHtml(e.cu)}" oninput="refreshKbRowCatalogBtn(this)" />
+        <input type="text" class="kb-cu-inp" placeholder="Not set" value="${escapeHtml(e.cu)}" oninput="refreshKbRowCatalogBtn(this)" />
         ${ssuColHtml}
-        <input type="text" class="kb-dotnet-inp" placeholder="KB5044030" value="${escapeHtml(e.dotnet)}" oninput="refreshKbRowCatalogBtn(this)" />
-        <input type="text" class="kb-extra-inp" placeholder="Optional notes / extra KB..." value="${escapeHtml(e.extra)}" oninput="refreshKbRowCatalogBtn(this)" />
+        <input type="text" class="kb-dotnet-inp" placeholder="Not set" value="${escapeHtml(e.dotnet)}" oninput="refreshKbRowCatalogBtn(this)" />
+        <input type="text" class="kb-extra-inp" placeholder="Optional notes" value="${escapeHtml(e.extra)}" oninput="refreshKbRowCatalogBtn(this)" />
       </div>
     </div>
   `;
@@ -12156,6 +12541,7 @@ function openKbPlanModal() {
   }).join('');
 
   document.getElementById('kbPlanNewOsInput').value = '';
+  refreshKbPlanSummary();
   _kbPlanInitialSnapshot = getKbPlanFormSnapshot();
   document.getElementById('kbPlanModal').classList.add('open');
 }
@@ -12195,6 +12581,7 @@ function addCustomKbOsRow() {
   const patched = matching.filter(s => s.status === 'Patched').length;
   container.insertAdjacentHTML('beforeend', renderKbPlanRowHtml(raw, {}, matching.length, patched, true));
   inp.value = '';
+  refreshKbPlanSummary();
   const lastRow = container.lastElementChild;
   if (lastRow) lastRow.querySelector('.kb-cu-inp')?.focus();
 }
