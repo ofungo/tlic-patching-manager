@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Windows Server Patching Schedule Manager (v5.46)</title>
+<title>Windows Server Patching Schedule Manager (v5.47)</title>
 <style>
   :root {
     --bg: #F1F5F9;
@@ -3137,6 +3137,54 @@
   .unlock-local-btn { width: 100%; justify-content: center; padding: 8px 12px; font-size: 0.79rem; background: #F1F5F9; color: #475569; border: 1px solid #CBD5E1; box-shadow: none; }
   .unlock-local-btn:hover { background: #E2E8F0; color: #0F172A; }
 
+  /* Non-disruptive Deferred Remote Sync Pill & Full Workspace Backup Box (v5.47) */
+  .remote-sync-pill {
+    position: fixed;
+    top: 52px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1180;
+    display: none;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: #0F172A;
+    color: #F8FAFC;
+    border: 1px solid #38BDF8;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.35);
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .remote-sync-pill.visible { display: inline-flex; }
+  .remote-sync-pill:hover { background: #0284C7; border-color: #BAE6FD; }
+  .backup-footer-box {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border-light);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .backup-footer-title {
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.25px;
+    color: var(--text-muted);
+  }
+  .backup-footer-btns {
+    display: flex;
+    gap: 6px;
+  }
+  .backup-footer-btns .btn {
+    flex: 1;
+    justify-content: center;
+    font-size: 0.74rem;
+    padding: 6px 8px;
+  }
+
   /* Narrow Browser & Mobile Responsive Enhancements (v5.46 — Desktop > 1024px untouched) */
   @media (max-width: 1024px) {
     header {
@@ -3167,7 +3215,7 @@
     }
     .week-pills {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
       gap: 5px;
       overflow: visible;
     }
@@ -3183,8 +3231,6 @@
     .week-batch-card .wb-wk-tag {
       font-size: 0.67rem;
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
     .week-batch-card .wb-date {
       font-size: 0.62rem;
@@ -3407,7 +3453,7 @@
   <div class="header-left-group">
     <div class="title-glass-card" title="Windows Server Patching Schedule Manager — TLIC Patch Ops">
       <h1>🛡️ Windows Server Patching Schedule Manager</h1>
-      <span class="ver-pill">v5.46</span>
+      <span class="ver-pill">v5.47</span>
     </div>
     <button type="button" class="btn btn-live-pill" id="syncStatusBtn" onclick="openSyncModal()" title="Configure or inspect Firebase Real-Time Sync">
       <span id="syncDot" class="live-dot-pulse" style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#10B981;"></span>
@@ -3547,6 +3593,8 @@
         <option value="__LIVE_NOW__">🟠 In Patch Window Now</option>
         <option value="__OVERDUE__">🔴 Overdue (Pending Past Window)</option>
         <option value="__ALERTS__">⚠️ Any Alert / Conflict / Duplicate</option>
+        <option value="__FREEZE__">❄️ Freeze Conflicts Only</option>
+        <option value="__HOLIDAY__">PH · Public Holiday Only</option>
         <option value="__DUPLICATES__">🔁 Duplicate in Quarter Only</option>
         <option value="__SEQUENCED__">🔢 Sequenced (SEQ / SHUT / BOOT)</option>
         <option value="__UEM_ON__">🟠 UEM Enabled Only</option>
@@ -3554,6 +3602,9 @@
       </select>
       <button type="button" id="toggleExpandBtn" class="btn btn-toggle active" onclick="toggleRowExpansion()">
         ↕ Compact Scroll Rows
+      </button>
+      <button type="button" id="toggleCollapseAllBtn" class="btn btn-toggle" onclick="toggleCollapseAllWeeks()" title="Collapse or expand all weekly batch groups in the table">
+        ▾ Collapse Weeks
       </button>
       <button type="button" id="clearFiltersBtn" class="btn btn-clear-filters" style="display:none;" onclick="clearAllFilters()" title="Clear all active search & dropdown filters">
         ✕ Clear Filters
@@ -3676,8 +3727,22 @@
       <button class="btn btn-toggle" onclick="clearAuditLog()">Clear Log</button>
     </div>
     <div class="log-list" id="auditLogList"></div>
+    <div class="backup-footer-box">
+      <div class="backup-footer-title">💾 Full Workspace Backup (All Quarters · KBs · SOPs · Freezes)</div>
+      <div class="backup-footer-btns">
+        <button type="button" class="btn btn-toggle" onclick="exportFullWorkspaceJson()" title="Download complete workspace snapshot as JSON">⬇ Export Backup (.json)</button>
+        <label class="btn btn-toggle" style="cursor:pointer;margin:0;" title="Restore workspace snapshot from a JSON backup file">
+          ⬆ Restore (.json)
+          <input type="file" id="importWorkspaceJsonInput" accept=".json,application/json" style="display:none;" onchange="handleImportFullWorkspaceJson(event)" />
+        </label>
+      </div>
+    </div>
   </div>
 </div>
+
+<button type="button" id="remoteSyncDeferredBar" class="remote-sync-pill" onclick="applyDeferredRemoteSync()" title="A teammate updated the schedule while you were typing — click to apply">
+  🔄 Teammate updated schedule · Click to refresh
+</button>
 
 <!-- Add Server Modal -->
 <div class="modal-backdrop" id="addModal">
@@ -4793,6 +4858,18 @@ document.addEventListener('keydown', (e) => {
   }
   const tag = (document.activeElement && document.activeElement.tagName || '').toLowerCase();
   const isEditing = (tag === 'input' || tag === 'textarea' || tag === 'select');
+  if (!isEditing && !e.ctrlKey && !e.metaKey && !e.altKey && e.key === '/') {
+    const anyModalOpen = !!document.querySelector('.modal-backdrop.open, .drawer-backdrop.open, .unlock-overlay:not(.unlocked)');
+    if (!anyModalOpen) {
+      const searchEl = document.getElementById('searchInput');
+      if (searchEl) {
+        e.preventDefault();
+        searchEl.focus();
+        searchEl.select();
+      }
+      return;
+    }
+  }
   if (!isEditing && (e.ctrlKey || e.metaKey)) {
     const k = e.key.toLowerCase();
     if (k === 'z' && !e.shiftKey) {
@@ -4903,23 +4980,8 @@ async function submitTeamUnlock() {
       localStorage.removeItem(FB_CFG_KEY);
     }
 
-    if (remoteData && Array.isArray(remoteData.servers)) {
-      if (remoteData.cycles) {
-        appState.cycles = remoteData.cycles;
-        appState.activeCycle = remoteData.activeCycle || appState.activeCycle;
-      }
-      appState.servers = remoteData.servers;
-      ensureCyclesStructure();
-      if (remoteData.osSheets) appState.osSheets = remoteData.osSheets;
-      if (remoteData.hcStepChecks) { appState.hcStepChecks = remoteData.hcStepChecks; _hcStepChecks = appState.hcStepChecks; }
-      if (remoteData.customSops) { appState.customSops = remoteData.customSops; }
-      if (remoteData.sopSettings) { appState.sopSettings = remoteData.sopSettings; }
-      if (Array.isArray(remoteData.auditLogs)) {
-        auditLogs = remoteData.auditLogs;
-        localStorage.setItem(AUDIT_KEY, JSON.stringify(auditLogs));
-        updateAuditUI();
-      }
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+    if (remoteData && typeof remoteData === 'object' && (remoteData.cycles || 'servers' in remoteData || 'updatedAt' in remoteData)) {
+      applyRemoteWorkspacePayload(remoteData, { preserveLocalCycle: false, silent: true });
     }
 
     document.getElementById('unlockOverlay').classList.add('unlocked');
@@ -4948,7 +5010,11 @@ function lockAndForgetWorkspace() {
     'Lock & Clear',
     '#DC2626',
     () => {
+      if (_fbPushTimer) { clearTimeout(_fbPushTimer); _fbPushTimer = null; }
       if (fbEventSource) { fbEventSource.close(); fbEventSource = null; }
+      _pendingRemoteSyncData = null;
+      const syncBar = document.getElementById('remoteSyncDeferredBar');
+      if (syncBar) syncBar.classList.remove('visible');
       localStorage.removeItem(FB_CFG_KEY);
       sessionStorage.removeItem(FB_CFG_KEY);
       localStorage.removeItem(STORAGE_KEY);
@@ -4958,10 +5024,23 @@ function lockAndForgetWorkspace() {
       fbConfig = { url: '', secret: '', room: 'patching_schedule_main' };
       appState = JSON.parse(JSON.stringify(DEFAULT_DATA));
       auditLogs = [];
+      _hcStepChecks = {};
+      isMyShiftMode = false;
+      activeShiftEngineer = '';
+      _preShiftSnapshot = null;
       selectedIds.clear();
       undoStack = [];
       redoStack = [];
+      if (typeof _twMetaCache !== 'undefined') _twMetaCache.clear();
+      if (typeof invalidateSopCache === 'function') invalidateSopCache();
+      if (typeof invalidateBlackoutCache === 'function') invalidateBlackoutCache();
+      document.querySelectorAll('.modal-backdrop.open, .drawer-backdrop.open').forEach(el => el.classList.remove('open'));
+      if (typeof hideBlackoutTooltip === 'function') hideBlackoutTooltip();
+      if (typeof hideKbTooltip === 'function') hideKbTooltip();
+      if (typeof hideStatusReasonTooltip === 'function') hideStatusReasonTooltip();
+      if (typeof hideSuggestTooltip === 'function') hideSuggestTooltip();
       updateUndoBtnUI();
+      updateAuditUI();
       if (window.location.hash.includes('fb=')) {
         history.replaceState(null, '', window.location.pathname + window.location.search);
       }
@@ -5013,10 +5092,125 @@ function getFirebaseSopDocEndpoint(code) {
   return `${base}/${secret}/${room}_sop_docs/${docKey}.json`;
 }
 
-async function pushStateToFirebase() {
+let _pendingRemoteSyncData = null;
+
+function isUserActivelyEditingTable() {
+  const el = document.activeElement;
+  if (!el) return false;
+  const tag = (el.tagName || '').toLowerCase();
+  if (tag !== 'input' && tag !== 'textarea' && tag !== 'select') return false;
+  return !!(el.closest && el.closest('#scheduleBody'));
+}
+
+function applyRemoteWorkspacePayload(remoteData, opts = {}) {
+  if (!remoteData || typeof remoteData !== 'object') return false;
+  const preserveLocalCycle = opts.preserveLocalCycle !== false;
+  isApplyingRemoteUpdate = true;
+  try {
+    const prevCycleKey = appState.activeCycle;
+    if (remoteData.cycles && typeof remoteData.cycles === 'object') {
+      // Firebase strips empty arrays, so normalize every cycle's servers & kbPlan safely
+      const normalizedCycles = {};
+      Object.entries(remoteData.cycles).forEach(([k, cyc]) => {
+        if (!cyc || typeof cyc !== 'object') return;
+        normalizedCycles[k] = {
+          ...cyc,
+          label: cyc.label || k.replace(/_/g, ' '),
+          servers: Array.isArray(cyc.servers) ? cyc.servers : [],
+          kbPlan: (cyc.kbPlan && typeof cyc.kbPlan === 'object' && !Array.isArray(cyc.kbPlan)) ? cyc.kbPlan : {},
+          hcStepChecks: (cyc.hcStepChecks && typeof cyc.hcStepChecks === 'object') ? cyc.hcStepChecks : {},
+          auditLogs: Array.isArray(cyc.auditLogs) ? cyc.auditLogs : []
+        };
+      });
+      if (Object.keys(normalizedCycles).length > 0) {
+        appState.cycles = normalizedCycles;
+        if (preserveLocalCycle && prevCycleKey && appState.cycles[prevCycleKey]) {
+          appState.activeCycle = prevCycleKey;
+        } else {
+          appState.activeCycle = (remoteData.activeCycle && appState.cycles[remoteData.activeCycle])
+            ? remoteData.activeCycle
+            : Object.keys(appState.cycles)[0];
+        }
+      }
+    }
+    const activeCyc = appState.cycles && appState.cycles[appState.activeCycle];
+    if (activeCyc) {
+      appState.servers = Array.isArray(activeCyc.servers) ? activeCyc.servers : [];
+      _hcStepChecks = activeCyc.hcStepChecks || {};
+      appState.hcStepChecks = _hcStepChecks;
+    } else {
+      appState.servers = Array.isArray(remoteData.servers) ? remoteData.servers : [];
+      appState.hcStepChecks = (remoteData.hcStepChecks && typeof remoteData.hcStepChecks === 'object') ? remoteData.hcStepChecks : {};
+      _hcStepChecks = appState.hcStepChecks;
+    }
+    if (Array.isArray(remoteData.osSheets)) appState.osSheets = remoteData.osSheets;
+    appState.customSops = (remoteData.customSops && typeof remoteData.customSops === 'object') ? remoteData.customSops : {};
+    appState.sopSettings = (remoteData.sopSettings && typeof remoteData.sopSettings === 'object') ? remoteData.sopSettings : { docBaseUrl: '', attachedDocs: {} };
+    appState.blackoutSettings = (remoteData.blackoutSettings && typeof remoteData.blackoutSettings === 'object')
+      ? remoteData.blackoutSettings
+      : { hkMode: 'long_weekends', disabledHkIds: [], freezes: [] };
+
+    if (typeof _twMetaCache !== 'undefined') _twMetaCache.clear();
+    if (typeof invalidateSopCache === 'function') invalidateSopCache();
+    if (typeof invalidateBlackoutCache === 'function') invalidateBlackoutCache();
+    sanitizeAllServerOsLabels();
+    ensureCyclesStructure();
+
+    const nextLogs = (activeCyc && Array.isArray(activeCyc.auditLogs) && activeCyc.auditLogs.length > 0)
+      ? activeCyc.auditLogs
+      : (Array.isArray(remoteData.auditLogs) ? remoteData.auditLogs : null);
+    if (nextLogs) {
+      auditLogs = nextLogs;
+      try { localStorage.setItem(AUDIT_KEY, JSON.stringify(auditLogs)); } catch (e) {}
+      updateAuditUI();
+    }
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+    if (!opts.silent) {
+      renderTable();
+      showToast('🔄 Live update received from teammate');
+    }
+  } finally {
+    isApplyingRemoteUpdate = false;
+  }
+  return true;
+}
+
+function handleIncomingRemoteData(remoteData) {
+  if (!remoteData || typeof remoteData !== 'object') return;
+  if (remoteData.updatedBy === clientSessionId) { setSyncIndicator('live', 'Live · Firebase'); return; }
+  if (!remoteData.cycles && !('servers' in remoteData) && !('updatedAt' in remoteData)) return;
+
+  if (isUserActivelyEditingTable()) {
+    _pendingRemoteSyncData = remoteData;
+    const pill = document.getElementById('remoteSyncDeferredBar');
+    if (pill) pill.classList.add('visible');
+    const activeEl = document.activeElement;
+    if (activeEl && !activeEl.dataset.remoteBlurHooked) {
+      activeEl.dataset.remoteBlurHooked = '1';
+      activeEl.addEventListener('blur', () => {
+        setTimeout(() => {
+          if (_pendingRemoteSyncData && !isUserActivelyEditingTable()) applyDeferredRemoteSync();
+        }, 180);
+      }, { once: true });
+    }
+    return;
+  }
+  applyRemoteWorkspacePayload(remoteData, { preserveLocalCycle: true, silent: false });
+}
+
+function applyDeferredRemoteSync() {
+  const pill = document.getElementById('remoteSyncDeferredBar');
+  if (pill) pill.classList.remove('visible');
+  if (!_pendingRemoteSyncData) return;
+  const data = _pendingRemoteSyncData;
+  _pendingRemoteSyncData = null;
+  applyRemoteWorkspacePayload(data, { preserveLocalCycle: true, silent: false });
+}
+
+async function pushStateToFirebase(useKeepalive = false) {
   const endpoint = getFirebaseEndpoint();
   if (!endpoint || isApplyingRemoteUpdate) return;
-  setSyncIndicator('syncing', 'Syncing...');
+  if (!useKeepalive) setSyncIndicator('syncing', 'Syncing...');
   try {
     ensureCyclesStructure();
     appState.cycles[appState.activeCycle].servers = appState.servers;
@@ -5036,16 +5230,20 @@ async function pushStateToFirebase() {
       updatedBy: clientSessionId,
       updatedAt: Date.now()
     };
-    const res = await fetch(endpoint, {
+    const fetchOpts = {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
-    });
+    };
+    if (useKeepalive) fetchOpts.keepalive = true;
+    const res = await fetch(endpoint, fetchOpts);
     if (!res.ok) throw new Error('HTTP ' + res.status);
-    setSyncIndicator('live', 'Live · Firebase');
+    if (!useKeepalive) setSyncIndicator('live', 'Live · Firebase');
   } catch (err) {
-    setSyncIndicator('error', 'Sync Error (Check Rules)');
-    showToast('⚠️ Firebase sync failed: ' + err.message);
+    if (!useKeepalive) {
+      setSyncIndicator('error', 'Sync Error (Check Rules)');
+      showToast('⚠️ Firebase sync failed: ' + err.message);
+    }
   }
 }
 
@@ -5065,40 +5263,11 @@ function startFirebaseRealtimeStream() {
         if (!msg || msg.data === undefined) return;
         if (msg.path === '/') {
           if (msg.data === null) { pushStateToFirebase(); return; }
-          if (msg.data.updatedBy === clientSessionId) { setSyncIndicator('live', 'Live · Firebase'); return; }
-          if (Array.isArray(msg.data.servers)) {
-            isApplyingRemoteUpdate = true;
-            if (msg.data.cycles) { appState.cycles = msg.data.cycles; appState.activeCycle = msg.data.activeCycle || appState.activeCycle; }
-            appState.servers = msg.data.servers;
-            if (msg.data.hcStepChecks) { appState.hcStepChecks = msg.data.hcStepChecks; _hcStepChecks = appState.hcStepChecks; }
-            if (msg.data.customSops) { appState.customSops = msg.data.customSops; }
-            if (msg.data.sopSettings) { appState.sopSettings = msg.data.sopSettings; }
-            if (msg.data.blackoutSettings) { appState.blackoutSettings = msg.data.blackoutSettings; }
-            ensureCyclesStructure();
-            if (Array.isArray(msg.data.auditLogs)) { auditLogs = msg.data.auditLogs; localStorage.setItem(AUDIT_KEY, JSON.stringify(auditLogs)); updateAuditUI(); }
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-            renderTable();
-            isApplyingRemoteUpdate = false;
-            showToast('🔄 Live update received from teammate');
-          }
+          handleIncomingRemoteData(msg.data);
           setSyncIndicator('live', 'Live · Firebase');
         } else {
           fetch(endpoint).then(r => r.json()).then(remoteData => {
-            if (remoteData && Array.isArray(remoteData.servers) && remoteData.updatedBy !== clientSessionId) {
-              isApplyingRemoteUpdate = true;
-              if (remoteData.cycles) { appState.cycles = remoteData.cycles; appState.activeCycle = remoteData.activeCycle || appState.activeCycle; }
-              appState.servers = remoteData.servers;
-              if (remoteData.hcStepChecks) { appState.hcStepChecks = remoteData.hcStepChecks; _hcStepChecks = appState.hcStepChecks; }
-              if (remoteData.customSops) { appState.customSops = remoteData.customSops; }
-              if (remoteData.sopSettings) { appState.sopSettings = remoteData.sopSettings; }
-              if (remoteData.blackoutSettings) { appState.blackoutSettings = remoteData.blackoutSettings; }
-              ensureCyclesStructure();
-              if (Array.isArray(remoteData.auditLogs)) { auditLogs = remoteData.auditLogs; updateAuditUI(); }
-              localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-              renderTable();
-              isApplyingRemoteUpdate = false;
-              showToast('🔄 Live update received from teammate');
-            }
+            if (remoteData) handleIncomingRemoteData(remoteData);
             setSyncIndicator('live', 'Live · Firebase');
           }).catch(() => {});
         }
@@ -5147,16 +5316,8 @@ async function saveAndConnectFirebase() {
     const res = await fetch(`${url}/${secret}/${room}.json`);
     if (res.ok) {
       const remoteData = await res.json();
-      if (remoteData && Array.isArray(remoteData.servers)) {
-        if (remoteData.cycles) { appState.cycles = remoteData.cycles; appState.activeCycle = remoteData.activeCycle || appState.activeCycle; }
-        appState.servers = remoteData.servers;
-        ensureCyclesStructure();
-        if (remoteData.osSheets) appState.osSheets = remoteData.osSheets;
-      if (remoteData.hcStepChecks) { appState.hcStepChecks = remoteData.hcStepChecks; _hcStepChecks = appState.hcStepChecks; }
-      if (remoteData.customSops) { appState.customSops = remoteData.customSops; }
-      if (remoteData.sopSettings) { appState.sopSettings = remoteData.sopSettings; }
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-        renderTable();
+      if (remoteData && typeof remoteData === 'object' && (remoteData.cycles || 'servers' in remoteData || 'updatedAt' in remoteData)) {
+        applyRemoteWorkspacePayload(remoteData, { preserveLocalCycle: false, silent: false });
       }
     }
   } catch (e) {}
@@ -5188,8 +5349,15 @@ function loadState() {
 let _fbPushTimer = null;
 function scheduleFirebasePush() {
   clearTimeout(_fbPushTimer);
-  _fbPushTimer = setTimeout(() => { pushStateToFirebase(); }, 300);
+  _fbPushTimer = setTimeout(() => { _fbPushTimer = null; pushStateToFirebase(); }, 300);
 }
+window.addEventListener('pagehide', () => {
+  if (_fbPushTimer && getFirebaseEndpoint() && !isApplyingRemoteUpdate) {
+    clearTimeout(_fbPushTimer);
+    _fbPushTimer = null;
+    pushStateToFirebase(true);
+  }
+});
 function saveState() {
   if (appState && appState.cycles && appState.activeCycle && appState.cycles[appState.activeCycle]) {
     appState.cycles[appState.activeCycle].servers = appState.servers;
@@ -5224,10 +5392,15 @@ function updateAuditUI() {
   `).join('');
 }
 
+let _chartsDirty = false;
 function toggleAnalytics() {
   chartsVisible = !chartsVisible;
   document.getElementById('analyticsPanel').classList.toggle('hidden', !chartsVisible);
   document.getElementById('toggleChartsBtn').classList.toggle('active', chartsVisible);
+  if (chartsVisible && _chartsDirty) {
+    _chartsDirty = false;
+    renderTable();
+  }
 }
 function toggleRowExpansion() {
   isExpandedMode = !isExpandedMode;
@@ -6147,7 +6320,21 @@ function formatBlackoutSpan(startDate, endDate) {
   return `${sd} ${sm} ${sy}–${ed} ${em} ${ey}`;
 }
 
+// Pre-parse HK holiday timestamps once at startup (v5.47 Performance)
+const _HK_HOLIDAYS_PARSED = HK_GENERAL_HOLIDAYS.map(h => {
+  const sMs = parseYmdToUtcMs(h.startDate);
+  const eMs = parseYmdToUtcMs(h.endDate);
+  return { ...h, type: 'holiday', startMs: Math.min(sMs, eMs), endMs: Math.max(sMs, eMs) };
+});
+
+let _blackoutCache = null;
+function invalidateBlackoutCache() {
+  _blackoutCache = null;
+  window._lastTwSugSig = '';
+}
+
 function getActiveBlackoutPeriods() {
+  if (_blackoutCache) return _blackoutCache;
   const bs = ensureBlackoutSettings();
   const freezes = [];
   bs.freezes.forEach(f => {
@@ -6166,49 +6353,36 @@ function getActiveBlackoutPeriods() {
   const holidays = [];
   const disabledSet = new Set(bs.disabledHkIds || []);
   if (bs.hkMode !== 'off') {
-    HK_GENERAL_HOLIDAYS.forEach(h => {
-      if (bs.hkMode === 'long_weekends' && !h.isLongHoliday) return;
-      if (disabledSet.has(h.id)) return;
-      const sMs = parseYmdToUtcMs(h.startDate);
-      const eMs = parseYmdToUtcMs(h.endDate);
-      if (sMs === null || eMs === null) return;
-      holidays.push({
-        ...h,
-        type: 'holiday',
-        startMs: Math.min(sMs, eMs),
-        endMs: Math.max(sMs, eMs)
-      });
-    });
+    for (let i = 0; i < _HK_HOLIDAYS_PARSED.length; i++) {
+      const h = _HK_HOLIDAYS_PARSED[i];
+      if (bs.hkMode === 'long_weekends' && !h.isLongHoliday) continue;
+      if (disabledSet.has(h.id)) continue;
+      holidays.push(h);
+    }
   }
-  return { freezes, holidays };
+  _blackoutCache = { freezes, holidays, hkMode: bs.hkMode, disabledSet };
+  return _blackoutCache;
 }
 
 function findDisplayHolidaysForRange(startUtcMs, endUtcMs, isWeekendBatch, exactOnly) {
   if (startUtcMs === null || startUtcMs === undefined) return [];
   const sMs = Math.min(startUtcMs, endUtcMs != null ? endUtcMs : startUtcMs);
   const eMs = Math.max(startUtcMs, endUtcMs != null ? endUtcMs : startUtcMs);
-  const bs = ensureBlackoutSettings();
-  const disabledSet = new Set(bs.disabledHkIds || []);
-  const useExact = !!exactOnly || bs.hkMode === 'off';
+  const { hkMode, disabledSet } = getActiveBlackoutPeriods();
+  const useExact = !!exactOnly || hkMode === 'off';
   const holCheckStart = (!useExact && isWeekendBatch) ? (sMs - 86400000) : sMs;
   const holCheckEnd = (!useExact && isWeekendBatch) ? (eMs + 86400000) : eMs;
 
   const matched = [];
-  HK_GENERAL_HOLIDAYS.forEach(h => {
-    if (bs.hkMode === 'long_weekends' && !exactOnly && !h.isLongHoliday) return;
-    if (bs.hkMode !== 'off' && disabledSet.has(h.id)) return;
-    const hStart = parseYmdToUtcMs(h.startDate);
-    const hEnd = parseYmdToUtcMs(h.endDate);
-    if (hStart === null || hEnd === null) return;
-    const minH = Math.min(hStart, hEnd);
-    const maxH = Math.max(hStart, hEnd);
+  for (let i = 0; i < _HK_HOLIDAYS_PARSED.length; i++) {
+    const h = _HK_HOLIDAYS_PARSED[i];
+    if (hkMode === 'long_weekends' && !exactOnly && !h.isLongHoliday) continue;
+    if (hkMode !== 'off' && disabledSet.has(h.id)) continue;
     const overlaps = (!useExact && isWeekendBatch && h.isLongHoliday)
-      ? (holCheckStart <= maxH && holCheckEnd >= minH)
-      : (sMs <= maxH && eMs >= minH);
-    if (overlaps) {
-      matched.push({ ...h, type: 'holiday', startMs: minH, endMs: maxH });
-    }
-  });
+      ? (holCheckStart <= h.endMs && holCheckEnd >= h.startMs)
+      : (sMs <= h.endMs && eMs >= h.startMs);
+    if (overlaps) matched.push(h);
+  }
   return matched;
 }
 
@@ -6596,13 +6770,17 @@ function getSortedAndGrouped() {
     weekColorMap[wk] = PASTEL_PALETTE[idx % PASTEL_PALETTE.length];
     darkWeekColorMap[wk] = DARK_ROW_PALETTE[idx % DARK_ROW_PALETTE.length];
   });
+  const serversByWeek = new Map();
   enriched.forEach(item => {
     weekLabelMap[item.weekKey] = item.weekLabel;
     weekShortMap[item.weekKey] = item.shortWeek;
     weekCountMap[item.weekKey] = (weekCountMap[item.weekKey] || 0) + 1;
+    let bucket = serversByWeek.get(item.weekKey);
+    if (!bucket) { bucket = []; serversByWeek.set(item.weekKey, bucket); }
+    bucket.push(item);
   });
 
-  return { enriched, uniqueWeeks, weekColorMap, darkWeekColorMap, weekLabelMap, weekShortMap, weekCountMap };
+  return { enriched, uniqueWeeks, serversByWeek, weekColorMap, darkWeekColorMap, weekLabelMap, weekShortMap, weekCountMap };
 }
 
 function renderCharts(enriched, uniqueWeeks, weekLabelMap, weekShortMap) {
@@ -6651,7 +6829,7 @@ function renderCharts(enriched, uniqueWeeks, weekLabelMap, weekShortMap) {
     const skPct = tot ? (sk / tot) * 100 : 0;
     const colStateCls = activeWeek ? (activeWeek === wk ? ' active' : ' dimmed') : '';
     return `
-      <div class="w-bar-col${colStateCls}" title="${weekLabelMap[wk]}: ${tot} total (${p} Patched, ${pend} Pending, ${f} Failed, ${sk} Skipped)" onclick="quickFilterWeek('${wk}')">
+      <div class="w-bar-col${colStateCls}" title="${escapeHtml(weekLabelMap[wk])}: ${tot} total (${p} Patched, ${pend} Pending, ${f} Failed, ${sk} Skipped)" onclick="quickFilterWeek('${wk}')">
         <div class="w-bar-count">${tot}</div>
         <div class="w-bar-stack" style="height:${Math.max(8, heightPct)}px;">
           <div class="seg-patched" style="height:${pPct}%;"></div>
@@ -6754,12 +6932,12 @@ function ensureCyclesStructure() {
     appState.activeCycle = Object.keys(appState.cycles)[0] || '2026_Q4';
   }
   const activeCycObj = appState.cycles[appState.activeCycle];
+  if (!Array.isArray(activeCycObj.servers)) activeCycObj.servers = [];
   if (!activeCycObj.kbPlan || typeof activeCycObj.kbPlan !== 'object' || Array.isArray(activeCycObj.kbPlan)) {
     activeCycObj.kbPlan = {};
   }
   appState.servers = activeCycObj.servers;
   ensureBlackoutSettings();
-  sanitizeAllServerOsLabels();
   updateCycleSelectorUI();
   updateFreezeBadgeUI();
   if (typeof updateKbHeaderBadge === 'function') updateKbHeaderBadge();
@@ -7095,6 +7273,7 @@ function addQuickRolloverFreeze() {
     endDate: normEnd,
     enabled: true
   });
+  invalidateBlackoutCache();
   saveState();
   updateFreezeBadgeUI();
   renderTable();
@@ -7318,6 +7497,7 @@ function setBlackoutHkYear(yr) {
 function setHkHolidayMode(mode) {
   const bs = ensureBlackoutSettings();
   bs.hkMode = mode;
+  invalidateBlackoutCache();
   saveState();
   updateFreezeBadgeUI();
   renderBlackoutModal();
@@ -7330,6 +7510,7 @@ function toggleHkHoliday(holId) {
   const idx = bs.disabledHkIds.indexOf(holId);
   if (idx >= 0) bs.disabledHkIds.splice(idx, 1);
   else bs.disabledHkIds.push(holId);
+  invalidateBlackoutCache();
   saveState();
   updateFreezeBadgeUI();
   renderBlackoutModal();
@@ -7363,6 +7544,7 @@ function addCustomFreezeFromModal() {
   nameEl.value = '';
   startEl.value = '';
   endEl.value = '';
+  invalidateBlackoutCache();
   saveState();
   updateFreezeBadgeUI();
   renderBlackoutModal();
@@ -7376,6 +7558,7 @@ function toggleCustomFreeze(frzId) {
   const item = bs.freezes.find(f => f.id === frzId);
   if (!item) return;
   item.enabled = !item.enabled;
+  invalidateBlackoutCache();
   saveState();
   updateFreezeBadgeUI();
   renderBlackoutModal();
@@ -7386,6 +7569,7 @@ function toggleCustomFreeze(frzId) {
 function deleteCustomFreeze(frzId) {
   const bs = ensureBlackoutSettings();
   bs.freezes = bs.freezes.filter(f => f.id !== frzId);
+  invalidateBlackoutCache();
   saveState();
   updateFreezeBadgeUI();
   renderBlackoutModal();
@@ -7839,9 +8023,15 @@ function deleteOrClearCurrentCycle() {
       delete appState.cycles[curKey];
       const nextKey = Object.keys(appState.cycles)[0];
       appState.activeCycle = nextKey;
-      appState.servers = appState.cycles[nextKey].servers || [];
-      auditLogs = appState.cycles[nextKey].auditLogs || [];
+      appState.servers = Array.isArray(appState.cycles[nextKey].servers) ? appState.cycles[nextKey].servers : [];
+      auditLogs = Array.isArray(appState.cycles[nextKey].auditLogs) ? appState.cycles[nextKey].auditLogs : [];
+      _hcStepChecks = appState.cycles[nextKey].hcStepChecks || {};
+      appState.hcStepChecks = _hcStepChecks;
       selectedIds.clear();
+      undoStack = [];
+      redoStack = [];
+      _twMetaCache.clear();
+      updateUndoBtnUI();
       saveState();
       updateAuditUI();
       updateCycleSelectorUI();
@@ -7850,6 +8040,7 @@ function deleteOrClearCurrentCycle() {
     });
   } else {
     showCustomConfirm(`Clear All Servers in "${curLabel}"?`, `Clear all ${srvCount} servers from "${curLabel}" so you can import a fresh .xlsx or start clean?`, `Clear ${srvCount} Servers`, '#DC2626', () => {
+      pushUndoSnapshot(`Clear all ${srvCount} servers in ${curLabel}`);
       appState.cycles[curKey].servers = [];
       appState.servers = [];
       selectedIds.clear();
@@ -7904,6 +8095,8 @@ function updateClearFiltersBtn(weekLabelMap = {}) {
     '__LIVE_NOW__': 'In Patch Window Now',
     '__OVERDUE__': 'Overdue (Pending Past Window)',
     '__ALERTS__': 'Any Alert / Conflict',
+    '__FREEZE__': 'Freeze Conflicts Only',
+    '__HOLIDAY__': 'PH · Public Holiday Only',
     '__DUPLICATES__': 'Duplicate in Quarter',
     '__SEQUENCED__': 'Sequenced (SEQ / SHUT / BOOT)',
     '__UEM_ON__': 'UEM Enabled',
@@ -7954,6 +8147,17 @@ function debouncedRender() { clearTimeout(_searchTimer); _searchTimer = setTimeo
 function syncTimeWindowSuggestions(enriched, uniqueWeeks, weekLabelMap) {
   const dl = document.getElementById('timeSuggestions');
   if (!dl) return;
+  const { freezes, holidays, hkMode } = getActiveBlackoutPeriods();
+  const sig = [
+    appState.activeCycle || '',
+    (uniqueWeeks || []).join(','),
+    (enriched || []).length,
+    freezes.map(f => `${f.startDate}:${f.endDate}:${f.name}`).join('|'),
+    hkMode,
+    holidays.length
+  ].join('##');
+  if (window._lastTwSugSig === sig && dl.children.length > 0) return;
+  window._lastTwSugSig = sig;
   const options = [];
   const seenVal = new Set();
   const addOpt = (val, label) => {
@@ -8068,9 +8272,32 @@ function buildEmptyFreezeWeekCards(uniqueWeeks) {
   return emptyFreezeCards;
 }
 
+function syncCollapseAllBtnUI(visibleWeekKeys) {
+  const btn = document.getElementById('toggleCollapseAllBtn');
+  if (!btn) return;
+  const keys = Array.isArray(visibleWeekKeys) ? visibleWeekKeys : [];
+  const allCollapsed = keys.length > 0 && keys.every(wk => collapsedWeeks.has(wk));
+  btn.textContent = allCollapsed ? '▸ Expand Weeks' : '▾ Collapse Weeks';
+  btn.classList.toggle('active', allCollapsed);
+  btn.title = allCollapsed ? 'Expand all weekly batch groups' : 'Collapse all weekly batch groups';
+}
+
+function toggleCollapseAllWeeks() {
+  const keys = window._lastVisibleWeekKeys || [];
+  if (keys.length === 0) return;
+  const allCollapsed = keys.every(wk => collapsedWeeks.has(wk));
+  if (allCollapsed) {
+    keys.forEach(wk => collapsedWeeks.delete(wk));
+  } else {
+    keys.forEach(wk => collapsedWeeks.add(wk));
+  }
+  saveCollapsedWeeks();
+  renderTable();
+}
+
 function renderTable() {
   ensureCyclesStructure();
-  const { enriched, uniqueWeeks, weekColorMap, darkWeekColorMap, weekLabelMap, weekShortMap, weekCountMap } = getSortedAndGrouped();
+  const { enriched, uniqueWeeks, serversByWeek, weekColorMap, darkWeekColorMap, weekLabelMap, weekShortMap, weekCountMap } = getSortedAndGrouped();
   syncTimeWindowSuggestions(enriched, uniqueWeeks, weekLabelMap);
   const uiWeekColorMap = isDarkMode ? darkWeekColorMap : weekColorMap;
   window._lastLiveSig = enriched.map(s => `${s.id}:${s.isLiveWindow?1:0}:${s.isOverdue?1:0}`).join('|');
@@ -8086,7 +8313,12 @@ function renderTable() {
   });
   filterWeekEl.value = uniqueWeeks.includes(prevWeekVal) ? prevWeekVal : '';
 
-  renderCharts(enriched, uniqueWeeks, weekLabelMap, weekShortMap);
+  if (chartsVisible) {
+    _chartsDirty = false;
+    renderCharts(enriched, uniqueWeeks, weekLabelMap, weekShortMap);
+  } else {
+    _chartsDirty = true;
+  }
 
   const allBtn = document.getElementById('weekAllBtn');
   if (allBtn) { allBtn.classList.toggle('active', !filterWeekEl.value); allBtn.textContent = `All (${enriched.length})`; }
@@ -8096,7 +8328,7 @@ function renderTable() {
   let nextUpcomingWk = null;
   for (const wk of uniqueWeeks) {
     if (wk === '9999-W99') continue;
-    const wkItemsForNext = enriched.filter(s => s.weekKey === wk);
+    const wkItemsForNext = serversByWeek.get(wk) || [];
     if (!wkItemsForNext.length) continue;
     const sample = wkItemsForNext[0];
     const wkDoneAll = wkItemsForNext.every(s => s.status === 'Patched');
@@ -8146,7 +8378,7 @@ function renderTable() {
     }
 
     const wk = entry.weekKey;
-    const wkItems = enriched.filter(s => s.weekKey === wk);
+    const wkItems = serversByWeek.get(wk) || [];
     const isWdBatch = wkItems.length > 0 && !!wkItems[0].isWeekdayBatch;
     const tot = wkItems.length, done = wkItems.filter(s => s.status === 'Patched').length, fail = wkItems.filter(s => s.status === 'Failed').length, skip = wkItems.filter(s => s.status === 'Skipped').length;
     const donePct = tot ? Math.round((done / tot) * 100) : 0, failPct = tot ? Math.round((fail / tot) * 100) : 0, skipPct = tot ? Math.round((skip / tot) * 100) : 0;
@@ -8234,20 +8466,29 @@ function renderTable() {
     if (fStatus === '__LIVE_NOW__' && !s.isLiveWindow) return false;
     if (fStatus === '__OVERDUE__' && !s.isOverdue) return false;
     if (fStatus === '__ALERTS__' && !hasRealAlertFlag(s)) return false;
+    if (fStatus === '__FREEZE__' && !(Array.isArray(s.flags) && s.flags.some(fl => fl.cls === 'tag-freeze'))) return false;
+    if (fStatus === '__HOLIDAY__' && !(Array.isArray(s.flags) && s.flags.some(fl => fl.cls === 'tag-holiday'))) return false;
     if (fStatus === '__DUPLICATES__' && !s.isDuplicate) return false;
     if (fStatus === '__SEQUENCED__' && !hasSequenceFlag(s)) return false;
     if (fStatus === '__UEM_ON__' && s.uemEnabled === false) return false;
     if (fStatus === '__UEM_OFF__' && s.uemEnabled !== false) return false;
-    if (fStatus && !['__PENDING__','__ACTIONABLE__','__LIVE_NOW__','__OVERDUE__','__ALERTS__','__DUPLICATES__','__SEQUENCED__','__UEM_ON__','__UEM_OFF__'].includes(fStatus) && s.status !== fStatus) return false;
+    if (fStatus && !['__PENDING__','__ACTIONABLE__','__LIVE_NOW__','__OVERDUE__','__ALERTS__','__FREEZE__','__HOLIDAY__','__DUPLICATES__','__SEQUENCED__','__UEM_ON__','__UEM_OFF__'].includes(fStatus) && s.status !== fStatus) return false;
     if (q) {
       const kbInfo = resolveServerKb(s);
-      const hay = `${s.hostname} ${s.ip} ${s.os} ${s.app} ${s.maintWin} ${s.timeWin} ${s.osSheet} ${s.remarks1} ${s.remarks2} ${s.by} ${s.status} ${s.statusReason || ''} ${kbInfo.osFamily} ${kbInfo.fullText}`.toLowerCase();
+      const flagsText = Array.isArray(s.flags) ? s.flags.map(fl => `${fl.text || ''} ${fl.title || ''}`).join(' ') : '';
+      const hay = `${s.hostname} ${s.ip} ${s.os} ${s.app} ${s.maintWin} ${s.timeWin} ${s.osSheet} ${s.remarks1} ${s.remarks2} ${s.by} ${s.status} ${s.statusReason || ''} ${kbInfo.osFamily} ${kbInfo.fullText} ${flagsText}`.toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
   });
 
   window._lastFilteredIds = filtered.map(x => x.id);
+  const visibleWeekKeys = [...new Set(filtered.map(x => x.weekKey))];
+  window._lastVisibleWeekKeys = visibleWeekKeys;
+  syncCollapseAllBtnUI(visibleWeekKeys);
+  const defaultSheetOpts = ['Win SVR 2012R2', 'Win SVR 2016', 'Win SVR 2019', 'Win SRV 2022', 'Ripen Infra SVR'];
+  const dynamicSheetOpts = [...new Set(enriched.map(x => String(x.osSheet || '').trim()).filter(sh => sh && !defaultSheetOpts.includes(sh)))];
+  const allRowSheetOpts = [...defaultSheetOpts, ...dynamicSheetOpts];
   const tbody = document.getElementById('scheduleBody');
   const rowsHtml = [];
   let currentWk = null;
@@ -8279,7 +8520,7 @@ function renderTable() {
       const shiftWkBtn = (currentWk !== '9999-W99')
         ? `<button type="button" class="banner-mini-btn" onclick="openShiftWeekModal('${currentWk}')" title="Shift this weekly batch forward/backward (with optional ripple-shift for later batches)">📅 Shift Week</button>`
         : '';
-      const wkBannerItems = enriched.filter(x => x.weekKey === currentWk);
+      const wkBannerItems = serversByWeek.get(currentWk) || [];
       const wkBannerFreeze = wkBannerItems.find(x => (x.flags || []).some(f => f.cls === 'tag-freeze'));
       const wkBannerHol = wkBannerItems.find(x => (x.flags || []).some(f => f.cls === 'tag-holiday'));
       const bannerBoPill = wkBannerFreeze
@@ -8291,7 +8532,7 @@ function renderTable() {
             <div class="banner-inner">
               <span class="banner-collapse-toggle" onclick="toggleWeekCollapse('${currentWk}')" title="${isCollapsed ? 'Click to expand this week' : 'Click to collapse this week'}">
                 <span class="banner-chevron">${isCollapsed ? '▸' : '▾'}</span>
-                <span>📅 ${srv.weekLabel}</span>
+                <span>📅 ${escapeHtml(srv.weekLabel)}</span>
               </span>
               ${wdBannerPill}
               ${bannerBoPill}
@@ -8434,8 +8675,8 @@ function renderTable() {
         </td>
         <td class="center">
           <select class="editable-cell center" onchange="updateField(${srv.id}, 'osSheet', this.value)">
-            ${['Win SVR 2012R2','Win SVR 2016','Win SVR 2019','Win SRV 2022','Ripen Infra SVR'].map(sh =>
-              `<option value="${sh}" ${srv.osSheet === sh ? 'selected' : ''}>${sh}</option>`
+            ${allRowSheetOpts.map(sh =>
+              `<option value="${escapeHtml(sh)}" ${srv.osSheet === sh ? 'selected' : ''}>${escapeHtml(sh)}</option>`
             ).join('')}
           </select>
         </td>
@@ -8557,7 +8798,8 @@ function copySelectedToSchedule() {
     if (selectedIds.has(srv.id)) {
       maxId += 1;
       const smartTw = autoMatch ? buildSuggestedTimeWindow(twVal, srv.maintWin) : '';
-      clones.push({ ...JSON.parse(JSON.stringify(srv)), id: maxId, timeWin: smartTw || twVal, by: '', status: '', statusReason: '', hcPassed: [] });
+      const nextTw = smartTw ? mergeSuggestedWithExtraLines(srv.timeWin, smartTw) : mergeSuggestedWithExtraLines(srv.timeWin, twVal);
+      clones.push({ ...JSON.parse(JSON.stringify(srv)), id: maxId, timeWin: nextTw, by: '', status: '', statusReason: '', hcPassed: [] });
     }
   });
   appState.servers.push(...clones);
@@ -8610,7 +8852,7 @@ function applyBulkUpdate() {
       }
       if (twVal) {
         const smartTw = autoMatch ? buildSuggestedTimeWindow(twVal, srv.maintWin) : '';
-        srv.timeWin = smartTw || twVal;
+        srv.timeWin = smartTw ? mergeSuggestedWithExtraLines(srv.timeWin, smartTw) : mergeSuggestedWithExtraLines(srv.timeWin, twVal);
       }
       count++;
     }
@@ -9054,6 +9296,24 @@ function exportCSVFallback() {
   a.click();
 }
 
+function normalizeImportedStatus(rawStatus) {
+  const s = String(rawStatus || '').trim().toLowerCase();
+  if (s === 'patched' || s === 'done' || s === 'completed') return 'Patched';
+  if (s === 'failed' || s === 'fail') return 'Failed';
+  if (s === 'skipped' || s === 'skip') return 'Skipped';
+  return '';
+}
+
+function parseStatusReasonFromRemarks(remText, status) {
+  const raw = String(remText || '').trim();
+  if (!raw || (status !== 'Failed' && status !== 'Skipped')) return { remarks2: raw, statusReason: '' };
+  const m = raw.match(/^\[(Failed|Skipped)\s+Reason:\s*([^\]]+)\]\s*\n?([\s\S]*)$/i);
+  if (m) {
+    return { statusReason: m[2].trim(), remarks2: (m[3] || '').trim() };
+  }
+  return { remarks2: raw, statusReason: '' };
+}
+
 function handleImport(event) {
   const file = event.target.files[0];
   if (!file) return;
@@ -9065,19 +9325,32 @@ function handleImport(event) {
         const ws = wb.Sheets['Consolidated Schedule'] || wb.Sheets[wb.SheetNames[0]];
         if (!ws) { showToast('⚠️ Could not find a valid sheet in uploaded workbook'); return; }
         const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+        // Auto-detect header row (supports workbooks with or without a title banner row)
+        let startRow = 2;
+        for (let probe = 0; probe < Math.min(6, rows.length); probe++) {
+          const pRow = rows[probe] || [];
+          const colB = String(pRow[1] || '').trim().toLowerCase();
+          if (colB === 'hostname' || colB === 'server name' || colB === 'host') {
+            startRow = probe + 1;
+            break;
+          }
+        }
         const importedServers = [];
-        for (let r = 2; r < rows.length; r++) {
+        for (let r = startRow; r < rows.length; r++) {
           const row = rows[r];
           const colA = String(row[0] || '').trim();
           const host = String(row[1] || '').trim();
           if (host && !colA.startsWith('📅') && !colA.startsWith('=')) {
+            const normStatus = normalizeImportedStatus(row[11]);
+            const parsedRem = parseStatusReasonFromRemarks(row[9], normStatus);
             importedServers.push({
               id: importedServers.length + 1, hostname: host, ip: String(row[2] || '').trim(),
               os: cleanOsLabel(row[3]), app: String(row[4] || '').trim(),
               maintWin: String(row[5] || '').trim(), timeWin: String(row[6] || '').trim(),
               osSheet: String(row[7] || '').trim() || 'Win SVR 2019',
-              remarks1: String(row[8] || '').trim(), remarks2: String(row[9] || '').trim(),
-              by: String(row[10] || '').trim(), status: String(row[11] || '').trim()
+              remarks1: String(row[8] || '').trim(), remarks2: parsedRem.remarks2,
+              by: String(row[10] || '').trim(), status: normStatus,
+              statusReason: parsedRem.statusReason
             });
           }
         }
@@ -9126,7 +9399,7 @@ function confirmImportAction(mode) {
 
 function exportExcel() {
   ensureXLSX(() => {
-    const { enriched, uniqueWeeks, weekColorMap, weekLabelMap } = getSortedAndGrouped();
+    const { enriched, uniqueWeeks, serversByWeek, weekColorMap, weekLabelMap } = getSortedAndGrouped();
     const wb = XLSX.utils.book_new();
     const thinBorder = { top: { style: 'thin', color: { rgb: 'CBD5E1' } }, bottom: { style: 'thin', color: { rgb: 'CBD5E1' } }, left: { style: 'thin', color: { rgb: 'CBD5E1' } }, right: { style: 'thin', color: { rgb: 'CBD5E1' } } };
     const bannerBorder = { top: { style: 'medium', color: { rgb: '94B0DA' } }, bottom: { style: 'medium', color: { rgb: '94B0DA' } }, left: { style: 'thin', color: { rgb: '94B0DA' } }, right: { style: 'thin', color: { rgb: '94B0DA' } } };
@@ -9175,7 +9448,10 @@ function exportExcel() {
         merges.push({ s: { r: bannerIdx, c: 0 }, e: { r: bannerIdx, c: 11 } });
         wkStartExcelRow = aoa.length + 1;
       }
-      const rowVals = [idx + 1, srv.hostname, srv.ip, cleanOsLabel(srv.os), srv.app, srv.maintWin, srv.timeWin, srv.osSheet, srv.remarks1, srv.remarks2, srv.by, srv.status];
+      const exportedRem2 = ((srv.status === 'Failed' || srv.status === 'Skipped') && srv.statusReason && !String(srv.remarks2 || '').includes(srv.statusReason))
+        ? `[${srv.status} Reason: ${srv.statusReason}]${srv.remarks2 ? '\n' + srv.remarks2 : ''}`
+        : srv.remarks2;
+      const rowVals = [idx + 1, srv.hostname, srv.ip, cleanOsLabel(srv.os), srv.app, srv.maintWin, srv.timeWin, srv.osSheet, srv.remarks1, exportedRem2, srv.by, srv.status];
       const baseHex = (weekColorMap[srv.weekKey] || '#FFFFFF').replace('#', '').toUpperCase();
       aoa.push(rowVals);
       rowMeta.push({ type: 'data', baseHex, by: srv.by, status: srv.status, height: calcRowHeight(rowVals, consColWidths) });
@@ -9221,7 +9497,7 @@ function exportExcel() {
     const sumMeta = [{ type: 'title', height: 30 }, { type: 'header', height: 26 }];
 
     uniqueWeeks.forEach(wk => {
-      const grp = enriched.filter(s => s.weekKey === wk);
+      const grp = serversByWeek.get(wk) || [];
       const tot = grp.length;
       const patchedCnt = grp.filter(s => s.status === 'Patched').length;
       const failedCnt = grp.filter(s => s.status === 'Failed').length;
@@ -9269,6 +9545,23 @@ function exportExcel() {
         const famPct = famTot ? Math.round((famPatched / famTot) * 100) + '%' : '—';
         sumAoa.push([osFam, entry.cu || '—', osFamilyNeedsSsu(osFam) ? (entry.ssu || '—') : 'N/A', entry.dotnet || '—', entry.extra || '', `${famPatched}/${famTot}`, famPct]);
         sumMeta.push({ type: 'data', baseHex: idx % 2 === 0 ? 'FFFFFF' : 'F8FAFC', height: 22 });
+      });
+    }
+
+    // Append active Change Freeze Periods summary block at the bottom of Weekly Summary
+    const activeExcelFreezes = (getActiveBlackoutPeriods().freezes || []);
+    if (activeExcelFreezes.length > 0) {
+      sumAoa.push(['', '', '', '', '', '', '']);
+      sumMeta.push({ type: 'spacer', height: 14 });
+      const frzTitleRowIdx = sumAoa.length;
+      sumAoa.push([`❄️ Active Change Freeze Periods (${activeExcelFreezes.length})`, '', '', '', '', '', '']);
+      sumMeta.push({ type: 'title', height: 28 });
+      sumMerges.push({ s: { r: frzTitleRowIdx, c: 0 }, e: { r: frzTitleRowIdx, c: 6 } });
+      sumAoa.push(['Change Freeze Name', 'Start Date', 'End Date', 'Period Span', 'Status', '', '']);
+      sumMeta.push({ type: 'header', height: 24 });
+      activeExcelFreezes.forEach((f, idx) => {
+        sumAoa.push([f.name, f.startDate, f.endDate, formatBlackoutSpan(f.startDate, f.endDate), 'Active', '', '']);
+        sumMeta.push({ type: 'data', baseHex: idx % 2 === 0 ? 'F0F9FF' : 'FFFFFF', height: 22 });
       });
     }
 
@@ -9326,7 +9619,10 @@ function exportExcel() {
       const osMeta = [{ type: 'title', height: 30 }, { type: 'header', height: 26 }];
 
       osServers.forEach((srv, idx) => {
-        const combinedRemarks = [srv.remarks1, srv.remarks2]
+        const reasonLine = ((srv.status === 'Failed' || srv.status === 'Skipped') && srv.statusReason && !String(srv.remarks2 || '').includes(srv.statusReason))
+          ? `[${srv.status} Reason: ${srv.statusReason}]`
+          : '';
+        const combinedRemarks = [srv.remarks1, reasonLine, srv.remarks2]
           .map(v => String(v || '').trim())
           .filter(Boolean)
           .join('\n');
@@ -9813,7 +10109,83 @@ function normalizeSopProcedure(raw, fallbackBase) {
   };
 }
 
+/* Full Workspace JSON Backup & Restore (v5.47 — All Quarters, KBs, SOPs & Freeze Calendar) */
+function exportFullWorkspaceJson() {
+  ensureCyclesStructure();
+  appState.cycles[appState.activeCycle].servers = appState.servers;
+  appState.cycles[appState.activeCycle].auditLogs = auditLogs.slice(0, 80);
+  appState.cycles[appState.activeCycle].hcStepChecks = _hcStepChecks || {};
+  const payload = {
+    schema: 'tlic-patching-workspace-backup-v1',
+    appVersion: 'v5.47',
+    exportedAt: new Date().toISOString(),
+    activeCycle: appState.activeCycle,
+    cycles: appState.cycles,
+    osSheets: appState.osSheets || DEFAULT_DATA.osSheets,
+    customSops: appState.customSops || {},
+    sopSettings: appState.sopSettings || { docBaseUrl: '', attachedDocs: {} },
+    blackoutSettings: ensureBlackoutSettings()
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `Patching_Workspace_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast('⬇ Exported full workspace backup (.json)');
+}
+
+function handleImportFullWorkspaceJson(event) {
+  const file = event.target.files && event.target.files[0];
+  event.target.value = '';
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(String(reader.result || '{}'));
+      if (!parsed || typeof parsed !== 'object' || (!parsed.cycles && !Array.isArray(parsed.servers))) {
+        throw new Error('File does not contain valid workspace backup data (missing cycles/servers)');
+      }
+      const cycCount = parsed.cycles ? Object.keys(parsed.cycles).length : 1;
+      const frzCount = (parsed.blackoutSettings && Array.isArray(parsed.blackoutSettings.freezes)) ? parsed.blackoutSettings.freezes.length : 0;
+      const sopCount = (parsed.customSops && typeof parsed.customSops === 'object') ? Object.keys(parsed.customSops).length : 0;
+      showCustomConfirm(
+        'Restore Full Workspace Backup?',
+        `Replace your current workspace with "${file.name}" (${cycCount} quarter cycle(s), ${frzCount} Change Freeze(s), ${sopCount} custom SOP(s))? This will sync to Firebase if connected.`,
+        '⬆ Restore Workspace',
+        '#D97706',
+        () => {
+          applyRemoteWorkspacePayload(parsed, { preserveLocalCycle: false, silent: true });
+          selectedIds.clear();
+          undoStack = [];
+          redoStack = [];
+          updateUndoBtnUI();
+          addAuditEntry(`Restored full workspace backup from ${file.name} (${cycCount} cycle(s))`);
+          saveState();
+          renderTable();
+          closeAuditDrawer();
+          showToast(`✅ Restored workspace backup (${cycCount} quarter cycle(s))`);
+        }
+      );
+    } catch (err) {
+      showToast('⚠️ Invalid workspace JSON backup: ' + err.message);
+    }
+  };
+  reader.readAsText(file);
+}
+
+let _sopCatalogCache = null;
+let _sopHostMapCache = null;
+function invalidateSopCache() {
+  _sopCatalogCache = null;
+  _sopHostMapCache = null;
+}
+
 function getAllSopProcedures() {
+  if (_sopCatalogCache) return _sopCatalogCache;
   const customMap = (appState && appState.customSops && typeof appState.customSops === 'object') ? appState.customSops : {};
   const merged = [];
   const seen = new Set();
@@ -9836,30 +10208,48 @@ function getAllSopProcedures() {
       if (norm.code) merged.push({ ...norm, _isCustom: true });
     }
   });
-  return merged;
+  _sopCatalogCache = merged;
+  const hostMap = new Map();
+  merged.forEach(proc => {
+    proc._codeLower = String(proc.code || '').toLowerCase();
+    proc._longKeywords = (Array.isArray(proc.keywords) ? proc.keywords : []).filter(kw => kw && kw.length >= 4);
+    (Array.isArray(proc.hosts) ? proc.hosts : []).forEach(h => {
+      let arr = hostMap.get(h);
+      if (!arr) { arr = []; hostMap.set(h, arr); }
+      arr.push(proc);
+    });
+  });
+  _sopHostMapCache = hostMap;
+  return _sopCatalogCache;
 }
 
 function matchHealthCheckProcedures(srv) {
+  const allProcs = getAllSopProcedures();
   const sopText = String((srv && srv.remarks1) || '').toLowerCase();
   const hostUpper = String((srv && srv.hostname) || '').split('(')[0].trim().toUpperCase();
   const matches = [];
   const seenCodes = new Set();
 
-  getAllSopProcedures().forEach(proc => {
-    try {
-      const codeLower = String(proc.code || '').toLowerCase();
-      if (!codeLower) return;
-      const keywords = Array.isArray(proc.keywords) ? proc.keywords : [];
-      const hosts = Array.isArray(proc.hosts) ? proc.hosts : [];
-      const codeHit = sopText.includes(codeLower);
-      const kwHit = keywords.some(kw => kw && kw.length >= 4 && sopText.includes(kw));
-      const hostHit = !!(hostUpper && hosts.includes(hostUpper));
-      if ((codeHit || kwHit || hostHit) && !seenCodes.has(proc.code)) {
+  if (hostUpper && _sopHostMapCache && _sopHostMapCache.has(hostUpper)) {
+    const hostHits = _sopHostMapCache.get(hostUpper);
+    for (let i = 0; i < hostHits.length; i++) {
+      const p = hostHits[i];
+      if (!seenCodes.has(p.code)) {
+        seenCodes.add(p.code);
+        matches.push(p);
+      }
+    }
+  }
+  if (sopText) {
+    for (let i = 0; i < allProcs.length; i++) {
+      const proc = allProcs[i];
+      if (!proc._codeLower || seenCodes.has(proc.code)) continue;
+      if (sopText.includes(proc._codeLower) || proc._longKeywords.some(kw => sopText.includes(kw))) {
         seenCodes.add(proc.code);
         matches.push(proc);
       }
-    } catch (e) {}
-  });
+    }
+  }
   return matches;
 }
 
@@ -11193,6 +11583,7 @@ function handleImportSopsJson(event) {
           if (incomingBaseUrl !== null) {
             ensureSopSettings().docBaseUrl = incomingBaseUrl;
           }
+          invalidateSopCache();
           saveState();
           addAuditEntry(`Imported ${codes.length} SOP procedure(s) from ${file.name}`);
           renderTable();
@@ -11417,6 +11808,7 @@ async function saveSopFromEditor() {
       summary,
       steps
     };
+    invalidateSopCache();
     saveState();
     addAuditEntry(`Saved Health Check SOP [${code}] ${title}${sourceDoc ? ' (' + sourceDoc + ')' : ''}`);
     closeSopEditorModal();
@@ -11446,6 +11838,7 @@ function deleteCustomSop() {
     '#EF4444',
     () => {
       delete appState.customSops[code];
+      invalidateSopCache();
       saveState();
       addAuditEntry(`Reset / removed custom SOP [${code}]`);
       closeSopEditorModal();
@@ -12035,6 +12428,7 @@ window.addEventListener('resize', () => {
   clearTimeout(_resizeTimer);
   _resizeTimer = setTimeout(applyRowHeights, 150);
 });
+sanitizeAllServerOsLabels();
 applyThemeUI(false);
 initColumnResizers();
 updateAuditUI();
@@ -12047,8 +12441,11 @@ if (getFirebaseEndpoint()) {
   renderTable();
 }
 
-// Auto-refresh live patching window / overdue badges every 60s ONLY if a server's live/overdue state actually changed
+// Auto-refresh live patching window / overdue badges every 60s ONLY when tab is visible, unlocked, and state changed
 setInterval(() => {
+  if (document.hidden) return;
+  const unlockEl = document.getElementById('unlockOverlay');
+  if (unlockEl && !unlockEl.classList.contains('unlocked')) return;
   const tag = (document.activeElement && document.activeElement.tagName || '').toLowerCase();
   if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
   const { enriched } = getSortedAndGrouped();
