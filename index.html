@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Windows Server Patching Schedule Manager (v5.47)</title>
+<title>Windows Server Patching Schedule Manager (v5.48)</title>
 <style>
   :root {
     --bg: #F1F5F9;
@@ -3453,7 +3453,7 @@
   <div class="header-left-group">
     <div class="title-glass-card" title="Windows Server Patching Schedule Manager — TLIC Patch Ops">
       <h1>🛡️ Windows Server Patching Schedule Manager</h1>
-      <span class="ver-pill">v5.47</span>
+      <span class="ver-pill">v5.48</span>
     </div>
     <button type="button" class="btn btn-live-pill" id="syncStatusBtn" onclick="openSyncModal()" title="Configure or inspect Firebase Real-Time Sync">
       <span id="syncDot" class="live-dot-pulse" style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#10B981;"></span>
@@ -9733,13 +9733,13 @@ const HEALTH_CHECK_SOP_CATALOG = [
   },
   {
     code: "HC-L21-REBOOT",
-    title: "Life21 System Reboot Log Sheet (v1.5 · 19-Nov-2026)",
+    title: "Life21 System Reboot Log Sheet (v1.6 · 22-Dec-2026)",
     system: "Life21 Core Reboot (TAHOE-L21SYSRB.xls)",
-    sourceDoc: "Health_Check_Guide_for_Life21,_MLife21,_Cheque21_and_SUN_GL_Systems_20261119.docx",
-    sourceVersion: "v1.5 · 19-Nov-2026",
+    sourceDoc: "Health_Check_Guide_for_Life21,_MLife21,_Cheque21_and_SUN_GL_Systems_20261222.docx",
+    sourceVersion: "v1.6 · 22-Dec-2026",
     hosts: ["PRDPL21DBS03", "PRDPL21DBS04", "PRDPL21WEB03", "PRDPL21WEB04", "PRDVL21DOC03", "PRDVL21PRT03"],
     keywords: ["hc-l21-reboot", "tahoe-l21sysrb", "l21sysrb", "sysrb", "life21 reboot", "ds_tahoe-l21sysrb002", "ds_tahoe-l21sysrb013", "ds_tahoe-l21sysrb019"],
-    summary: "Mandatory ATOS Operation reboot log sheet verification when any core Life21 DB, Web, DOC, or PRT server reboots (Guide v1.5 updated Task 2 to DS_TAHOE-L21SYSRB013).",
+    summary: "Mandatory ATOS Operation reboot log sheet verification when any core Life21 DB, Web, DOC, or PRT server reboots (Guide v1.6 · Tasks: DS_TAHOE-L21SYSRB002 & DS_TAHOE-L21SYSRB013).",
     steps: [
       {
         label: "Execute Log Sheet TAHOE-L21SYSRB.xls (ATOS Operation)",
@@ -9754,7 +9754,7 @@ const HEALTH_CHECK_SOP_CATALOG = [
         expected: "Screenshot captured and attached for verification"
       },
       {
-        label: "Screen Capture Task 2: DS_TAHOE-L21SYSRB013 (Updated in Guide v1.5)",
+        label: "Screen Capture Task 2: DS_TAHOE-L21SYSRB013",
         detail: "Ensure ATOS Operation captures verification screenshot for task DS_TAHOE-L21SYSRB013 (updated from 019 in v1.5). Note: If TAHOE-L21SYSRB.xls is completed, HC-L21-APP Log-on check is not required.",
         cmd: "DS_TAHOE-L21SYSRB013",
         expected: "Screenshot captured and verified"
@@ -9763,28 +9763,28 @@ const HEALTH_CHECK_SOP_CATALOG = [
   },
   {
     code: "HC-L21-INFRA",
-    title: "Life21 Production Servers Health Check (v1.5 · 19-Nov-2026)",
-    system: "Life21 Servers (NFS Mounts, DB/SSH Ports & FreeFlow eCompose)",
-    sourceDoc: "Health_Check_Guide_for_Life21,_MLife21,_Cheque21_and_SUN_GL_Systems_20261119.docx",
-    sourceVersion: "v1.5 · 19-Nov-2026",
+    title: "Life21 Production Servers Health Check (v1.6 · 22-Dec-2026)",
+    system: "Life21 Servers (AIX NFS Mounts, DB/SSH Ports & FreeFlow eCompose)",
+    sourceDoc: "Health_Check_Guide_for_Life21,_MLife21,_Cheque21_and_SUN_GL_Systems_20261222.docx",
+    sourceVersion: "v1.6 · 22-Dec-2026",
     hosts: ["PRDVL21DBS03", "PRDVL21WEB03", "PRDVL21WEB04", "PRDVL21PRT03", "PRDVL21FPS03", "PRDVL21DOC03"],
     keywords: ["hc-l21-infra", "prdvl21dbs03", "prdvl21web03", "prdvl21web04", "prdvl21prt03", "prdvl21fps03", "prdvl21doc03", "freeflow", "ecompose", "watched_folder"],
-    summary: "Verify NFS mount points, Oracle/SSH ports (1521/1527/22), _Watched_Folder_._Active_ files, and 3 FreeFlow VI eCompose services per host.",
+    summary: "Verify AIX NFS mount points (df -g), Oracle/SSH ports (1521/1527/22), _Watched_Folder_._Active_ files, and 3 FreeFlow VI eCompose services per host.",
     steps: [
       {
-        label: "prdvl21dbs03 (10.19.32.134) — Check 4 NFS Mount Points",
+        label: "prdvl21dbs03 (10.19.32.134) — Check 4 NFS Mount Points (AIX)",
         detail: "Verify all 4 filesystems are mounted and readable:\n• prdvl21doc03:documents → /u01/documents\n• prdvl21prt03:Life21_Report → /archive/life21/Report\n• prdvl21prt03:MLife21_Report → /archive/mlife21/Report\n• prdvl21doc03:vipo → /u01/vipo",
         cmd: "df -g /u01/documents /archive/life21/Report /archive/mlife21/Report /u01/vipo",
         expected: "All 4 NFS mount points mounted and readable"
       },
       {
-        label: "prdvl21web03 (10.19.32.130) — Check NFS Mount Point",
+        label: "prdvl21web03 (10.19.32.130) — Check NFS Mount Point (AIX)",
         detail: "Verify prdvl21doc03:documents is mounted on /u01/documents and readable.",
         cmd: "df -g /u01/documents",
         expected: "prdvl21doc03:documents mounted on /u01/documents and readable"
       },
       {
-        label: "prdvl21web04 (10.19.32.140) — Check NFS Mount Point",
+        label: "prdvl21web04 (10.19.32.140) — Check NFS Mount Point (AIX)",
         detail: "Verify prdvl21doc03:documents is mounted on /u01/documents and readable.",
         cmd: "df -g /u01/documents",
         expected: "prdvl21doc03:documents mounted on /u01/documents and readable"
@@ -9817,13 +9817,13 @@ const HEALTH_CHECK_SOP_CATALOG = [
   },
   {
     code: "HC-L21-APP",
-    title: "Life21 Application Log-on Health Check (v1.5 · 19-Nov-2026)",
+    title: "Life21 Application Log-on Health Check (v1.6 · 22-Dec-2026)",
     system: "Life21 (HK) Web Application",
-    sourceDoc: "Health_Check_Guide_for_Life21,_MLife21,_Cheque21_and_SUN_GL_Systems_20261119.docx",
-    sourceVersion: "v1.5 · 19-Nov-2026",
+    sourceDoc: "Health_Check_Guide_for_Life21,_MLife21,_Cheque21_and_SUN_GL_Systems_20261222.docx",
+    sourceVersion: "v1.6 · 22-Dec-2026",
     hosts: ["PRDPL21WEB03", "PRDPL21WEB04", "PRDVL21WEB03", "PRDVL21WEB04"],
     keywords: ["hc-l21-app", "life21 app", "mlife21", "oper01", "oper02", "ebaotech", "life21.tahoelife.com.hk", "10.19.32.132"],
-    summary: "Verify Life21 HK web login portal (skipped if HC-L21-REBOOT Log Sheet TAHOE-L21SYSRB.xls was already performed; MLife21 removed in Guide v1.4/v1.5).",
+    summary: "Verify Life21 HK web login portal (skipped if HC-L21-REBOOT Log Sheet TAHOE-L21SYSRB.xls was already performed).",
     steps: [
       {
         label: "Check Prerequisite: Skip if Life21 Reboot Log Sheet (Item 1) Already Done",
@@ -9841,10 +9841,10 @@ const HEALTH_CHECK_SOP_CATALOG = [
   },
   {
     code: "HC-CHEQUE21",
-    title: "Cheque21 System Health Check (v1.5)",
+    title: "Cheque21 System Health Check (v1.6 · 22-Dec-2026)",
     system: "Cheque21 Application Server",
-    sourceDoc: "Health_Check_Guide_for_Life21,_MLife21,_Cheque21_and_SUN_GL_Systems_20261119.docx",
-    sourceVersion: "v1.5 · 19-Nov-2026",
+    sourceDoc: "Health_Check_Guide_for_Life21,_MLife21,_Cheque21_and_SUN_GL_Systems_20261222.docx",
+    sourceVersion: "v1.6 · 22-Dec-2026",
     hosts: ["PRDVC21APP12"],
     keywords: ["hc-cheque21", "cheque21", "prdvc21app12", "10.19.32.122"],
     summary: "Verify internal Oracle DB port 1521 and external RDP port 3389 connectivity on PRDVC21APP12.",
@@ -9865,13 +9865,13 @@ const HEALTH_CHECK_SOP_CATALOG = [
   },
   {
     code: "HC-SUNGL",
-    title: "SUN GL System Health Check (v1.5 · SunSystems 6.4)",
+    title: "SUN GL System Health Check (v1.6 · 22-Dec-2026 · SunSystems 6.4)",
     system: "SunSystems 6.4 / MSSQL Database & QAS Web Server",
-    sourceDoc: "Health_Check_Guide_for_Life21,_MLife21,_Cheque21_and_SUN_GL_Systems_20261119.docx",
-    sourceVersion: "v1.5 · 19-Nov-2026",
+    sourceDoc: "Health_Check_Guide_for_Life21,_MLife21,_Cheque21_and_SUN_GL_Systems_20261222.docx",
+    sourceVersion: "v1.6 · 22-Dec-2026",
     hosts: ["PRDVSGLDBS02", "PRDVSGLQAS02"],
-    keywords: ["hc-sungl", "sun gl", "sungl", "prdvsgldbs02", "prdvsglqas02", "10.19.32.72", "10.19.32.73", "sunsystems"],
-    summary: "Verify 12 SQL/SunSystems services & 7 external ports on PRDVSGLDBS02 (10.19.32.72), plus 2 IIS services (WAS, W3SVC) & 2 external ports on PRDVSGLQAS02 (10.19.32.73).",
+    keywords: ["hc-sungl", "sun gl", "sungl", "prdvsgldbs02", "prdvsglqas02", "10.19.32.72", "10.19.32.73", "sunsystems", "infor.datalink", "apppool"],
+    summary: "Verify 12 SQL/SunSystems services & 7 external ports on PRDVSGLDBS02 (10.19.32.72), plus 2 IIS services (WAS, W3SVC), 4 IIS Application Pools (added in v1.6), & 2 external ports on PRDVSGLQAS02 (10.19.32.73).",
     steps: [
       {
         label: "PRDVSGLDBS02 (10.19.32.72) — Verify 12 Core Services Running",
@@ -9887,9 +9887,15 @@ const HEALTH_CHECK_SOP_CATALOG = [
       },
       {
         label: "PRDVSGLQAS02 (10.19.32.73) — Verify 2 IIS Services Running",
-        detail: "Open Task Manager → Services and verify both IIS services are Running:\n• WAS (Windows Process Activation Service)\n• W3SVC (World Wide Web Publishing Service)",
+        detail: "Open Task Manager → Services and verify both IIS services are automatically started and Running:\n• WAS (Windows Process Activation Service)\n• W3SVC (World Wide Web Publishing Service)",
         cmd: "sc query WAS\nsc query W3SVC",
         expected: "WAS and W3SVC both in RUNNING state"
+      },
+      {
+        label: "PRDVSGLQAS02 (10.19.32.73) — Check 4 IIS Application Pools Started (New in v1.6)",
+        detail: "Open IIS Manager → Application Pools and verify all 4 application pools are in Started state (Identity: TAHOELIFE\\svc.sunsystems):\n• .NET v4.5 (v4.0 · Integrated)\n• .NET v4.5 Classic (v4.0 · Classic)\n• DefaultAppPool (v4.0 · Integrated)\n• Infor.DataLink (v4.0 · Integrated)",
+        cmd: "%windir%\\system32\\inetsrv\\appcmd.exe list apppool",
+        expected: "All 4 IIS Application Pools (.NET v4.5, .NET v4.5 Classic, DefaultAppPool, Infor.DataLink) are Started"
       },
       {
         label: "PRDVSGLQAS02 (10.19.32.73) — External Port Connectivity Checks (2 Ports)",
@@ -10103,7 +10109,8 @@ function normalizeSopProcedure(raw, fallbackBase) {
     steps: toArr(r.steps, b.steps).filter(st => st && typeof st === 'object').map(st => ({
       label: String(st.label || ''),
       detail: String(st.detail || ''),
-      cmd: String(st.cmd || ''),
+      // AIX servers use `df -g` instead of `df -h` — normalize even in saved custom overrides
+      cmd: String(st.cmd || '').replace(/\bdf\s+-h\b/g, 'df -g'),
       expected: String(st.expected || '')
     }))
   };
@@ -10117,7 +10124,7 @@ function exportFullWorkspaceJson() {
   appState.cycles[appState.activeCycle].hcStepChecks = _hcStepChecks || {};
   const payload = {
     schema: 'tlic-patching-workspace-backup-v1',
-    appVersion: 'v5.47',
+    appVersion: 'v5.48',
     exportedAt: new Date().toISOString(),
     activeCycle: appState.activeCycle,
     cycles: appState.cycles,
@@ -10575,7 +10582,13 @@ function renderHcDrawerContent(srv, tabsList) {
   document.getElementById('hcDrawerSub').textContent = srv
     ? `Post-Patch Health Check · ${srv.hostname} (${srv.ip || 'No IP'})`
     : 'Master Post-Patch Health Check SOP Library';
-  document.getElementById('hcDrawerTitle').innerHTML = `[${escapeHtml(proc.code)}] ${escapeHtml(proc.title)}${proc._overridesBuiltIn ? '<span class="hc-custom-override-badge" title="Custom Firebase/local override active — click Edit → Reset to Built-In to restore latest built-in steps">✏️ Custom Override</span>' : ''}`;
+  const builtInMatch = HEALTH_CHECK_SOP_CATALOG.find(p => p.code === proc.code);
+  const builtInVer = builtInMatch && builtInMatch.sourceVersion ? builtInMatch.sourceVersion : '';
+  const overrideBadgeHtml = proc._overridesBuiltIn
+    ? `<span class="hc-custom-override-badge" title="Custom Firebase/local override active">✏️ Custom Override</span>` +
+      `<button type="button" class="hc-source-btn secondary" style="margin-left:6px;padding:1px 7px;font-size:0.65rem;vertical-align:middle;" onclick="resetSopOverrideToBuiltIn('${escapeHtml(proc.code)}')" title="Discard custom override and load latest built-in SOP${builtInVer ? ' (' + escapeHtml(builtInVer) + ')' : ''}">↩ Reset to Built-In${builtInVer ? ' (' + escapeHtml(builtInVer) + ')' : ''}</button>`
+    : '';
+  document.getElementById('hcDrawerTitle').innerHTML = `[${escapeHtml(proc.code)}] ${escapeHtml(proc.title)}${overrideBadgeHtml}`;
 
   tabsEl.innerHTML = tabsList.map(t => `
     <button type="button" class="btn btn-toggle ${t.code === proc.code ? 'active' : ''}" style="height:26px;font-size:0.71rem;" onclick="switchActiveHcTab('${escapeHtml(t.code)}')">
@@ -11823,6 +11836,30 @@ async function saveSopFromEditor() {
   } finally {
     if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = origSaveTxt; }
   }
+}
+
+function resetSopOverrideToBuiltIn(code) {
+  if (!code || !appState.customSops || !appState.customSops[code]) return;
+  const builtIn = HEALTH_CHECK_SOP_CATALOG.find(p => p.code === code);
+  const verHint = builtIn && builtIn.sourceVersion ? ` (${builtIn.sourceVersion})` : '';
+  showCustomConfirm(
+    `Reset [${code}] to Latest Built-In?`,
+    `This removes your saved custom Firebase/local override for ${code} and restores the latest built-in SOP procedure${verHint}.`,
+    '↩ Reset to Built-In',
+    '#0284C7',
+    () => {
+      delete appState.customSops[code];
+      invalidateSopCache();
+      saveState();
+      addAuditEntry(`Reset SOP [${code}] override to latest built-in${verHint}`);
+      renderTable();
+      if (document.getElementById('hcDrawer').classList.contains('open')) {
+        const srv = _activeHcServerId ? appState.servers.find(s => s.id === _activeHcServerId) : null;
+        renderHcDrawerContent(srv, getActiveHcTabsList(srv));
+      }
+      showToast(`↩ Reset [${code}] to latest built-in SOP${verHint}`);
+    }
+  );
 }
 
 function deleteCustomSop() {
