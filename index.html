@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Windows Server Patching Schedule Manager (v5.44)</title>
+<title>Windows Server Patching Schedule Manager (v5.45)</title>
 <style>
   :root {
     --bg: #F1F5F9;
@@ -262,8 +262,8 @@
   body.dark-mode .tag-warn    { background: #592C12; color: #FDBA74; border-color: #F97316; }
   body.dark-mode .tag-dup     { background: #543B11; color: #FDE68A; border-color: #D97706; }
   body.dark-mode .tag-conflict{ background: #5C1C1C; color: #FCA5A5; border-color: #EF4444; }
-  body.dark-mode .tag-freeze  { background: #4C1D24; color: #FDA4AF; border-color: #FB7185; }
-  body.dark-mode .tag-holiday { background: #4A3114; color: #FDE68A; border-color: #F59E0B; }
+  body.dark-mode .tag-freeze  { background: #0C4A6E; color: #7DD3FC; border-color: #38BDF8; }
+  body.dark-mode .tag-holiday { background: #7C2D12; color: #FDBA74; border-color: #F97316; }
   body.dark-mode .tag-overdue { background: #5C1C1C; color: #FECACA; border-color: #EF4444; }
   body.dark-mode .uem-pill-btn {
     background: #543B11;
@@ -460,9 +460,48 @@
     color: #64748B;
     border-color: #2D3B50;
   }
-  body.dark-mode .week-batch-card.is-weekday {
-    border-color: #14B8A6;
-    box-shadow: inset 3px 0 0 #14B8A6;
+  body.dark-mode .week-batch-card.is-next {
+    border-color: #10B981;
+    box-shadow: inset 3.5px 0 0 #34D399;
+  }
+  body.dark-mode .week-batch-card.is-next.active {
+    box-shadow: inset 3.5px 0 0 #34D399, 0 3px 8px rgba(2, 132, 199, 0.35);
+  }
+  body.dark-mode .wb-freeze-pill {
+    background: #0C4A6E;
+    color: #7DD3FC;
+    border-color: #38BDF8;
+  }
+  body.dark-mode .week-batch-card.active .wb-freeze-pill {
+    background: #0F172A;
+    color: #7DD3FC;
+    border-color: #BAE6FD;
+    box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.45);
+  }
+  body.dark-mode .wb-holiday-pill {
+    background: #7C2D12;
+    color: #FDBA74;
+    border-color: #F97316;
+  }
+  body.dark-mode .week-batch-card.active .wb-holiday-pill {
+    background: #EA580C;
+    color: #FFFFFF;
+    border-color: #FED7AA;
+  }
+  body.dark-mode .week-batch-card.is-freeze-empty {
+    background: repeating-linear-gradient(-45deg, #1E2634, #1E2634 6px, #252F40 6px, #252F40 12px) !important;
+    border: 1px dashed #475569;
+    color: #94A3B8;
+  }
+  body.dark-mode .week-batch-card.is-freeze-empty .wb-freeze-pill {
+    background: #172554;
+    color: #7DD3FC;
+    border-color: #38BDF8;
+  }
+  body.dark-mode .wb-freeze-lbl {
+    background: #0C4A6E;
+    color: #BAE6FD;
+    border-color: #0284C7;
   }
   body.dark-mode .wb-wd-pill {
     background: #134E4A;
@@ -573,9 +612,9 @@
     border-color: #06B6D4;
   }
   body.dark-mode .ro-hol-pill {
-    background: #4A3114;
-    color: #FDE68A;
-    border-color: #F59E0B;
+    background: #7C2D12;
+    color: #FDBA74;
+    border-color: #F97316;
   }
   body.dark-mode .ro-conflict-pill {
     background: #5C1C1C;
@@ -1171,15 +1210,21 @@
   .wb-freeze-pill {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     margin-left: 3px;
-    padding: 0 4px;
+    padding: 1px 4px;
     border-radius: 4px;
-    background: #FFE4E6;
-    color: #BE123C;
-    border: 1px solid #FDA4AF;
+    background: #E0F2FE;
+    color: #0369A1;
+    border: 1px solid #38BDF8;
     font-size: 0.6rem;
     font-weight: 800;
-    line-height: 1.35;
+    line-height: 1;
+    vertical-align: middle;
+  }
+  .freeze-ico-svg {
+    display: block;
+    flex-shrink: 0;
   }
   .wb-holiday-pill {
     display: inline-flex;
@@ -1187,15 +1232,52 @@
     margin-left: 3px;
     padding: 0 4px;
     border-radius: 4px;
-    background: #FEF3C7;
-    color: #92400E;
-    border: 1px solid #F59E0B;
-    font-size: 0.6rem;
+    background: #FFEDD5;
+    color: #C2410C;
+    border: 1px solid #F97316;
+    font-size: 0.58rem;
     font-weight: 800;
-    line-height: 1.35;
+    letter-spacing: 0.2px;
+    line-height: 1.4;
+    vertical-align: middle;
   }
-  .week-batch-card.active .wb-freeze-pill { background: #FB7185; color: #FFFFFF; border-color: #FECDD3; }
-  .week-batch-card.active .wb-holiday-pill { background: #F59E0B; color: #FFFFFF; border-color: #FDE68A; }
+  .week-batch-card.active .wb-freeze-pill { background: #0EA5E9; color: #FFFFFF; border-color: #BAE6FD; box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.25); }
+  .week-batch-card.active .wb-holiday-pill { background: #EA580C; color: #FFFFFF; border-color: #FDBA74; }
+  .week-batch-card.is-freeze-empty {
+    cursor: not-allowed;
+    opacity: 0.72;
+    user-select: none;
+    background: repeating-linear-gradient(-45deg, #F1F5F9, #F1F5F9 6px, #E8EEF5 6px, #E8EEF5 12px) !important;
+    border: 1px dashed #94A3B8;
+    color: #64748B;
+    box-shadow: none;
+  }
+  .week-batch-card.is-freeze-empty:hover {
+    border-color: #94A3B8;
+    transform: none;
+    box-shadow: none;
+  }
+  .wb-freeze-lbl {
+    font-size: 0.57rem;
+    font-weight: 800;
+    padding: 1px 5px;
+    border-radius: 999px;
+    letter-spacing: 0.25px;
+    background: #E0F2FE;
+    color: #0369A1;
+    border: 1px solid #7DD3FC;
+    white-space: nowrap;
+  }
+  .wb-freeze-name {
+    font-size: 0.6rem;
+    font-weight: 700;
+    opacity: 0.85;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 112px;
+    line-height: 1.15;
+  }
   .week-pills { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px; flex: 1; min-width: 0; }
   .week-batch-card {
     border: 1px solid #CBD5E1;
@@ -2568,9 +2650,12 @@
     margin-left: 3px;
   }
   .week-batch-card.active .wb-next-pill { background: #38BDF8; color: #0F172A; }
-  .week-batch-card.is-weekday {
-    border-color: #0D9488;
-    box-shadow: inset 3px 0 0 #0D9488;
+  .week-batch-card.is-next {
+    border-color: #059669;
+    box-shadow: inset 3.5px 0 0 #10B981;
+  }
+  .week-batch-card.is-next.active {
+    box-shadow: inset 3.5px 0 0 #34D399, 0 3px 8px rgba(30, 58, 95, 0.28);
   }
   .wb-wd-pill {
     display: inline-flex;
@@ -2624,8 +2709,8 @@
     box-shadow: inset 3.5px 0 0 #EF4444;
   }
   .tag-conflict { background: #FEE2E2; color: #991B1B; border: 1px solid #F87171; }
-  .tag-freeze   { background: #FFE4E6; color: #9F1239; border: 1px solid #FB7185; }
-  .tag-holiday  { background: #FEF3C7; color: #92400E; border: 1px solid #F59E0B; }
+  .tag-freeze   { background: #E0F2FE; color: #0369A1; border: 1px solid #38BDF8; }
+  .tag-holiday  { background: #FFEDD5; color: #C2410C; border: 1px solid #F97316; }
   .tag-icon-badge {
     padding: 1px 5px !important;
     min-width: 22px;
@@ -2904,9 +2989,9 @@
     gap: 3px;
     padding: 1px 6px;
     border-radius: 999px;
-    background: #FEF3C7;
-    color: #92400E;
-    border: 1px solid #F59E0B;
+    background: #FFEDD5;
+    color: #C2410C;
+    border: 1px solid #F97316;
     font-size: 0.65rem;
     font-weight: 700;
     cursor: help;
@@ -3095,7 +3180,7 @@
   <div class="header-left-group">
     <div class="title-glass-card" title="Windows Server Patching Schedule Manager — TLIC Patch Ops">
       <h1>🛡️ Windows Server Patching Schedule Manager</h1>
-      <span class="ver-pill">v5.44</span>
+      <span class="ver-pill">v5.45</span>
     </div>
     <button type="button" class="btn btn-live-pill" id="syncStatusBtn" onclick="openSyncModal()" title="Configure or inspect Firebase Real-Time Sync">
       <span id="syncDot" class="live-dot-pulse" style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#10B981;"></span>
@@ -6002,11 +6087,11 @@ function showBlackoutTooltip(el) {
 
   hdrEl.textContent = hdr;
   if (tone === 'freeze') {
-    hdrEl.style.color = '#FDA4AF';
-    tip.style.borderColor = '#FB7185';
+    hdrEl.style.color = '#7DD3FC';
+    tip.style.borderColor = '#38BDF8';
   } else if (tone === 'holiday') {
-    hdrEl.style.color = '#FDE68A';
-    tip.style.borderColor = '#F59E0B';
+    hdrEl.style.color = '#FDBA74';
+    tip.style.borderColor = '#F97316';
   } else {
     hdrEl.style.color = '#67E8F9';
     tip.style.borderColor = '#06B6D4';
@@ -6062,6 +6147,8 @@ function updateFreezeBadgeUI() {
     btnEl.title = `Manage Change Freeze Periods (${activeFreezes} active) & Hong Kong Holidays (${hkLbl})`;
   }
 }
+
+const FREEZE_ICON_SVG = '<svg class="freeze-ico-svg" viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.5v13M2.4 4.75l11.2 6.5M13.6 4.75l-11.2 6.5M6.2 3l1.8 1.4L9.8 3M6.2 13l1.8-1.4L9.8 13M3.2 7.4l1.9-.6-.4-2M12.8 8.6l-1.9.6.4 2M12.8 7.4l-1.9-.6.4-2M3.2 8.6l1.9.6-.4 2"/></svg>';
 
 const ALERT_FLAG_CLASSES = new Set(['tag-warn', 'tag-dup', 'tag-conflict', 'tag-freeze']);
 const SEQUENCE_FLAG_CLASSES = new Set(['tag-seq1', 'tag-seq2', 'tag-shut1', 'tag-shut2', 'tag-boot1', 'tag-boot2']);
@@ -6154,13 +6241,13 @@ function getSortedAndGrouped() {
       const isInfoOnly = bsNow.hkMode === 'off';
       flags.push({
         cls: 'tag-holiday',
-        text: '🇭🇰',
+        text: 'PH',
         iconOnly: true,
         boTone: 'holiday',
-        boHdr: isInfoOnly ? '🇭🇰 HK Public Holiday (Info Only)' : '🇭🇰 HK Public Holiday',
+        boHdr: isInfoOnly ? 'PH · Public Holiday (Info Only)' : 'PH · Public Holiday',
         boBody: `Overlaps Hong Kong Public Holiday:\n${hLines}`,
-        boHint: isInfoOnly ? 'HK holiday auto-skip is Off — informational badge only' : 'Active HK holiday in calendar',
-        title: `Overlaps HK Public Holiday: ${hShort}`
+        boHint: isInfoOnly ? 'HK holiday auto-skip is Off — informational badge only' : 'Active Public Holiday in calendar',
+        title: `Public Holiday: ${hShort}`
       });
     }
     const suggestedTwList = buildSuggestedTimeWindows(s.timeWin, s.maintWin);
@@ -6881,8 +6968,8 @@ function updateRolloverPreview() {
         let holInfoTag = '';
         if (infoHols.length > 0) {
           const hNames = [...new Set(infoHols.map(h => h.name))].join(', ');
-          const hLines = infoHols.map(h => `• 🇭🇰 ${h.name} (${formatBlackoutSpan(h.startDate, h.endDate)})`).join('\n');
-          holInfoTag = `<span class="ro-hol-pill" data-bo-tone="holiday" data-bo-hdr="🇭🇰 HK Public Holiday (Info Only)" data-bo-body="${escapeHtml(hLines)}" data-bo-hint="HK holiday auto-skip is Off — click +1w or ⏭ if you prefer to skip" onmouseenter="showBlackoutTooltip(this)" onmouseleave="hideBlackoutTooltip()">🇭🇰 ${escapeHtml(hNames)}</span>`;
+          const hLines = infoHols.map(h => `• PH: ${h.name} (${formatBlackoutSpan(h.startDate, h.endDate)})`).join('\n');
+          holInfoTag = `<span class="ro-hol-pill" data-bo-tone="holiday" data-bo-hdr="PH · Public Holiday (Info Only)" data-bo-body="${escapeHtml(hLines)}" data-bo-hint="HK holiday auto-skip is Off — click +1w or ⏭ if you prefer to skip" onmouseenter="showBlackoutTooltip(this)" onmouseleave="hideBlackoutTooltip()">PH · ${escapeHtml(hNames)}</span>`;
         }
         return `<div class="rollover-preview-row">
           <div class="rollover-preview-map">
@@ -7317,7 +7404,7 @@ function updateShiftWeekPreview() {
           ? r.finConflict.displayHolidays.filter(h => !activeIds.has(h.id))
           : [];
         const holInfoTag = infoHols.length > 0
-          ? `<span class="ro-hol-pill" data-bo-tone="holiday" data-bo-hdr="🇭🇰 HK Public Holiday (Info Only)" data-bo-body="${escapeHtml(infoHols.map(h => `• 🇭🇰 ${h.name} (${formatBlackoutSpan(h.startDate, h.endDate)})`).join('\n'))}" onmouseenter="showBlackoutTooltip(this)" onmouseleave="hideBlackoutTooltip()">🇭🇰 ${escapeHtml([...new Set(infoHols.map(h => h.name))].join(', '))}</span>`
+          ? `<span class="ro-hol-pill" data-bo-tone="holiday" data-bo-hdr="PH · Public Holiday (Info Only)" data-bo-body="${escapeHtml(infoHols.map(h => `• PH: ${h.name} (${formatBlackoutSpan(h.startDate, h.endDate)})`).join('\n'))}" onmouseenter="showBlackoutTooltip(this)" onmouseleave="hideBlackoutTooltip()">PH · ${escapeHtml([...new Set(infoHols.map(h => h.name))].join(', '))}</span>`
           : '';
         return `<div class="rollover-preview-row">
           <div class="rollover-preview-map">
@@ -7686,7 +7773,7 @@ function syncTimeWindowSuggestions(enriched, uniqueWeeks, weekLabelMap) {
       const { sat, sun } = getWeekendDatesFromISO(p.isoYear, p.isoWeek);
       const bm = findBlackoutMatchesForRange(sat.getTime(), sun.getTime(), true);
       if (bm.freezes.length > 0) boSuffix = ` · ❄️ Freeze: ${bm.freezes[0].name}`;
-      else if (bm.displayHolidays && bm.displayHolidays.length > 0) boSuffix = ` · 🇭🇰 ${bm.displayHolidays[0].name}`;
+      else if (bm.displayHolidays && bm.displayHolidays.length > 0) boSuffix = ` · PH: ${bm.displayHolidays[0].name}`;
     }
     const shortLbl = (p.isWeekday
       ? (customLabel || `W${wkPad} Weekday`)
@@ -7708,6 +7795,50 @@ function syncTimeWindowSuggestions(enriched, uniqueWeeks, weekLabelMap) {
   dl.innerHTML = options.map(o =>
     `<option value="${escapeHtml(o.val)}"${o.label ? ` label="${escapeHtml(o.label)}"` : ''}></option>`
   ).join('');
+}
+
+function buildEmptyFreezeWeekCards(uniqueWeeks) {
+  const dated = (uniqueWeeks || []).filter(wk => wk && wk !== '9999-W99');
+  if (dated.length === 0) return [];
+  const { freezes } = getActiveBlackoutPeriods();
+  if (!freezes || freezes.length === 0) return [];
+
+  let minSatMs = null, maxSatMs = null;
+  dated.forEach(wk => {
+    const p = parseIsoWeekKey(wk);
+    if (!p) return;
+    const satMs = getWeekendDatesFromISO(p.isoYear, p.isoWeek).sat.getTime();
+    if (minSatMs === null || satMs < minSatMs) minSatMs = satMs;
+    if (maxSatMs === null || satMs > maxSatMs) maxSatMs = satMs;
+  });
+  if (minSatMs === null || maxSatMs === null) return [];
+
+  const existingSet = new Set(uniqueWeeks);
+  const emptyFreezeCards = [];
+  let cursor = minSatMs;
+  let guard = 0;
+  while (cursor <= maxSatMs && guard < 60) {
+    const satDt = new Date(cursor);
+    const info = getISOWeekInfo(new Date(satDt.getUTCFullYear(), satDt.getUTCMonth(), satDt.getUTCDate()));
+    const wkPad = String(info.isoWeek).padStart(2, '0');
+    const wkKey = `${info.isoYear}-W${wkPad}-2WE`;
+    if (!existingSet.has(wkKey)) {
+      const sunMs = cursor + 86400000;
+      const matched = freezes.filter(f => cursor <= f.endMs && sunMs >= f.startMs);
+      if (matched.length > 0) {
+        emptyFreezeCards.push({
+          weekKey: wkKey,
+          shortWeek: `W${wkPad}`,
+          rangeStr: formatWeekendRange(info.isoYear, info.isoWeek),
+          freezes: matched,
+          isFreezeEmpty: true
+        });
+      }
+    }
+    cursor += 7 * 86400000;
+    guard++;
+  }
+  return emptyFreezeCards;
 }
 
 function renderTable() {
@@ -7758,7 +7889,36 @@ function renderTable() {
 
   const pillsEl = document.getElementById('weekPills');
   pillsEl.innerHTML = '';
-  uniqueWeeks.forEach(wk => {
+  const emptyFreezeEntries = buildEmptyFreezeWeekCards(uniqueWeeks);
+  const combinedBatchStrip = [
+    ...uniqueWeeks.map(wk => ({ weekKey: wk, isFreezeEmpty: false })),
+    ...emptyFreezeEntries
+  ].sort((a, b) => a.weekKey.localeCompare(b.weekKey));
+
+  combinedBatchStrip.forEach(entry => {
+    if (entry.isFreezeEmpty) {
+      const fNames = [...new Set(entry.freezes.map(f => f.name))];
+      const fLines = entry.freezes.map(f => `• ${f.name} (${formatBlackoutSpan(f.startDate, f.endDate)})`).join('\n');
+      const card = document.createElement('div');
+      card.className = 'week-batch-card is-freeze-empty';
+      card.setAttribute('role', 'note');
+      card.setAttribute('aria-disabled', 'true');
+      card.setAttribute('data-bo-tone', 'freeze');
+      card.setAttribute('data-bo-hdr', `❄️ Change Freeze — ${entry.shortWeek} (${entry.rangeStr})`);
+      card.setAttribute('data-bo-body', `No patching scheduled during Change Freeze:\n${fLines}`);
+      card.setAttribute('data-bo-hint', 'Freeze week (0 servers) — cannot be selected');
+      card.onmouseenter = () => showBlackoutTooltip(card);
+      card.onmouseleave = () => hideBlackoutTooltip();
+      card.innerHTML = `
+        <div class="wb-top"><span class="wb-wk-tag">${escapeHtml(entry.shortWeek)}<span class="wb-freeze-pill">${FREEZE_ICON_SVG}</span></span><span class="wb-freeze-lbl">FREEZE</span></div>
+        <div class="wb-date">${escapeHtml(entry.rangeStr)}</div>
+        <div class="wb-freeze-name">${escapeHtml(fNames.join(', '))}</div>
+      `;
+      pillsEl.appendChild(card);
+      return;
+    }
+
+    const wk = entry.weekKey;
     const wkItems = enriched.filter(s => s.weekKey === wk);
     const isWdBatch = wkItems.length > 0 && !!wkItems[0].isWeekdayBatch;
     const tot = wkItems.length, done = wkItems.filter(s => s.status === 'Patched').length, fail = wkItems.filter(s => s.status === 'Failed').length, skip = wkItems.filter(s => s.status === 'Skipped').length;
@@ -7773,10 +7933,10 @@ function renderTable() {
     const wkFreezeNames = [...new Set(wkItems.flatMap(x => (x.flags || []).filter(f => f.cls === 'tag-freeze').map(f => f.title)))];
     const wkHolNames = [...new Set(wkItems.flatMap(x => (x.flags || []).filter(f => f.cls === 'tag-holiday').map(f => f.title)))];
     const freezeBadge = wkFreezeNames.length > 0
-      ? `<span class="wb-freeze-pill" title="${escapeHtml(wkFreezeNames.join(' | '))}">❄️</span>`
+      ? `<span class="wb-freeze-pill" title="${escapeHtml(wkFreezeNames.join(' | '))}">${FREEZE_ICON_SVG}</span>`
       : '';
     const holBadge = (wkFreezeNames.length === 0 && wkHolNames.length > 0)
-      ? `<span class="wb-holiday-pill" title="${escapeHtml(wkHolNames.join(' | '))}">🇭🇰</span>`
+      ? `<span class="wb-holiday-pill" title="${escapeHtml(wkHolNames.join(' | '))}">PH</span>`
       : '';
     const boTipExtra = [
       wkFreezeNames.length ? ` | ${wkFreezeNames[0]}` : '',
@@ -7785,7 +7945,7 @@ function renderTable() {
 
     const card = document.createElement('button');
     card.type = 'button';
-    card.className = 'week-batch-card' + (isWdBatch ? ' is-weekday' : '') + (filterWeekEl.value === wk ? ' active' : '');
+    card.className = 'week-batch-card' + (isWdBatch ? ' is-weekday' : '') + (wk === nextUpcomingWk ? ' is-next' : '') + (filterWeekEl.value === wk ? ' active' : '');
     card.style.background = uiWeekColorMap[wk];
     card.title = `${weekLabelMap[wk]} — ${done}/${tot} Patched${fail ? ', ' + fail + ' Failed' : ''}${skip ? ', ' + skip + ' Skipped' : ''}${boTipExtra}`;
     card.innerHTML = `
@@ -7896,8 +8056,8 @@ function renderTable() {
       const wkBannerFreeze = wkBannerItems.find(x => (x.flags || []).some(f => f.cls === 'tag-freeze'));
       const wkBannerHol = wkBannerItems.find(x => (x.flags || []).some(f => f.cls === 'tag-holiday'));
       const bannerBoPill = wkBannerFreeze
-        ? `<span class="smart-tag tag-freeze" style="font-size:0.64rem;padding:1px 6px;" title="${escapeHtml((wkBannerFreeze.flags.find(f => f.cls === 'tag-freeze') || {}).title || '')}">❄️ Change Freeze</span>`
-        : (wkBannerHol ? `<span class="smart-tag tag-holiday" style="font-size:0.64rem;padding:1px 6px;" title="${escapeHtml((wkBannerHol.flags.find(f => f.cls === 'tag-holiday') || {}).title || '')}">🇭🇰 HK Holiday</span>` : '');
+        ? `<span class="smart-tag tag-freeze" style="font-size:0.64rem;padding:1px 6px;display:inline-flex;align-items:center;gap:4px;" title="${escapeHtml((wkBannerFreeze.flags.find(f => f.cls === 'tag-freeze') || {}).title || '')}">${FREEZE_ICON_SVG} Change Freeze</span>`
+        : (wkBannerHol ? `<span class="smart-tag tag-holiday" style="font-size:0.64rem;padding:1px 6px;" title="${escapeHtml((wkBannerHol.flags.find(f => f.cls === 'tag-holiday') || {}).title || '')}">PH · Public Holiday</span>` : '');
       rowsHtml.push(`
         <tr class="week-banner">
           <td colspan="14">
@@ -7960,10 +8120,10 @@ function renderTable() {
           const clickAttr = (srv.weekKey && srv.weekKey !== '9999-W99')
             ? ` onclick="hideBlackoutTooltip();openShiftWeekModal('${srv.weekKey}')"`
             : '';
-          return `<button type="button" class="smart-tag tag-freeze tag-icon-badge tag-icon-btn" data-bo-tone="freeze" data-bo-hdr="${escapeHtml(fl.boHdr || '❄️ Change Freeze Conflict')}" data-bo-body="${escapeHtml(fl.boBody || fl.title || '')}" data-bo-hint="${escapeHtml(fl.boHint || '')}" onmouseenter="showBlackoutTooltip(this)" onmouseleave="hideBlackoutTooltip()" onfocus="showBlackoutTooltip(this)" onblur="hideBlackoutTooltip()"${clickAttr}>❄️</button>`;
+          return `<button type="button" class="smart-tag tag-freeze tag-icon-badge tag-icon-btn" data-bo-tone="freeze" data-bo-hdr="${escapeHtml(fl.boHdr || '❄️ Change Freeze Conflict')}" data-bo-body="${escapeHtml(fl.boBody || fl.title || '')}" data-bo-hint="${escapeHtml(fl.boHint || '')}" onmouseenter="showBlackoutTooltip(this)" onmouseleave="hideBlackoutTooltip()" onfocus="showBlackoutTooltip(this)" onblur="hideBlackoutTooltip()"${clickAttr}>${FREEZE_ICON_SVG}</button>`;
         }
         if (fl.cls === 'tag-holiday' && fl.iconOnly) {
-          return `<span class="smart-tag tag-holiday tag-icon-badge" data-bo-tone="holiday" data-bo-hdr="${escapeHtml(fl.boHdr || '🇭🇰 HK Public Holiday')}" data-bo-body="${escapeHtml(fl.boBody || fl.title || '')}" data-bo-hint="${escapeHtml(fl.boHint || '')}" onmouseenter="showBlackoutTooltip(this)" onmouseleave="hideBlackoutTooltip()">🇭🇰</span>`;
+          return `<span class="smart-tag tag-holiday tag-icon-badge" data-bo-tone="holiday" data-bo-hdr="${escapeHtml(fl.boHdr || 'PH · Public Holiday')}" data-bo-body="${escapeHtml(fl.boBody || fl.title || '')}" data-bo-hint="${escapeHtml(fl.boHint || '')}" onmouseenter="showBlackoutTooltip(this)" onmouseleave="hideBlackoutTooltip()">PH</span>`;
         }
         return `<span class="smart-tag ${fl.cls}" title="${escapeHtml(fl.title || '')}">${fl.text}</span>`;
       })
@@ -9091,19 +9251,19 @@ const HEALTH_CHECK_SOP_CATALOG = [
       {
         label: "prdvl21dbs03 (10.19.32.134) — Check 4 NFS Mount Points",
         detail: "Verify all 4 filesystems are mounted and readable:\n• prdvl21doc03:documents → /u01/documents\n• prdvl21prt03:Life21_Report → /archive/life21/Report\n• prdvl21prt03:MLife21_Report → /archive/mlife21/Report\n• prdvl21doc03:vipo → /u01/vipo",
-        cmd: "df -h /u01/documents /archive/life21/Report /archive/mlife21/Report /u01/vipo",
+        cmd: "df -g /u01/documents /archive/life21/Report /archive/mlife21/Report /u01/vipo",
         expected: "All 4 NFS mount points mounted and readable"
       },
       {
         label: "prdvl21web03 (10.19.32.130) — Check NFS Mount Point",
         detail: "Verify prdvl21doc03:documents is mounted on /u01/documents and readable.",
-        cmd: "df -h /u01/documents",
+        cmd: "df -g /u01/documents",
         expected: "prdvl21doc03:documents mounted on /u01/documents and readable"
       },
       {
         label: "prdvl21web04 (10.19.32.140) — Check NFS Mount Point",
         detail: "Verify prdvl21doc03:documents is mounted on /u01/documents and readable.",
-        cmd: "df -h /u01/documents",
+        cmd: "df -g /u01/documents",
         expected: "prdvl21doc03:documents mounted on /u01/documents and readable"
       },
       {
