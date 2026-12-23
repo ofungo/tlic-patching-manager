@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Windows Server Patching Schedule Manager (v5.50)</title>
+<title>Windows Server Patching Schedule Manager (v5.51)</title>
 <style>
   :root {
     --bg: #F1F5F9;
@@ -228,13 +228,10 @@
     color: #FDE68A;
   }
   body.dark-mode tbody tr.data-row:hover td {
-    box-shadow: inset 0 0 0 9999px rgba(56, 189, 248, 0.18), inset 0 1.5px 0 rgba(56, 189, 248, 0.62), inset 0 -1.5px 0 rgba(56, 189, 248, 0.62);
-  }
-  body.dark-mode tbody tr.data-row:hover td.sticky-col-1 {
-    box-shadow: inset 3px 0 0 #38BDF8, inset 0 0 0 9999px rgba(56, 189, 248, 0.18), inset 0 1.5px 0 rgba(56, 189, 248, 0.62), inset 0 -1.5px 0 rgba(56, 189, 248, 0.62);
+    box-shadow: inset 0 0 0 9999px rgba(96, 165, 250, 0.18);
   }
   body.dark-mode tbody tr.data-row:hover td.sticky-col-3 {
-    box-shadow: inset 0 0 0 9999px rgba(56, 189, 248, 0.18), inset 0 1.5px 0 rgba(56, 189, 248, 0.62), inset 0 -1.5px 0 rgba(56, 189, 248, 0.62), 2px 0 4px rgba(0, 0, 0, 0.28);
+    box-shadow: inset 0 0 0 9999px rgba(96, 165, 250, 0.18), 2px 0 4px rgba(0, 0, 0, 0.28);
   }
   body.dark-mode tbody tr.data-row.row-live-window,
   body.dark-mode tbody tr.data-row.row-live-window td {
@@ -1470,7 +1467,7 @@
     gap: 3px;
     min-width: 118px;
     color: #0F172A;
-    transition: all 0.14s ease;
+    transition: border-color 0.14s ease, transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
     box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
     text-align: left;
   }
@@ -1583,17 +1580,14 @@
     word-break: break-word;
   }
   tbody tr.data-row:hover td {
-    box-shadow: inset 0 0 0 9999px rgba(2, 132, 199, 0.11), inset 0 1.5px 0 rgba(2, 132, 199, 0.48), inset 0 -1.5px 0 rgba(2, 132, 199, 0.48);
-  }
-  tbody tr.data-row:hover td.sticky-col-1 {
-    box-shadow: inset 3px 0 0 #0284C7, inset 0 0 0 9999px rgba(2, 132, 199, 0.11), inset 0 1.5px 0 rgba(2, 132, 199, 0.48), inset 0 -1.5px 0 rgba(2, 132, 199, 0.48);
+    box-shadow: inset 0 0 0 9999px rgba(37, 99, 235, 0.14);
   }
   tbody tr.data-row:hover td.sticky-col-3 {
-    box-shadow: inset 0 0 0 9999px rgba(2, 132, 199, 0.11), inset 0 1.5px 0 rgba(2, 132, 199, 0.48), inset 0 -1.5px 0 rgba(2, 132, 199, 0.48), 2px 0 4px rgba(15, 23, 42, 0.1);
+    box-shadow: inset 0 0 0 9999px rgba(37, 99, 235, 0.14), 2px 0 4px rgba(15, 23, 42, 0.08);
   }
   tbody tr.data-row.selected-row td { box-shadow: inset 0 0 0 1px #0284C7; }
   tbody tr.data-row.selected-row:hover td {
-    box-shadow: inset 0 0 0 9999px rgba(2, 132, 199, 0.14), inset 0 0 0 1.5px #0284C7;
+    box-shadow: inset 0 0 0 9999px rgba(37, 99, 235, 0.16), inset 0 0 0 1px #0284C7;
   }
   td.center { text-align: center; vertical-align: middle !important; }
   td.mono { font-family: 'Consolas', 'Courier New', monospace; font-size: 0.74rem; }
@@ -3810,7 +3804,7 @@
   <div class="header-left-group">
     <div class="title-glass-card" title="Windows Server Patching Schedule Manager — TLIC Patch Ops">
       <h1>🛡️ Windows Server Patching Schedule Manager</h1>
-      <span class="ver-pill">v5.50</span>
+      <span class="ver-pill">v5.51</span>
     </div>
     <button type="button" class="btn btn-live-pill" id="syncStatusBtn" onclick="openSyncModal()" title="Configure or inspect Firebase Real-Time Sync">
       <span id="syncDot" class="live-dot-pulse" style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#10B981;"></span>
@@ -10594,7 +10588,7 @@ function exportFullWorkspaceJson() {
   appState.cycles[appState.activeCycle].hcStepChecks = _hcStepChecks || {};
   const payload = {
     schema: 'tlic-patching-workspace-backup-v1',
-    appVersion: 'v5.50',
+    appVersion: 'v5.51',
     exportedAt: new Date().toISOString(),
     activeCycle: appState.activeCycle,
     cycles: appState.cycles,
@@ -12970,14 +12964,20 @@ function initColumnResizers() {
 }
 function resetColumnWidths() { localStorage.removeItem(COL_WIDTHS_KEY); applyColumnWidths([...DEFAULT_COL_WIDTHS]); showToast('↔ Reset column widths to default'); }
 
+let _lastWeekPillsWidth = 0;
 function syncWeekPillsDensity() {
   const pillsEl = document.getElementById('weekPills');
   if (!pillsEl) return;
+  _lastWeekPillsWidth = Math.round(pillsEl.clientWidth || 0);
   pillsEl.classList.remove('desktop-compact', 'desktop-dense');
   if (window.innerWidth <= 1024) return;
   const cards = pillsEl.querySelectorAll('.week-batch-card');
   if (cards.length < 2) return;
-  const isWrapped = () => (cards[cards.length - 1].offsetTop - cards[0].offsetTop) > 8;
+  const isWrapped = () => {
+    const firstTop = cards[0].getBoundingClientRect().top;
+    const lastTop = cards[cards.length - 1].getBoundingClientRect().top;
+    return (lastTop - firstTop) > 8;
+  };
   if (isWrapped()) {
     pillsEl.classList.add('desktop-compact');
     if (isWrapped()) {
@@ -12985,6 +12985,25 @@ function syncWeekPillsDensity() {
     }
   }
 }
+
+(function initWeekPillsResizeObserver() {
+  const pillsEl = document.getElementById('weekPills');
+  if (!pillsEl || typeof ResizeObserver === 'undefined') return;
+  let rafId = 0;
+  const ro = new ResizeObserver((entries) => {
+    const entry = entries[0];
+    if (!entry) return;
+    const w = Math.round(entry.contentRect.width || 0);
+    if (!w || w === _lastWeekPillsWidth) return;
+    _lastWeekPillsWidth = w;
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(() => {
+      rafId = 0;
+      syncWeekPillsDensity();
+    });
+  });
+  ro.observe(pillsEl);
+})();
 
 window.addEventListener('unhandledrejection', (e) => { e.preventDefault(); });
 let _resizeTimer = null;
