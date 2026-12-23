@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Windows Server Patching Schedule Manager (v5.49)</title>
+<title>Windows Server Patching Schedule Manager (v5.50)</title>
 <style>
   :root {
     --bg: #F1F5F9;
@@ -228,7 +228,13 @@
     color: #FDE68A;
   }
   body.dark-mode tbody tr.data-row:hover td {
-    filter: brightness(1.08);
+    box-shadow: inset 0 0 0 9999px rgba(56, 189, 248, 0.18), inset 0 1.5px 0 rgba(56, 189, 248, 0.62), inset 0 -1.5px 0 rgba(56, 189, 248, 0.62);
+  }
+  body.dark-mode tbody tr.data-row:hover td.sticky-col-1 {
+    box-shadow: inset 3px 0 0 #38BDF8, inset 0 0 0 9999px rgba(56, 189, 248, 0.18), inset 0 1.5px 0 rgba(56, 189, 248, 0.62), inset 0 -1.5px 0 rgba(56, 189, 248, 0.62);
+  }
+  body.dark-mode tbody tr.data-row:hover td.sticky-col-3 {
+    box-shadow: inset 0 0 0 9999px rgba(56, 189, 248, 0.18), inset 0 1.5px 0 rgba(56, 189, 248, 0.62), inset 0 -1.5px 0 rgba(56, 189, 248, 0.62), 2px 0 4px rgba(0, 0, 0, 0.28);
   }
   body.dark-mode tbody tr.data-row.row-live-window,
   body.dark-mode tbody tr.data-row.row-live-window td {
@@ -1355,6 +1361,104 @@
     line-height: 1.15;
   }
   .week-pills { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px; flex: 1; min-width: 0; }
+  /* Desktop auto-compact tiers when many weekly batch cards are present (v5.50) */
+  @media (min-width: 1025px) {
+    .week-pills.desktop-compact {
+      gap: 4px;
+    }
+    .week-pills.desktop-compact .week-batch-card {
+      min-width: 0;
+      flex: 1 1 auto;
+      max-width: 158px;
+      padding: 3px 6px;
+      gap: 2px;
+      border-radius: 6px;
+    }
+    .week-pills.desktop-compact .wb-top {
+      gap: 4px;
+    }
+    .week-pills.desktop-compact .wb-wk-tag {
+      font-size: 0.66rem;
+      white-space: nowrap;
+    }
+    .week-pills.desktop-compact .wb-count-pill {
+      font-size: 0.6rem;
+      padding: 0px 4px;
+      white-space: nowrap;
+    }
+    .week-pills.desktop-compact .wb-date {
+      font-size: 0.61rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .week-pills.desktop-compact .wb-next-pill,
+    .week-pills.desktop-compact .wb-wd-pill,
+    .week-pills.desktop-compact .wb-holiday-pill {
+      font-size: 0.52rem;
+      padding: 0 3px;
+      margin-left: 2px;
+    }
+    .week-pills.desktop-compact .wb-freeze-pill {
+      padding: 1px 3px;
+      margin-left: 2px;
+    }
+    .week-pills.desktop-compact .wb-freeze-lbl {
+      font-size: 0.52rem;
+      padding: 0 4px;
+    }
+    .week-pills.desktop-compact .wb-freeze-name {
+      font-size: 0.56rem;
+      max-width: 96px;
+    }
+
+    .week-pills.desktop-dense {
+      gap: 3px;
+    }
+    .week-pills.desktop-dense .week-batch-card {
+      min-width: 0;
+      flex: 1 1 auto;
+      max-width: 136px;
+      padding: 2.5px 5px;
+      gap: 1.5px;
+      border-radius: 5px;
+    }
+    .week-pills.desktop-dense .wb-top {
+      gap: 3px;
+    }
+    .week-pills.desktop-dense .wb-wk-tag {
+      font-size: 0.62rem;
+      white-space: nowrap;
+    }
+    .week-pills.desktop-dense .wb-count-pill {
+      font-size: 0.56rem;
+      padding: 0px 3.5px;
+      white-space: nowrap;
+    }
+    .week-pills.desktop-dense .wb-date {
+      font-size: 0.57rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .week-pills.desktop-dense .wb-next-pill,
+    .week-pills.desktop-dense .wb-wd-pill,
+    .week-pills.desktop-dense .wb-holiday-pill {
+      font-size: 0.49rem;
+      padding: 0 2.5px;
+      margin-left: 1.5px;
+    }
+    .week-pills.desktop-dense .wb-freeze-pill {
+      padding: 0.5px 2.5px;
+      margin-left: 1.5px;
+    }
+    .week-pills.desktop-dense .wb-freeze-lbl {
+      font-size: 0.49rem;
+      padding: 0 3px;
+    }
+    .week-pills.desktop-dense .wb-freeze-name {
+      font-size: 0.53rem;
+      max-width: 82px;
+    }
+  }
   .week-batch-card {
     border: 1px solid #CBD5E1;
     border-radius: 7px;
@@ -1478,8 +1582,19 @@
     overflow-wrap: break-word;
     word-break: break-word;
   }
-  tbody tr.data-row:hover td { filter: brightness(0.97); }
+  tbody tr.data-row:hover td {
+    box-shadow: inset 0 0 0 9999px rgba(2, 132, 199, 0.11), inset 0 1.5px 0 rgba(2, 132, 199, 0.48), inset 0 -1.5px 0 rgba(2, 132, 199, 0.48);
+  }
+  tbody tr.data-row:hover td.sticky-col-1 {
+    box-shadow: inset 3px 0 0 #0284C7, inset 0 0 0 9999px rgba(2, 132, 199, 0.11), inset 0 1.5px 0 rgba(2, 132, 199, 0.48), inset 0 -1.5px 0 rgba(2, 132, 199, 0.48);
+  }
+  tbody tr.data-row:hover td.sticky-col-3 {
+    box-shadow: inset 0 0 0 9999px rgba(2, 132, 199, 0.11), inset 0 1.5px 0 rgba(2, 132, 199, 0.48), inset 0 -1.5px 0 rgba(2, 132, 199, 0.48), 2px 0 4px rgba(15, 23, 42, 0.1);
+  }
   tbody tr.data-row.selected-row td { box-shadow: inset 0 0 0 1px #0284C7; }
+  tbody tr.data-row.selected-row:hover td {
+    box-shadow: inset 0 0 0 9999px rgba(2, 132, 199, 0.14), inset 0 0 0 1.5px #0284C7;
+  }
   td.center { text-align: center; vertical-align: middle !important; }
   td.mono { font-family: 'Consolas', 'Courier New', monospace; font-size: 0.74rem; }
 
@@ -3594,12 +3709,21 @@
     table {
       min-width: 1120px;
     }
-    th.sticky-col-1, td.sticky-col-1,
-    th.sticky-col-2, td.sticky-col-2,
-    th.sticky-col-3, td.sticky-col-3 {
+    thead th.sticky-col-1,
+    thead th.sticky-col-2,
+    thead th.sticky-col-3 {
+      position: sticky !important;
+      top: 0 !important;
+      left: auto !important;
+      z-index: 15 !important;
+      box-shadow: none !important;
+    }
+    tbody td.sticky-col-1,
+    tbody td.sticky-col-2,
+    tbody td.sticky-col-3 {
       position: static !important;
       left: auto !important;
-      box-shadow: none !important;
+      box-shadow: none;
     }
     .banner-inner {
       gap: 5px;
@@ -3686,7 +3810,7 @@
   <div class="header-left-group">
     <div class="title-glass-card" title="Windows Server Patching Schedule Manager — TLIC Patch Ops">
       <h1>🛡️ Windows Server Patching Schedule Manager</h1>
-      <span class="ver-pill">v5.49</span>
+      <span class="ver-pill">v5.50</span>
     </div>
     <button type="button" class="btn btn-live-pill" id="syncStatusBtn" onclick="openSyncModal()" title="Configure or inspect Firebase Real-Time Sync">
       <span id="syncDot" class="live-dot-pulse" style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#10B981;"></span>
@@ -8694,6 +8818,7 @@ function renderTable() {
     card.onclick = () => quickFilterWeek(wk);
     pillsEl.appendChild(card);
   });
+  syncWeekPillsDensity();
 
   const total = enriched.length, patched = enriched.filter(s => s.status === 'Patched').length, failed = enriched.filter(s => s.status === 'Failed').length, skipped = enriched.filter(s => s.status === 'Skipped').length;
   const pending = total - patched - failed - skipped, alertCnt = enriched.filter(hasRealAlertFlag).length;
@@ -10469,7 +10594,7 @@ function exportFullWorkspaceJson() {
   appState.cycles[appState.activeCycle].hcStepChecks = _hcStepChecks || {};
   const payload = {
     schema: 'tlic-patching-workspace-backup-v1',
-    appVersion: 'v5.49',
+    appVersion: 'v5.50',
     exportedAt: new Date().toISOString(),
     activeCycle: appState.activeCycle,
     cycles: appState.cycles,
@@ -12845,12 +12970,30 @@ function initColumnResizers() {
 }
 function resetColumnWidths() { localStorage.removeItem(COL_WIDTHS_KEY); applyColumnWidths([...DEFAULT_COL_WIDTHS]); showToast('↔ Reset column widths to default'); }
 
+function syncWeekPillsDensity() {
+  const pillsEl = document.getElementById('weekPills');
+  if (!pillsEl) return;
+  pillsEl.classList.remove('desktop-compact', 'desktop-dense');
+  if (window.innerWidth <= 1024) return;
+  const cards = pillsEl.querySelectorAll('.week-batch-card');
+  if (cards.length < 2) return;
+  const isWrapped = () => (cards[cards.length - 1].offsetTop - cards[0].offsetTop) > 8;
+  if (isWrapped()) {
+    pillsEl.classList.add('desktop-compact');
+    if (isWrapped()) {
+      pillsEl.classList.add('desktop-dense');
+    }
+  }
+}
+
 window.addEventListener('unhandledrejection', (e) => { e.preventDefault(); });
 let _resizeTimer = null;
 window.addEventListener('resize', () => {
-  if (!isExpandedMode) return;
   clearTimeout(_resizeTimer);
-  _resizeTimer = setTimeout(applyRowHeights, 150);
+  _resizeTimer = setTimeout(() => {
+    syncWeekPillsDensity();
+    if (isExpandedMode) applyRowHeights();
+  }, 150);
 });
 sanitizeAllServerOsLabels();
 applyThemeUI(false);
