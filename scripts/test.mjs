@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Static checks & pure-function unit tests for index.html (v5.59)
+ * Static checks & pure-function unit tests for index.html (v5.60)
  * Zero dependencies — runs on Node.js 22+ locally and in GitHub Actions CI.
  */
 import assert from 'node:assert/strict';
@@ -37,11 +37,11 @@ test('static: valid JS syntax in inline script', () => {
   new vm.Script(mainScript, { filename: 'index.html' });
 });
 
-test('static: version markers consistent (v5.59)', () => {
-  assert.ok(html.includes('<title>Windows Server Patching Schedule Manager (v5.59)</title>'));
-  assert.ok(html.includes('<span class="ver-pill">v5.59</span>'));
-  assert.ok(html.includes("document.title = `${prof.title} (v5.59)`;"));
-  assert.ok(html.includes("appVersion: 'v5.59'"));
+test('static: version markers consistent (v5.60)', () => {
+  assert.ok(html.includes('<title>Windows Server Patching Schedule Manager (v5.60)</title>'));
+  assert.ok(html.includes('<span class="ver-pill">v5.60</span>'));
+  assert.ok(html.includes("document.title = `${prof.title} (v5.60)`;"));
+  assert.ok(html.includes("appVersion: 'v5.60'"));
 });
 
 test('static: CSP meta tag present', () => {
@@ -85,10 +85,11 @@ test('static: HTML colgroup defaults match Application=105px and Remarks=280px',
   assert.equal(widths[10], 280);
 });
 
-test('static: RFC 5737 TEST-NET demo rows present and starter SOPs clean', () => {
+test('static: RFC 5737 TEST-NET demo rows present, Windows SOP catalog empty, Unix starter SOPs intact', () => {
   assert.ok(html.includes('PRD-WEB-01') && html.includes('192.0.2.11'));
   assert.ok(html.includes('PRD-RHEL-01') && html.includes('192.0.2.31'));
-  assert.ok(html.includes('WIN-IIS-HC') && html.includes('WIN-SQL-HC') && html.includes('WIN-AD-HC') && html.includes('WIN-APP-HC'));
+  assert.ok(html.includes('const HEALTH_CHECK_SOP_CATALOG = [];'));
+  assert.ok(!html.includes('WIN-IIS-HC') && !html.includes('WIN-SQL-HC') && !html.includes('WIN-AD-HC') && !html.includes('WIN-APP-HC'));
   assert.ok(html.includes('UNIX-RHEL-HC') && html.includes('UNIX-AIX-HC') && html.includes('UNIX-VIOS-HC') && html.includes('UNIX-SOL-HC'));
 });
 
@@ -380,6 +381,38 @@ test('buildUnixRequestAutoName formats intuitive campaign names', () => {
   assert.equal(api.buildUnixRequestAutoName({ platforms: new Set(['RHEL']), envs: new Set(['UAT']) }, dt), '2026-12 RHEL UAT Patch');
   assert.equal(api.buildUnixRequestAutoName({ platforms: new Set(['VIOS', 'AIX']), envs: new Set(['DR', 'UAT']) }, dt), '2026-12 AIX+VIOS UAT+DR Patch');
   assert.equal(api.buildUnixRequestAutoName({ platforms: new Set(['RHEL']), sheets: new Set(['RHEL 8']) }, dt), '2026-12 RHEL 8 Patch');
+});
+
+// ---------- v5.60 SOP & Step Delete / Restore Controls ----------
+test('static + logic: SOP delete, step remove, and restore built-ins work with __DELETED__ sentinel', () => {
+  assert.ok(html.includes('function deleteSopProcedure(code, fromEditor = false)'));
+  assert.ok(html.includes('function removeSingleSopStep(code, stepIdx)'));
+  assert.ok(html.includes('function restoreDeletedBuiltInSops()'));
+  assert.ok(html.includes('function getDeletedBuiltInSopCount()'));
+  assert.ok(html.includes('id="sopEditResetBtn"'));
+  assert.ok(html.includes('hc-step-del-btn'));
+  assert.ok(html.includes('hc-del-sop-btn'));
+
+  // Test getAllSopProcedures filtering logic directly via VM
+  const getAllSrc = sliceBetween('function getAllSopProcedures()', 'function matchHealthCheckProcedures(');
+  const sopCtx = {
+    _sopCatalogCache: null,
+    _sopHostMapCache: null,
+    getBuiltInSopCatalog: () => [
+      { code: 'UNIX-RHEL-HC', title: 'RHEL', steps: [{ label: 's1' }] },
+      { code: 'UNIX-SOL-HC', title: 'SOL', steps: [{ label: 's1' }] }
+    ],
+    normalizeSopProcedure: (obj, base) => ({ ...base, ...obj, code: obj.code || base.code, steps: obj.steps || base.steps || [] }),
+    appState: {
+      customSops: {
+        'UNIX-SOL-HC': '__DELETED__',
+        'CUSTOM-01': { code: 'CUSTOM-01', title: 'My SOP', steps: [{ label: 'c1' }] }
+      }
+    }
+  };
+  vm.createContext(sopCtx);
+  vm.runInContext(getAllSrc + '\nthis.res = getAllSopProcedures();', sopCtx);
+  deepEqual(sopCtx.res.map(p => p.code), ['UNIX-RHEL-HC', 'CUSTOM-01']);
 });
 
 console.log(`ALL_TESTS_PASSED: ${passed} test suites verified.`);

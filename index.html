@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdn.sheetjs.com 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https:; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self';" />
-<title>Windows Server Patching Schedule Manager (v5.59)</title>
+<title>Windows Server Patching Schedule Manager (v5.60)</title>
 <link id="dynamicFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2088%2088%22%3E%3Cpath%20fill%3D%22%2300ADEF%22%20d%3D%22M0%2012.402l35.687-4.86.016%2034.423-35.67.203L0%2012.402zm35.67%2033.529l.028%2034.453L.028%2075.48.026%2045.7l35.644.231zm4.326-39.025L87.314%200v41.527l-47.318.376V6.906zm47.329%2039.349l-.011%2041.34-47.318-6.678-.066-34.739%2047.395.077z%22%2F%3E%3C%2Fsvg%3E" />
 <style>
   :root {
@@ -4724,6 +4724,55 @@
     .unix-scope-row { flex-direction: column; gap: 3px; }
     .unix-scope-lbl { width: auto; padding-top: 0; }
   }
+
+  /* v5.60 SOP & Step Delete Controls (Light + Dark Grey Mode) */
+  .hc-step-header-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .hc-step-del-btn {
+    border: 1px solid transparent;
+    background: transparent;
+    color: #94A3B8;
+    width: 24px;
+    height: 24px;
+    border-radius: 5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.78rem;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+  }
+  .hc-step-del-btn:hover {
+    background: #FEE2E2;
+    border-color: #FCA5A5;
+    color: #DC2626;
+  }
+  body.dark-mode .hc-step-del-btn { color: #64748B; }
+  body.dark-mode .hc-step-del-btn:hover {
+    background: rgba(239, 68, 68, 0.2);
+    border-color: rgba(248, 113, 113, 0.5);
+    color: #FCA5A5;
+  }
+  .hc-del-sop-btn {
+    color: #DC2626 !important;
+    border-color: #FCA5A5 !important;
+  }
+  .hc-del-sop-btn:hover {
+    background: #FEE2E2 !important;
+    border-color: #EF4444 !important;
+  }
+  body.dark-mode .hc-del-sop-btn {
+    color: #FCA5A5 !important;
+    border-color: rgba(248, 113, 113, 0.45) !important;
+  }
+  body.dark-mode .hc-del-sop-btn:hover {
+    background: rgba(239, 68, 68, 0.22) !important;
+    border-color: #F87171 !important;
+  }
 </style>
 </head>
 <body class="expanded-rows">
@@ -4769,7 +4818,7 @@
   <div class="header-left-group">
     <div class="title-glass-card" id="appTitleCard" title="Windows Server Patching Schedule Manager — TLIC Patch Ops">
       <h1 id="appMainHeading"><svg class="plat-icon-svg plat-icon-banner win-logo-svg" viewBox="0 0 88 88" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path fill="#00ADEF" d="M0 12.402l35.687-4.86.016 34.423-35.67.203L0 12.402zm35.67 33.529l.028 34.453L.028 75.48.026 45.7l35.644.231zm4.326-39.025L87.314 0v41.527l-47.318.376V6.906zm47.329 39.349l-.011 41.34-47.318-6.678-.066-34.739 47.395.077z"/></svg><span>Windows Server Patching Schedule Manager</span></h1>
-      <span class="ver-pill">v5.59</span>
+      <span class="ver-pill">v5.60</span>
     </div>
     <div class="platform-switch-group" role="tablist" aria-label="Switch patching platform">
       <button type="button" class="platform-switch-btn active" id="platBtnWindows" role="tab" aria-selected="true" onclick="switchPlatform('windows')" title="Windows Server Patching Schedule"><svg class="plat-icon-svg plat-icon-switch win-logo-svg" viewBox="0 0 88 88" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path fill="#00ADEF" d="M0 12.402l35.687-4.86.016 34.423-35.67.203L0 12.402zm35.67 33.529l.028 34.453L.028 75.48.026 45.7l35.644.231zm4.326-39.025L87.314 0v41.527l-47.318.376V6.906zm47.329 39.349l-.011 41.34-47.318-6.678-.066-34.739 47.395.077z"/></svg><span>Windows</span></button>
@@ -5878,7 +5927,10 @@
       </div>
     </div>
     <div class="modal-actions" style="justify-content:space-between;">
-      <button type="button" id="sopEditDeleteBtn" class="btn btn-toggle" style="color:#DC2626;display:none;" onclick="deleteCustomSop()">🗑️ Delete / Reset</button>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button type="button" id="sopEditDeleteBtn" class="btn btn-toggle hc-del-sop-btn" style="display:none;" onclick="deleteCustomSop()">🗑️ Delete SOP</button>
+        <button type="button" id="sopEditResetBtn" class="btn btn-toggle" style="color:#0284C7;display:none;" onclick="resetCurrentEditingSop()">↩ Reset to Built-In</button>
+      </div>
       <div style="display:flex;gap:8px;margin-left:auto;">
         <button type="button" class="btn btn-secondary" onclick="requestCloseSopEditorModal()">Cancel</button>
         <button type="button" class="btn btn-primary" id="sopEditSaveBtn" onclick="saveSopFromEditor()">💾 Save SOP</button>
@@ -7964,7 +8016,7 @@ function applyPlatformChromeUI() {
   const prof = getPlatformProfile();
   const unix = isUnixPlatform();
   document.body.classList.toggle('platform-unix', unix);
-  document.title = `${prof.title} (v5.59)`;
+  document.title = `${prof.title} (v5.60)`;
   if (typeof applyCustomTheme === 'function') applyCustomTheme();
   const headingEl = document.getElementById('appMainHeading');
   if (headingEl) headingEl.innerHTML = `${getPlatformIconHtml(activePlatform, 'plat-icon-banner')}<span>${escapeHtml(prof.title)}</span>`;
@@ -14069,116 +14121,8 @@ function exportExcel() {
 /* ============================================================================
    POST-PATCH HEALTH CHECK SOP KNOWLEDGE BASE (AUDITED AGAINST OFFICIAL GUIDES)
    ============================================================================ */
-const HEALTH_CHECK_SOP_CATALOG = [
-  {
-    code: "WIN-IIS-HC",
-    title: "Windows IIS & Web Portal Post-Patch Health Check",
-    system: "Windows IIS / Application Pools / HTTPS Portal",
-    sourceDoc: "Built-in Windows Starter SOP",
-    sourceVersion: "v1.0",
-    hosts: [],
-    keywords: ["win-iis-hc", "iis", "web", "portal", "w3svc", "apppool"],
-    summary: "Verify IIS services (WAS, W3SVC), application pools, and HTTPS login/health endpoint on <HOST> (<IP>). Import your private SOP JSON via SOP → Import for site-specific guides.",
-    steps: [
-      {
-        label: "<HOST> (<IP>) — Verify IIS Core Services Running",
-        detail: "Open Services and confirm WAS (Windows Process Activation Service) and W3SVC (World Wide Web Publishing Service) are Running.",
-        cmd: "sc query WAS\nsc query W3SVC",
-        expected: "Both WAS and W3SVC report RUNNING state"
-      },
-      {
-        label: "<HOST> — Verify IIS Application Pools Started",
-        detail: "Confirm all production IIS application pools restarted cleanly after reboot.",
-        cmd: "%windir%\\system32\\inetsrv\\appcmd.exe list apppool",
-        expected: "All required application pools are in Started state"
-      },
-      {
-        label: "Verify Web Portal / Health Endpoint",
-        detail: "Open the web application login or health endpoint and confirm HTTP response renders normally.",
-        cmd: "https://app.example.com/health",
-        expected: "Expected login page or HTTP 200 health response"
-      }
-    ]
-  },
-  {
-    code: "WIN-SQL-HC",
-    title: "Windows SQL Server Post-Patch Health Check",
-    system: "Microsoft SQL Server / Reporting / TCP Port 1433",
-    sourceDoc: "Built-in Windows Starter SOP",
-    sourceVersion: "v1.0",
-    hosts: [],
-    keywords: ["win-sql-hc", "sql", "mssql", "database", "alwayson"],
-    summary: "Verify SQL Server engine services, AlwaysOn AG health (if applicable), and TCP connectivity on <HOST> (<IP>).",
-    steps: [
-      {
-        label: "<HOST> (<IP>) — Verify SQL Services Running",
-        detail: "Check that MSSQLSERVER, SQLSERVERAGENT, and SQLWriter services are Running.",
-        cmd: "net start | findstr /I \"SQL\"",
-        expected: "All required SQL Server services in Running state"
-      },
-      {
-        label: "<HOST> — Verify Database Port 1433 & RDP 3389",
-        detail: "Verify TCP connectivity from a management host to <IP> on SQL port 1433 and RDP port 3389.",
-        cmd: "telnet 192.0.2.25 1433\ntelnet 192.0.2.25 3389",
-        expected: "TCP ports 1433 and 3389 accept connections"
-      },
-      {
-        label: "Verify Failover / Availability Group Sync (Optional)",
-        detail: "If this node participates in an AlwaysOn AG or cluster, confirm databases show Synchronized and no pending alerts.",
-        cmd: "",
-        expected: "All AG databases healthy / synchronized"
-      }
-    ]
-  },
-  {
-    code: "WIN-AD-HC",
-    title: "Active Directory / DNS / Infrastructure Health Check",
-    system: "AD DS / DNS / Core Infrastructure",
-    sourceDoc: "Built-in Windows Starter SOP",
-    sourceVersion: "v1.0",
-    hosts: [],
-    keywords: ["win-ad-hc", "ad", "dns", "wsus", "infra", "domain"],
-    summary: "Verify AD replication, DNS health, and core infrastructure services on <HOST> (<IP>).",
-    steps: [
-      {
-        label: "<HOST> (<IP>) — Run Domain Controller Diagnostics",
-        detail: "Execute dcdiag and confirm DNS, netlogon, and replication checks pass.",
-        cmd: "dcdiag /v",
-        expected: "Passed all critical domain controller tests"
-      },
-      {
-        label: "Verify AD Replication Summary",
-        detail: "Check inbound/outbound replication status across all domain controllers.",
-        cmd: "repadmin /replsummary",
-        expected: "0 failures reported in replication summary"
-      }
-    ]
-  },
-  {
-    code: "WIN-APP-HC",
-    title: "Windows Application & Port Connectivity Check",
-    system: "Generic Windows Application Server",
-    sourceDoc: "Built-in Windows Starter SOP",
-    sourceVersion: "v1.0",
-    hosts: [],
-    keywords: ["win-app-hc", "app", "api", "service", "health"],
-    summary: "Baseline post-patch check for Windows application servers (<HOST> / <IP>). Customize or override via SOP Editor.",
-    steps: [
-      {
-        label: "<HOST> (<IP>) — Verify Application Services & Event Logs",
-        detail: "Check required application services are Running and inspect System/Application Event Viewer for unexpected errors post-reboot.",
-        cmd: "net start",
-        expected: "Required services running; no critical errors"
-      },
-      {
-        label: "<HOST> (<IP>) — Verify Service Port Connectivity",
-        detail: "Test primary listening port from jump host or peer server.",
-        cmd: "telnet 192.0.2.10 443",
-        expected: "TCP connection succeeds"
-      }
-    ]
-  }
-];
+/* Windows Built-In SOP Catalog intentionally empty (v5.60) — manage/import private SOPs via Firebase customSops */
+const HEALTH_CHECK_SOP_CATALOG = [];
 
 /* Separate Built-In Unix Health Check SOP Catalog (v5.54 — Zero-Leak Generic Steps) */
 const UNIX_HEALTH_CHECK_SOP_CATALOG = [
@@ -14395,7 +14339,7 @@ function exportFullWorkspaceJson() {
   const payload = {
     schema: 'tlic-patching-workspace-backup-v1',
     platform: activePlatform,
-    appVersion: 'v5.59',
+    appVersion: 'v5.60',
     exportedAt: new Date().toISOString(),
     activeCycle: appState.activeCycle,
     cycles: appState.cycles,
@@ -14851,20 +14795,54 @@ function renderHcDrawerContent(srv, tabsList) {
   const bodyEl = document.getElementById('hcDrawerBody');
   const footerEl = document.getElementById('hcDrawerFooter');
 
+  const deletedBuiltInCnt = getDeletedBuiltInSopCount();
   if (!tabsList || tabsList.length === 0) {
     document.getElementById('hcDrawerSub').textContent = srv
       ? `Post-Patch Health Check · ${srv.hostname} (${srv.ip || 'No IP'})`
       : 'Master Post-Patch Health Check SOP Library';
-    document.getElementById('hcDrawerTitle').textContent = 'No Matching SOP';
     tabsEl.innerHTML = '';
-    bodyEl.innerHTML = `<div style="padding:22px;text-align:center;color:var(--text-muted);font-size:0.8rem;">No health check SOP matches "<strong>${escapeHtml(_hcDrawerSearch)}</strong>".<br/><button type="button" class="btn btn-toggle" style="margin-top:10px;" onclick="document.getElementById('hcDrawerSearchInput').value='';onHcDrawerSearchInput();">Clear Filter</button></div>`;
-    footerEl.innerHTML = `
-      <span style="font-size:0.73rem;color:var(--text-muted);">0 of ${allSops.length} SOPs shown</span>
-      <div style="display:flex;gap:6px;">
-        <button type="button" class="btn btn-add" onclick="openSopEditorModal('')">+ New SOP</button>
-        <button type="button" class="btn btn-secondary" onclick="closeHcDrawer()">Close</button>
-      </div>
-    `;
+    if (allSops.length === 0) {
+      const hasGlobalFolder = !!(ensureSopSettings().docBaseUrl);
+      const restoreBtnHtml = deletedBuiltInCnt > 0
+        ? `<button type="button" class="btn btn-toggle" onclick="restoreDeletedBuiltInSops()">↩ Restore Built-In SOPs (${deletedBuiltInCnt})</button>`
+        : '';
+      document.getElementById('hcDrawerTitle').textContent = 'No Health Check SOPs Yet';
+      bodyEl.innerHTML = `
+        <div style="padding:28px 20px;text-align:center;color:var(--text-muted);font-size:0.82rem;line-height:1.55;">
+          <div style="font-size:1.7rem;margin-bottom:6px;">🩺</div>
+          <div style="font-weight:700;color:var(--text-main);margin-bottom:4px;">No Health Check SOPs configured for ${escapeHtml(getPlatformProfile().shortName)} yet.</div>
+          <div>Import your private SOP backup JSON or create a new procedure — changes sync automatically to Firebase when connected.</div>
+          <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px;">
+            <button type="button" class="btn btn-primary" onclick="document.getElementById('sopJsonImportInput').click()">📂 Import SOPs (.json)</button>
+            <button type="button" class="btn btn-add" onclick="openSopEditorModal('')">+ New SOP</button>
+            ${restoreBtnHtml}
+          </div>
+        </div>
+      `;
+      footerEl.innerHTML = `
+        <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+          <span style="font-size:0.72rem;color:var(--text-muted);">0 SOPs</span>
+          <button type="button" class="btn btn-toggle ${hasGlobalFolder ? 'active' : ''}" style="height:26px;padding:0 7px;font-size:0.7rem;" onclick="toggleSopFolderBar()" title="Configure Global SharePoint / OneDrive SOP Folder URL">📁 Folder</button>
+          <button type="button" class="btn btn-toggle" style="height:26px;padding:0 7px;font-size:0.7rem;" onclick="exportSopsJson()" title="Export all custom SOPs & links as JSON backup">⬇ JSON</button>
+          <button type="button" class="btn btn-toggle" style="height:26px;padding:0 7px;font-size:0.7rem;" onclick="document.getElementById('sopJsonImportInput').click()" title="Import SOPs from a JSON backup file">📂 JSON</button>
+          ${deletedBuiltInCnt > 0 ? `<button type="button" class="btn btn-toggle" style="height:26px;padding:0 7px;font-size:0.7rem;" onclick="restoreDeletedBuiltInSops()" title="Restore hidden built-in SOP templates">↩ Restore (${deletedBuiltInCnt})</button>` : ''}
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn btn-add" onclick="openSopEditorModal('')">+ New SOP</button>
+          <button type="button" class="btn btn-secondary" onclick="closeHcDrawer()">Close</button>
+        </div>
+      `;
+    } else {
+      document.getElementById('hcDrawerTitle').textContent = 'No Matching SOP';
+      bodyEl.innerHTML = `<div style="padding:22px;text-align:center;color:var(--text-muted);font-size:0.8rem;">No health check SOP matches "<strong>${escapeHtml(_hcDrawerSearch)}</strong>".<br/><button type="button" class="btn btn-toggle" style="margin-top:10px;" onclick="document.getElementById('hcDrawerSearchInput').value='';onHcDrawerSearchInput();">Clear Filter</button></div>`;
+      footerEl.innerHTML = `
+        <span style="font-size:0.73rem;color:var(--text-muted);">0 of ${allSops.length} SOPs shown</span>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn btn-add" onclick="openSopEditorModal('')">+ New SOP</button>
+          <button type="button" class="btn btn-secondary" onclick="closeHcDrawer()">Close</button>
+        </div>
+      `;
+    }
     return;
   }
 
@@ -14950,13 +14928,16 @@ function renderHcDrawerContent(srv, tabsList) {
     const hostBadgeHtml = isHostMatch ? '<span class="hc-host-match-badge">🎯 This Server</span>' : '';
     return `
       <div class="hc-step-card ${isChecked ? 'checked' : ''} ${isHostMatch ? 'host-relevant' : ''}">
-        <label class="hc-step-top">
-          <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleHcStepCheck('${chkKey}', this.checked)" />
-          <div style="flex:1;min-width:0;">
-            <div style="font-weight:700;font-size:0.79rem;color:var(--text-main);">Step ${idx + 1}: ${escapeHtml(st.label)}${hostBadgeHtml}</div>
-            <div style="font-size:0.74rem;color:var(--text-muted);margin-top:2px;white-space:pre-line;">${escapeHtml(st.detail)}</div>
-          </div>
-        </label>
+        <div class="hc-step-header-row">
+          <label class="hc-step-top" style="flex:1;min-width:0;">
+            <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleHcStepCheck('${escapeJsAttr(chkKey)}', this.checked)" />
+            <div style="flex:1;min-width:0;">
+              <div style="font-weight:700;font-size:0.79rem;color:var(--text-main);">Step ${idx + 1}: ${escapeHtml(st.label)}${hostBadgeHtml}</div>
+              <div style="font-size:0.74rem;color:var(--text-muted);margin-top:2px;white-space:pre-line;">${escapeHtml(st.detail)}</div>
+            </div>
+          </label>
+          <button type="button" class="hc-step-del-btn" onclick="removeSingleSopStep('${escapeJsAttr(proc.code)}', ${idx})" title="Remove Step ${idx + 1} from ${escapeHtml(proc.code)}" aria-label="Remove Step ${idx + 1}">🗑️</button>
+        </div>
         ${cmdHtml}
         <div class="hc-expected-tag"><strong>Expected:</strong> ${escapeHtml(st.expected)}</div>
       </div>
@@ -15028,6 +15009,7 @@ function renderHcDrawerContent(srv, tabsList) {
       <span style="font-size:0.73rem;color:var(--text-muted);">Status: <strong>${escapeHtml(srv.status || 'Pending')}</strong></span>
       <div style="display:flex;gap:6px;flex-wrap:wrap;">
         <button type="button" class="btn btn-toggle" onclick="openSopEditorModal('${escapeJsAttr(proc.code)}')" title="Edit SOP, import .docx, or attach document">✏️ Edit / .docx</button>
+        <button type="button" class="btn btn-toggle hc-del-sop-btn" onclick="deleteSopProcedure('${escapeJsAttr(proc.code)}')" title="Delete / remove this SOP procedure from the workspace">🗑️ Delete</button>
         ${actionBtnHtml}
         <button type="button" class="btn btn-secondary" onclick="closeHcDrawer()">Close</button>
       </div>
@@ -15040,10 +15022,12 @@ function renderHcDrawerContent(srv, tabsList) {
         <button type="button" class="btn btn-toggle ${hasGlobalFolder ? 'active' : ''}" style="height:26px;padding:0 7px;font-size:0.7rem;" onclick="toggleSopFolderBar()" title="Configure Global SharePoint / OneDrive SOP Folder URL">📁 Folder</button>
         <button type="button" class="btn btn-toggle" style="height:26px;padding:0 7px;font-size:0.7rem;" onclick="exportSopsJson()" title="Export all custom SOPs & links as JSON backup">⬇ JSON</button>
         <button type="button" class="btn btn-toggle" style="height:26px;padding:0 7px;font-size:0.7rem;" onclick="document.getElementById('sopJsonImportInput').click()" title="Import SOPs from a JSON backup file">📂 JSON</button>
+        ${deletedBuiltInCnt > 0 ? `<button type="button" class="btn btn-toggle" style="height:26px;padding:0 7px;font-size:0.7rem;" onclick="restoreDeletedBuiltInSops()" title="Restore hidden built-in SOP templates">↩ Restore (${deletedBuiltInCnt})</button>` : ''}
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;">
         <button type="button" class="btn btn-add" onclick="openSopEditorModal('')">+ New SOP</button>
         <button type="button" class="btn btn-toggle" onclick="openSopEditorModal('${escapeJsAttr(proc.code)}')" title="Edit SOP, import updated .docx, or attach file">✏️ Edit / .docx</button>
+        <button type="button" class="btn btn-toggle hc-del-sop-btn" onclick="deleteSopProcedure('${escapeJsAttr(proc.code)}')" title="Delete / remove this SOP procedure from the workspace">🗑️ Delete</button>
         <button type="button" class="btn btn-secondary" onclick="closeHcDrawer()">Close</button>
       </div>
     `;
@@ -15844,7 +15828,7 @@ function exportSopsJson() {
   const payload = {
     format: 'tlic-patching-sops-v1',
     platform: activePlatform,
-    appVersion: 'v5.59',
+    appVersion: 'v5.60',
     exportedAt: new Date().toISOString(),
     sopSettings: {
       docBaseUrl: ensureSopSettings().docBaseUrl || ''
@@ -15978,11 +15962,17 @@ function openSopEditorModal(code) {
   renderSopEditorAttachBox(proc ? proc.code : '');
 
   const delBtn = document.getElementById('sopEditDeleteBtn');
-  if (proc && proc._isCustom) {
-    delBtn.style.display = 'inline-flex';
-    delBtn.textContent = proc._overridesBuiltIn ? '↩ Reset to Built-In' : '🗑️ Delete SOP';
-  } else {
-    delBtn.style.display = 'none';
+  const resetBtn = document.getElementById('sopEditResetBtn');
+  if (delBtn) {
+    if (proc) {
+      delBtn.style.display = 'inline-flex';
+      delBtn.textContent = '🗑️ Delete SOP';
+    } else {
+      delBtn.style.display = 'none';
+    }
+  }
+  if (resetBtn) {
+    resetBtn.style.display = (proc && proc._overridesBuiltIn) ? 'inline-flex' : 'none';
   }
 
   const container = document.getElementById('sopEditStepsContainer');
@@ -16052,7 +16042,7 @@ function addSopEditorStepRow(st = {}) {
       <input type="text" class="se-label" placeholder="Step Title *" value="${escapeHtml(st.label || '')}" style="flex:1;padding:5px 7px;font-size:0.78rem;border:1px solid var(--border);border-radius:4px;" />
       <button type="button" class="sop-step-order-btn" onclick="moveSopEditorStep(this, -1)" title="Move step up">↑</button>
       <button type="button" class="sop-step-order-btn" onclick="moveSopEditorStep(this, 1)" title="Move step down">↓</button>
-      <button type="button" class="del-btn" onclick="this.closest('.sop-edit-step-box').remove();renumberSopEditorSteps();" title="Remove step">✕</button>
+      <button type="button" class="del-btn" style="color:#DC2626;" onclick="this.closest('.sop-edit-step-box').remove();renumberSopEditorSteps();" title="Remove this step">🗑️</button>
     </div>
     <textarea class="se-detail" rows="2" placeholder="Step instructions / details..." style="padding:5px 7px;font-size:0.76rem;border:1px solid var(--border);border-radius:4px;font-family:inherit;resize:vertical;">${escapeHtml(st.detail || '')}</textarea>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
@@ -16168,33 +16158,135 @@ function resetSopOverrideToBuiltIn(code) {
   );
 }
 
-function deleteCustomSop() {
-  if (!_editingSopOrigCode || !appState.customSops) return;
+function getDeletedBuiltInSopCount() {
+  const customMap = (appState && appState.customSops && typeof appState.customSops === 'object') ? appState.customSops : {};
+  return getBuiltInSopCatalog().filter(b => customMap[b.code] === '__DELETED__').length;
+}
+
+function resetCurrentEditingSop() {
+  if (!_editingSopOrigCode) return;
   const code = _editingSopOrigCode;
+  resetSopOverrideToBuiltIn(code);
+  closeSopEditorModal();
+}
+
+function deleteSopProcedure(code, fromEditor = false) {
+  if (!code) return;
   const isBuiltIn = getBuiltInSopCatalog().some(p => p.code === code);
   showCustomConfirm(
-    isBuiltIn ? `Reset [${code}] to Built-In?` : `Delete Custom SOP [${code}]?`,
+    `Delete SOP [${code}]?`,
     isBuiltIn
-      ? `This removes your custom override for ${code} and restores the latest built-in SOP procedure.`
-      : `This permanently deletes the custom SOP [${code}] from your workspace.`,
-    isBuiltIn ? '↩ Reset to Built-In' : '🗑️ Delete SOP',
+      ? `Remove built-in SOP [${code}] from your workspace? You can restore hidden built-in templates anytime via "↩ Restore" in the SOP drawer.`
+      : `Permanently delete custom SOP [${code}] from your workspace? This syncs to Firebase if connected.`,
+    '🗑️ Delete SOP',
     '#EF4444',
     () => {
-      delete appState.customSops[code];
+      if (!appState.customSops || typeof appState.customSops !== 'object') appState.customSops = {};
+      if (isBuiltIn) {
+        appState.customSops[code] = '__DELETED__';
+      } else {
+        delete appState.customSops[code];
+      }
+      if (getSopAttachmentMeta(code) && typeof deletePersistedSopDocAttachment === 'function') {
+        deletePersistedSopDocAttachment(code).catch(() => {});
+      }
       invalidateSopCache();
       saveState();
-      addAuditEntry(`Reset / removed custom SOP [${code}]`);
-      closeSopEditorModal();
+      addAuditEntry(`Deleted Health Check SOP [${code}]`);
+      if (fromEditor) closeSopEditorModal();
       renderTable();
       if (document.getElementById('hcDrawer').classList.contains('open')) {
         const srv = _activeHcServerId ? appState.servers.find(s => s.id === _activeHcServerId) : null;
         const tabsList = getActiveHcTabsList(srv);
-        if (!tabsList.some(p => p.code === code)) {
+        if (!tabsList.some(p => p.code === _activeHcCode)) {
           _activeHcCode = tabsList[0] ? tabsList[0].code : '';
         }
         renderHcDrawerContent(srv, tabsList);
       }
-      showToast(isBuiltIn ? `↩ Reset [${code}] to built-in SOP` : `🗑️ Deleted custom SOP [${code}]`);
+      showToast(`🗑️ Deleted SOP [${code}]`);
+    }
+  );
+}
+
+function deleteCustomSop() {
+  if (!_editingSopOrigCode) return;
+  deleteSopProcedure(_editingSopOrigCode, true);
+}
+
+function restoreDeletedBuiltInSops() {
+  if (!appState.customSops || typeof appState.customSops !== 'object') return;
+  let restored = 0;
+  getBuiltInSopCatalog().forEach(b => {
+    if (appState.customSops[b.code] === '__DELETED__') {
+      delete appState.customSops[b.code];
+      restored++;
+    }
+  });
+  if (restored === 0) return;
+  invalidateSopCache();
+  saveState();
+  addAuditEntry(`Restored ${restored} built-in Health Check SOP(s)`);
+  renderTable();
+  if (document.getElementById('hcDrawer').classList.contains('open')) {
+    const srv = _activeHcServerId ? appState.servers.find(s => s.id === _activeHcServerId) : null;
+    const tabsList = getActiveHcTabsList(srv);
+    if (!tabsList.some(p => p.code === _activeHcCode)) {
+      _activeHcCode = tabsList[0] ? tabsList[0].code : '';
+    }
+    renderHcDrawerContent(srv, tabsList);
+  }
+  showToast(`↩ Restored ${restored} built-in SOP${restored === 1 ? '' : 's'}`);
+}
+
+function removeSingleSopStep(code, stepIdx) {
+  const proc = getAllSopProcedures().find(p => p.code === code);
+  if (!proc || !Array.isArray(proc.steps) || stepIdx < 0 || stepIdx >= proc.steps.length) return;
+  if (proc.steps.length <= 1) {
+    showToast('⚠️ A procedure needs at least 1 step — click 🗑️ Delete to remove the entire SOP');
+    return;
+  }
+  const targetStep = proc.steps[stepIdx];
+  const stepLabel = String(targetStep.label || `Step ${stepIdx + 1}`).trim();
+  showCustomConfirm(
+    `Remove Step ${stepIdx + 1} from [${code}]?`,
+    `Remove "${stepLabel}" from [${code}]? This saves as a workspace update and syncs to Firebase if connected.`,
+    '🗑️ Remove Step',
+    '#EF4444',
+    () => {
+      const nextSteps = proc.steps.filter((_, i) => i !== stepIdx).map(st => ({
+        label: st.label || 'Verification Step',
+        detail: st.detail || '',
+        cmd: st.cmd || '',
+        expected: st.expected || ''
+      }));
+      if (!appState.customSops || typeof appState.customSops !== 'object') appState.customSops = {};
+      appState.customSops[code] = {
+        code: proc.code,
+        title: proc.title,
+        system: proc.system,
+        sourceDoc: proc.sourceDoc || '',
+        sourceVersion: proc.sourceVersion || '',
+        sourceUrl: proc.sourceUrl || '',
+        updatedAt: new Date().toISOString().slice(0, 10),
+        hosts: Array.isArray(proc.hosts) ? [...proc.hosts] : [],
+        keywords: Array.isArray(proc.keywords) ? [...proc.keywords] : [],
+        summary: proc.summary || '',
+        steps: nextSteps
+      };
+      // Reset step check indices for this SOP so remaining checkboxes don't drift
+      const suffix = `_${code}_`;
+      Object.keys(_hcStepChecks || {}).forEach(k => {
+        if (k.includes(suffix)) delete _hcStepChecks[k];
+      });
+      invalidateSopCache();
+      saveState();
+      addAuditEntry(`Removed Step ${stepIdx + 1} ("${stepLabel}") from SOP [${code}]`);
+      renderTable();
+      if (document.getElementById('hcDrawer').classList.contains('open')) {
+        const srv = _activeHcServerId ? appState.servers.find(s => s.id === _activeHcServerId) : null;
+        renderHcDrawerContent(srv, getActiveHcTabsList(srv));
+      }
+      showToast(`🗑️ Removed Step ${stepIdx + 1} from [${code}]`);
     }
   );
 }
