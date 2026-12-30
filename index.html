@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdn.sheetjs.com 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https:; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self';" />
-<title>Windows Server Patching Schedule Manager (v5.58)</title>
+<title>Windows Server Patching Schedule Manager (v5.59)</title>
 <link id="dynamicFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2088%2088%22%3E%3Cpath%20fill%3D%22%2300ADEF%22%20d%3D%22M0%2012.402l35.687-4.86.016%2034.423-35.67.203L0%2012.402zm35.67%2033.529l.028%2034.453L.028%2075.48.026%2045.7l35.644.231zm4.326-39.025L87.314%200v41.527l-47.318.376V6.906zm47.329%2039.349l-.011%2041.34-47.318-6.678-.066-34.739%2047.395.077z%22%2F%3E%3C%2Fsvg%3E" />
 <style>
   :root {
@@ -4518,6 +4518,212 @@
     font-weight: 700;
   }
   body.dark-mode .backup-age-hint.stale { color: #FBBF24; }
+
+  /* v5.59 Unix Intuitive Scope Picker & Quick Request CTA */
+  .unix-scope-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 7px;
+  }
+  .unix-scope-lbl {
+    width: 96px;
+    flex-shrink: 0;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    padding-top: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.2px;
+    white-space: nowrap;
+  }
+  .unix-scope-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    flex: 1;
+    align-items: center;
+  }
+  .unix-scope-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 24px;
+    padding: 0 9px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-main);
+    font-size: 0.72rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+  }
+  .unix-scope-chip:hover { border-color: var(--accent); background: #EFF6FF; }
+  .unix-scope-chip .dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+  .unix-scope-chip .cnt {
+    font-size: 0.65rem;
+    font-weight: 700;
+    background: rgba(15, 23, 42, 0.08);
+    color: inherit;
+    padding: 0 5px;
+    border-radius: 999px;
+    line-height: 1.45;
+  }
+  .unix-scope-chip.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #FFFFFF;
+  }
+  .unix-scope-chip.active .cnt { background: rgba(255, 255, 255, 0.22); color: #FFFFFF; }
+  body.has-custom-theme .unix-scope-chip.active {
+    background: var(--ct-btn-bg);
+    border-color: var(--ct-btn-bg);
+    color: var(--ct-btn-fg);
+  }
+  body.dark-mode .unix-scope-chip {
+    background: #1E2736;
+    border-color: #3B4A62;
+    color: #CBD5E1;
+  }
+  body.dark-mode .unix-scope-chip:hover { background: #283548; border-color: var(--accent); color: #F8FAFC; }
+  body.dark-mode .unix-scope-chip .cnt { background: rgba(255, 255, 255, 0.12); }
+  body.dark-mode .unix-scope-chip.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #0F172A;
+  }
+  body.dark-mode .unix-scope-chip.active .cnt { background: rgba(15, 23, 42, 0.18); color: #0F172A; }
+  .unix-scope-app-sel {
+    height: 26px;
+    padding: 0 8px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--input-bg);
+    color: var(--text-main);
+    font-size: 0.74rem;
+    min-width: 170px;
+    max-width: 260px;
+  }
+  .unix-scope-chk {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--text-main);
+    cursor: pointer;
+    margin-left: 4px;
+  }
+  .unix-scope-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    background: #ECFDF5;
+    border: 1px solid #A7F3D0;
+    color: #065F46;
+    font-size: 0.74rem;
+    font-weight: 700;
+  }
+  .unix-scope-summary.is-zero {
+    background: #FFFBEB;
+    border-color: #FCD34D;
+    color: #92400E;
+  }
+  body.dark-mode .unix-scope-summary {
+    background: rgba(16, 185, 129, 0.14);
+    border-color: rgba(52, 211, 153, 0.4);
+    color: #A7F3D0;
+  }
+  body.dark-mode .unix-scope-summary.is-zero {
+    background: rgba(245, 158, 11, 0.15);
+    border-color: rgba(251, 191, 36, 0.45);
+    color: #FDE68A;
+  }
+  .unix-scope-preview {
+    margin-top: 6px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--border-light);
+    background: var(--surface);
+    max-height: 112px;
+    overflow-y: auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  body.dark-mode .unix-scope-preview { background: #1A212E; border-color: #3B4A62; }
+  .unix-host-tag {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.67rem;
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: #EEF2F7;
+    color: #1E293B;
+  }
+  body.dark-mode .unix-host-tag { background: #263246; color: #E2E8F0; }
+  .unix-quick-req-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 24px;
+    padding: 0 10px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    background: var(--primary);
+    color: #FFFFFF;
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.14);
+    transition: filter 0.12s ease, transform 0.12s ease;
+  }
+  .unix-quick-req-btn:hover { filter: brightness(1.08); transform: translateY(-0.5px); }
+  body.has-custom-theme .unix-quick-req-btn {
+    background: var(--ct-btn-bg);
+    color: var(--ct-btn-fg);
+  }
+  body.dark-mode .unix-quick-req-btn {
+    background: var(--accent);
+    color: #0F172A;
+  }
+  .ro-weekend-warn {
+    margin-top: 8px;
+    padding: 6px 9px;
+    border-radius: 6px;
+    font-size: 0.73rem;
+    font-weight: 600;
+    background: #EFF6FF;
+    border: 1px solid #BFDBFE;
+    color: #1E40AF;
+  }
+  .ro-weekend-warn.has-conflict {
+    background: #FFFBEB;
+    border-color: #FCD34D;
+    color: #92400E;
+  }
+  body.dark-mode .ro-weekend-warn {
+    background: rgba(56, 189, 248, 0.12);
+    border-color: rgba(56, 189, 248, 0.35);
+    color: #BAE6FD;
+  }
+  body.dark-mode .ro-weekend-warn.has-conflict {
+    background: rgba(245, 158, 11, 0.15);
+    border-color: rgba(251, 191, 36, 0.45);
+    color: #FDE68A;
+  }
+  @media (max-width: 720px) {
+    .unix-scope-row { flex-direction: column; gap: 3px; }
+    .unix-scope-lbl { width: auto; padding-top: 0; }
+  }
 </style>
 </head>
 <body class="expanded-rows">
@@ -4563,7 +4769,7 @@
   <div class="header-left-group">
     <div class="title-glass-card" id="appTitleCard" title="Windows Server Patching Schedule Manager — TLIC Patch Ops">
       <h1 id="appMainHeading"><svg class="plat-icon-svg plat-icon-banner win-logo-svg" viewBox="0 0 88 88" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path fill="#00ADEF" d="M0 12.402l35.687-4.86.016 34.423-35.67.203L0 12.402zm35.67 33.529l.028 34.453L.028 75.48.026 45.7l35.644.231zm4.326-39.025L87.314 0v41.527l-47.318.376V6.906zm47.329 39.349l-.011 41.34-47.318-6.678-.066-34.739 47.395.077z"/></svg><span>Windows Server Patching Schedule Manager</span></h1>
-      <span class="ver-pill">v5.58</span>
+      <span class="ver-pill">v5.59</span>
     </div>
     <div class="platform-switch-group" role="tablist" aria-label="Switch patching platform">
       <button type="button" class="platform-switch-btn active" id="platBtnWindows" role="tab" aria-selected="true" onclick="switchPlatform('windows')" title="Windows Server Patching Schedule"><svg class="plat-icon-svg plat-icon-switch win-logo-svg" viewBox="0 0 88 88" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path fill="#00ADEF" d="M0 12.402l35.687-4.86.016 34.423-35.67.203L0 12.402zm35.67 33.529l.028 34.453L.028 75.48.026 45.7l35.644.231zm4.326-39.025L87.314 0v41.527l-47.318.376V6.906zm47.329 39.349l-.011 41.34-47.318-6.678-.066-34.739 47.395.077z"/></svg><span>Windows</span></button>
@@ -5133,7 +5339,41 @@
 
     <div id="rolloverOverwriteWarn" class="rollover-overwrite-warn"></div>
 
-    <!-- Step 1: Cycle & Schedule Settings -->
+    <!-- Unix-Only Visual Scope Picker (v5.59) -->
+    <div id="unixScopeCard" class="ro-step-card" style="display:none;">
+      <div class="ro-step-hdr">
+        <span>1. Select Target Servers</span>
+        <button type="button" class="rollover-nudge-btn" onclick="resetUnixRequestScope()" title="Reset all platform, version, environment, and app selections">↺ Reset Scope</button>
+      </div>
+      <div class="unix-scope-row" id="unixScopePlatformRow">
+        <span class="unix-scope-lbl">OS Platform</span>
+        <div class="unix-scope-chips" id="unixScopePlatformChips"></div>
+      </div>
+      <div class="unix-scope-row" id="unixScopeSheetRow" style="display:none;">
+        <span class="unix-scope-lbl">Exact Sheet</span>
+        <div class="unix-scope-chips" id="unixScopeSheetChips"></div>
+      </div>
+      <div class="unix-scope-row" id="unixScopeEnvRow">
+        <span class="unix-scope-lbl">Environment</span>
+        <div class="unix-scope-chips" id="unixScopeEnvChips"></div>
+      </div>
+      <div class="unix-scope-row" id="unixScopeExtraRow" style="margin-bottom:2px;">
+        <span class="unix-scope-lbl">Application</span>
+        <div class="unix-scope-chips">
+          <select id="unixScopeAppSelect" class="unix-scope-app-sel" onchange="onUnixScopeAppChange(this.value)">
+            <option value="">All Applications</option>
+          </select>
+          <label id="unixScopeCheckedWrap" class="unix-scope-chk" style="display:none;">
+            <input type="checkbox" id="unixScopeCheckedOnly" onchange="toggleUnixScopeChecked(this.checked)" />
+            <span>Checked rows only (<span id="unixScopeCheckedCnt">0</span>)</span>
+          </label>
+        </div>
+      </div>
+      <div id="unixScopeSummaryBar" class="unix-scope-summary"></div>
+      <div id="unixScopePreviewList" class="unix-scope-preview" style="display:none;"></div>
+    </div>
+
+    <!-- Step 1 (Windows) / Step 2 (Unix): Cycle & Schedule Settings -->
     <div class="ro-step-card">
       <div class="ro-step-hdr">
         <span id="rolloverStep1Hdr">1. Target Cycle &amp; Date Shift</span>
@@ -5142,28 +5382,29 @@
       <div class="ro-grid-2">
         <div class="form-group">
           <label id="rolloverTargetLabelTitle" for="rolloverTargetLabel">Target Quarter Name *</label>
-          <input type="text" id="rolloverTargetLabel" value="2027 Q1" placeholder="e.g. 2027 Q1" oninput="updateRolloverPreview()" />
+          <input type="text" id="rolloverTargetLabel" value="2027 Q1" placeholder="e.g. 2027 Q1" oninput="onRolloverTargetLabelInput()" />
         </div>
         <div class="form-group">
-          <label for="rolloverDateMode">Date Shift Strategy</label>
+          <label id="rolloverDateModeLabel" for="rolloverDateMode">Date Shift Strategy</label>
           <select id="rolloverDateMode" onchange="onRolloverModeChange()">
-            <option value="start_date">Pick Start Date of 1st Week (Auto-Shift All)</option>
-            <option value="shift13w">Auto-Shift +13 Weeks (+91 Days, keeps Sat/Sun)</option>
-            <option value="clear_tw">Clear Time Windows (Set to TBC)</option>
-            <option value="keep_tw">Keep Exact Same Time Windows</option>
-            <option value="empty_cycle">Start Empty (0 servers — add or import manually)</option>
+            <option value="start_date" id="rolloverOptStartDate">Pick Start Date of 1st Week (Auto-Shift All)</option>
+            <option value="shift13w" id="rolloverOptShift13w">Auto-Shift +13 Weeks (+91 Days, keeps Sat/Sun)</option>
+            <option value="clear_tw" id="rolloverOptClearTw">Clear Time Windows (Set to TBC)</option>
+            <option value="assign_weekend" id="rolloverOptAssignWeekend" style="display:none;">Assign Target Weekend Date (All Matched Servers)</option>
+            <option value="keep_tw" id="rolloverOptKeepTw">Keep Exact Same Time Windows</option>
+            <option value="empty_cycle" id="rolloverOptEmpty">Start Empty (0 servers — add or import manually)</option>
           </select>
         </div>
       </div>
 
       <div id="rolloverStartDateRow" class="ro-grid-2" style="margin-top:10px;">
         <div class="form-group">
-          <label for="rolloverFirstWeekDate">1st Week Start Date <span style="font-weight:500;font-size:0.69rem;color:var(--text-muted);">(Snaps to Weekend)</span></label>
+          <label id="rolloverFirstWeekDateLbl" for="rolloverFirstWeekDate">1st Week Start Date <span style="font-weight:500;font-size:0.69rem;color:var(--text-muted);">(Snaps to Weekend)</span></label>
           <div class="ro-date-wrap">
             <input type="date" id="rolloverFirstWeekDate" onchange="resetRolloverNudges();updateRolloverPreview()" />
           </div>
         </div>
-        <div class="form-group">
+        <div class="form-group" id="rolloverSpacingWrap">
           <label for="rolloverSpacingMode">Batch Spacing Mode</label>
           <select id="rolloverSpacingMode" onchange="resetRolloverNudges();updateRolloverPreview()">
             <option value="preserve_gaps">Preserve original week gaps</option>
@@ -5171,6 +5412,7 @@
           </select>
         </div>
       </div>
+      <div id="rolloverAssignWeekendNote" class="ro-weekend-warn" style="display:none;"></div>
 
       <!-- Freeze & HK Long Holiday Auto-Skip Bar -->
       <div id="rolloverFreezeBar" class="ro-freeze-bar">
@@ -5207,7 +5449,7 @@
     <!-- Step 3: Cloning Options -->
     <div id="rolloverStep3Card" class="ro-step-card" style="margin-bottom:4px;">
       <div class="ro-step-hdr">
-        <span>3. Cloning Options</span>
+        <span id="rolloverStep3Hdr">3. Cloning Options</span>
         <span id="rolloverStep3Note" style="font-size:0.68rem;font-weight:600;text-transform:none;color:var(--text-muted);">Only Reset Status is checked by default</span>
       </div>
       <div class="ro-opts-grid">
@@ -7722,7 +7964,7 @@ function applyPlatformChromeUI() {
   const prof = getPlatformProfile();
   const unix = isUnixPlatform();
   document.body.classList.toggle('platform-unix', unix);
-  document.title = `${prof.title} (v5.58)`;
+  document.title = `${prof.title} (v5.59)`;
   if (typeof applyCustomTheme === 'function') applyCustomTheme();
   const headingEl = document.getElementById('appMainHeading');
   if (headingEl) headingEl.innerHTML = `${getPlatformIconHtml(activePlatform, 'plat-icon-banner')}<span>${escapeHtml(prof.title)}</span>`;
@@ -9901,6 +10143,41 @@ function quickFilterApp(appName) {
   el.value = (el.value.trim().toLowerCase() === String(appName || '').toLowerCase()) ? '' : appName;
   renderTable();
 }
+function syncUnixQuickRequestCta(filteredCount, totalCount, hasDatedWeeks) {
+  document.querySelectorAll('.unix-quick-req-btn').forEach(el => el.remove());
+  if (!isUnixPlatform()) return;
+  const isFiltered = (filteredCount > 0 && filteredCount < totalCount) || selectedIds.size > 0;
+  const tbcTag = document.getElementById('unixUnschedTbcTag');
+  if (!isFiltered) {
+    if (tbcTag) tbcTag.style.display = '';
+    return;
+  }
+  const countNum = selectedIds.size > 0 && filteredCount === totalCount ? selectedIds.size : filteredCount;
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'unix-quick-req-btn';
+  btn.textContent = `🚀 New Request (${countNum})`;
+  btn.title = `Open New Unix Patch Request pre-selected with these ${countNum} server(s)`;
+  btn.onclick = () => openRolloverModal();
+
+  if (!hasDatedWeeks) {
+    const pillsEl = document.getElementById('weekPills');
+    if (pillsEl) {
+      if (tbcTag) {
+        tbcTag.style.display = 'none';
+        pillsEl.insertBefore(btn, tbcTag);
+      } else {
+        pillsEl.appendChild(btn);
+      }
+      return;
+    }
+  }
+  const afStrip = document.getElementById('activeFiltersStrip');
+  if (afStrip && afStrip.classList.contains('visible')) {
+    afStrip.appendChild(btn);
+  }
+}
+
 function quickFilterAllStrip() {
   const fw = document.getElementById('filterWeek');
   const fs = document.getElementById('filterSheet');
@@ -9998,6 +10275,271 @@ function parseIsoWeekKey(wk) {
   if (!m || wk === '9999-W99') return null;
   return { isoYear: parseInt(m[1], 10), isoWeek: parseInt(m[2], 10), isWeekday: m[3] === '1WD' };
 }
+let _unixReqScope = {
+  platforms: new Set(),
+  sheets: new Set(),
+  envs: new Set(),
+  app: '',
+  checkedOnly: false,
+  showPreview: false,
+  userEditedName: false
+};
+
+function filterUnixRequestScope(allServers, scope, checkedIdsSet) {
+  const src = Array.isArray(allServers) ? allServers : [];
+  const sc = scope || {};
+  const platSet = sc.platforms instanceof Set ? sc.platforms : new Set(sc.platforms || []);
+  const sheetSet = sc.sheets instanceof Set ? sc.sheets : new Set(sc.sheets || []);
+  const envSet = sc.envs instanceof Set ? sc.envs : new Set(sc.envs || []);
+  const appVal = String(sc.app || '').trim();
+  const useChecked = Boolean(sc.checkedOnly && checkedIdsSet && checkedIdsSet.size > 0);
+  return src.filter(s => {
+    if (!s || typeof s !== 'object') return false;
+    if (useChecked && !checkedIdsSet.has(s.id)) return false;
+    if (platSet.size > 0 && !platSet.has(getUnixOsPlatformGroup(s))) return false;
+    if (sheetSet.size > 0 && !sheetSet.has(String(s.osSheet || '').trim())) return false;
+    if (envSet.size > 0 && !envSet.has(detectEnvironment(s.hostname) || '__UNASSIGNED__')) return false;
+    if (appVal && String(s.app || '').trim() !== appVal) return false;
+    return true;
+  });
+}
+
+function buildUnixRequestAutoName(scope, nowDate) {
+  const dt = nowDate instanceof Date ? nowDate : new Date();
+  const ym = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`;
+  const sc = scope || {};
+  if (sc.checkedOnly) return `${ym} Selected Unix Patch`;
+  const platSet = sc.platforms instanceof Set ? sc.platforms : new Set(sc.platforms || []);
+  const sheetSet = sc.sheets instanceof Set ? sc.sheets : new Set(sc.sheets || []);
+  const envSet = sc.envs instanceof Set ? sc.envs : new Set(sc.envs || []);
+  const appVal = String(sc.app || '').trim();
+  const parts = [];
+  if (sheetSet.size > 0) {
+    const sortedSheets = [...sheetSet].sort((a, b) => a.localeCompare(b));
+    parts.push(sortedSheets.length <= 2 ? sortedSheets.join('+') : `${sortedSheets.length} OS`);
+  } else if (platSet.size > 0) {
+    const order = UNIX_OS_GROUPS.map(g => g.id);
+    const orderedPlats = order.filter(id => platSet.has(id));
+    parts.push(orderedPlats.length ? orderedPlats.join('+') : [...platSet].join('+'));
+  }
+  if (envSet.size > 0) {
+    const envOrder = ['UAT', 'DR', 'DEV', 'PRD', '__UNASSIGNED__'];
+    const orderedEnvs = envOrder.filter(e => envSet.has(e)).map(e => e === '__UNASSIGNED__' ? 'Other' : e);
+    if (orderedEnvs.length) parts.push(orderedEnvs.join('+'));
+  }
+  if (appVal) parts.push(appVal);
+  return parts.length ? `${ym} ${parts.join(' ')} Patch` : `${ym} Unix Patch Request`;
+}
+
+function onRolloverTargetLabelInput() {
+  if (isUnixPlatform()) _unixReqScope.userEditedName = true;
+  updateRolloverPreview();
+}
+
+function syncUnixAutoRequestNameIfNeeded() {
+  if (!isUnixPlatform() || _unixReqScope.userEditedName) return;
+  const inp = document.getElementById('rolloverTargetLabel');
+  if (inp) inp.value = buildUnixRequestAutoName(_unixReqScope);
+}
+
+function toggleUnixScopePlatform(pId) {
+  if (pId === '__ALL__') {
+    _unixReqScope.platforms.clear();
+    _unixReqScope.sheets.clear();
+  } else {
+    if (_unixReqScope.platforms.has(pId)) {
+      _unixReqScope.platforms.delete(pId);
+      // Drop any exact sheet selections belonging to the deselected platform
+      for (const sh of [..._unixReqScope.sheets]) {
+        if (getUnixOsPlatformGroup(sh) === pId) _unixReqScope.sheets.delete(sh);
+      }
+    } else {
+      _unixReqScope.platforms.add(pId);
+    }
+  }
+  syncUnixAutoRequestNameIfNeeded();
+  renderUnixScopePicker();
+  updateRolloverPreview();
+}
+
+function toggleUnixScopeSheet(sh) {
+  if (_unixReqScope.sheets.has(sh)) _unixReqScope.sheets.delete(sh);
+  else _unixReqScope.sheets.add(sh);
+  syncUnixAutoRequestNameIfNeeded();
+  renderUnixScopePicker();
+  updateRolloverPreview();
+}
+
+function toggleUnixScopeEnv(envId) {
+  if (envId === '__ALL__') _unixReqScope.envs.clear();
+  else if (_unixReqScope.envs.has(envId)) _unixReqScope.envs.delete(envId);
+  else _unixReqScope.envs.add(envId);
+  syncUnixAutoRequestNameIfNeeded();
+  renderUnixScopePicker();
+  updateRolloverPreview();
+}
+
+function onUnixScopeAppChange(val) {
+  _unixReqScope.app = String(val || '').trim();
+  syncUnixAutoRequestNameIfNeeded();
+  renderUnixScopePicker();
+  updateRolloverPreview();
+}
+
+function toggleUnixScopeChecked(checked) {
+  _unixReqScope.checkedOnly = !!checked;
+  syncUnixAutoRequestNameIfNeeded();
+  renderUnixScopePicker();
+  updateRolloverPreview();
+}
+
+function toggleUnixScopePreview() {
+  _unixReqScope.showPreview = !_unixReqScope.showPreview;
+  renderUnixScopePicker();
+}
+
+function resetUnixRequestScope() {
+  _unixReqScope.platforms.clear();
+  _unixReqScope.sheets.clear();
+  _unixReqScope.envs.clear();
+  _unixReqScope.app = '';
+  _unixReqScope.checkedOnly = false;
+  _unixReqScope.userEditedName = false;
+  syncUnixAutoRequestNameIfNeeded();
+  renderUnixScopePicker();
+  updateRolloverPreview();
+}
+
+function renderUnixScopePicker() {
+  if (!isUnixPlatform()) return;
+  const all = appState.servers || [];
+  const platBox = document.getElementById('unixScopePlatformChips');
+  const sheetRow = document.getElementById('unixScopeSheetRow');
+  const sheetBox = document.getElementById('unixScopeSheetChips');
+  const envBox = document.getElementById('unixScopeEnvChips');
+  const appSel = document.getElementById('unixScopeAppSelect');
+  const chkWrap = document.getElementById('unixScopeCheckedWrap');
+  const chkEl = document.getElementById('unixScopeCheckedOnly');
+  const chkCnt = document.getElementById('unixScopeCheckedCnt');
+  const sumBar = document.getElementById('unixScopeSummaryBar');
+  const prevBox = document.getElementById('unixScopePreviewList');
+  if (!platBox || !envBox || !sumBar) return;
+
+  // Platform counts across current source cycle
+  const pCnts = {};
+  const sheetsByPlat = {};
+  all.forEach(s => {
+    const gId = getUnixOsPlatformGroup(s);
+    pCnts[gId] = (pCnts[gId] || 0) + 1;
+    const sh = String(s.osSheet || '').trim();
+    if (sh) {
+      if (!sheetsByPlat[gId]) sheetsByPlat[gId] = {};
+      sheetsByPlat[gId][sh] = (sheetsByPlat[gId][sh] || 0) + 1;
+    }
+  });
+  const platAllActive = _unixReqScope.platforms.size === 0 && _unixReqScope.sheets.size === 0;
+  platBox.innerHTML =
+    `<button type="button" class="unix-scope-chip${platAllActive ? ' active' : ''}" onclick="toggleUnixScopePlatform('__ALL__')">All <span class="cnt">${all.length}</span></button>` +
+    UNIX_OS_GROUPS.filter(g => (pCnts[g.id] || 0) > 0).map(g => {
+      const act = _unixReqScope.platforms.has(g.id);
+      return `<button type="button" class="unix-scope-chip${act ? ' active' : ''}" onclick="toggleUnixScopePlatform('${escapeJsAttr(g.id)}')"><span class="dot" style="background:${g.color};"></span>${escapeHtml(g.label)} <span class="cnt">${pCnts[g.id]}</span></button>`;
+    }).join('');
+
+  // Show Exact Sheet chips when selected platform(s) span 2+ OS sheets
+  const candidateSheets = [];
+  if (_unixReqScope.platforms.size > 0) {
+    UNIX_OS_GROUPS.filter(g => _unixReqScope.platforms.has(g.id)).forEach(g => {
+      Object.entries(sheetsByPlat[g.id] || {}).sort((a, b) => a[0].localeCompare(b[0])).forEach(([sh, cnt]) => {
+        candidateSheets.push({ sh, cnt });
+      });
+    });
+  }
+  if (sheetRow && sheetBox) {
+    if (candidateSheets.length >= 2) {
+      sheetRow.style.display = 'flex';
+      sheetBox.innerHTML = candidateSheets.map(({ sh, cnt }) => {
+        const act = _unixReqScope.sheets.has(sh);
+        return `<button type="button" class="unix-scope-chip${act ? ' active' : ''}" onclick="toggleUnixScopeSheet('${escapeJsAttr(sh)}')">${escapeHtml(sh)} <span class="cnt">${cnt}</span></button>`;
+      }).join('');
+    } else {
+      sheetRow.style.display = 'none';
+      sheetBox.innerHTML = '';
+    }
+  }
+
+  // Environment counts (UAT -> DR -> DEV -> PRD -> Other)
+  const envDefs = [
+    { id: 'UAT', label: 'UAT', color: '#16A34A' },
+    { id: 'DR', label: 'DR', color: '#6366F1' },
+    { id: 'DEV', label: 'DEV', color: '#0284C7' },
+    { id: 'PRD', label: 'PRD', color: '#DC2626' },
+    { id: '__UNASSIGNED__', label: 'Other', color: '#64748B' }
+  ];
+  const eCnts = {};
+  const baseForEnv = (_unixReqScope.platforms.size > 0 || _unixReqScope.sheets.size > 0)
+    ? filterUnixRequestScope(all, { platforms: _unixReqScope.platforms, sheets: _unixReqScope.sheets }, null)
+    : all;
+  baseForEnv.forEach(s => {
+    const e = detectEnvironment(s.hostname) || '__UNASSIGNED__';
+    eCnts[e] = (eCnts[e] || 0) + 1;
+  });
+  envBox.innerHTML =
+    `<button type="button" class="unix-scope-chip${_unixReqScope.envs.size === 0 ? ' active' : ''}" onclick="toggleUnixScopeEnv('__ALL__')">All <span class="cnt">${baseForEnv.length}</span></button>` +
+    envDefs.filter(d => (eCnts[d.id] || 0) > 0 || _unixReqScope.envs.has(d.id)).map(d => {
+      const act = _unixReqScope.envs.has(d.id);
+      return `<button type="button" class="unix-scope-chip${act ? ' active' : ''}" onclick="toggleUnixScopeEnv('${escapeJsAttr(d.id)}')"><span class="dot" style="background:${d.color};"></span>${escapeHtml(d.label)} <span class="cnt">${eCnts[d.id] || 0}</span></button>`;
+    }).join('');
+
+  // Application dropdown
+  if (appSel) {
+    const appCnts = {};
+    all.forEach(s => {
+      const a = String(s.app || '').trim();
+      if (a) appCnts[a] = (appCnts[a] || 0) + 1;
+    });
+    const appOpts = Object.keys(appCnts).sort((a, b) => a.localeCompare(b));
+    appSel.innerHTML = '<option value="">All Applications</option>' +
+      appOpts.map(a => `<option value="${escapeHtml(a)}">${escapeHtml(a)} (${appCnts[a]})</option>`).join('');
+    appSel.value = appOpts.includes(_unixReqScope.app) ? _unixReqScope.app : '';
+  }
+
+  // Checked rows toggle
+  if (chkWrap && chkEl && chkCnt) {
+    if (selectedIds.size > 0) {
+      chkWrap.style.display = 'inline-flex';
+      chkCnt.textContent = String(selectedIds.size);
+      chkEl.checked = _unixReqScope.checkedOnly;
+    } else {
+      chkWrap.style.display = 'none';
+      chkEl.checked = false;
+      _unixReqScope.checkedOnly = false;
+    }
+  }
+
+  // Live summary & preview
+  const matched = getRolloverSourceList();
+  const verCnts = {};
+  matched.forEach(s => {
+    const k = String(s.osSheet || getUnixOsPlatformGroup(s)).trim();
+    verCnts[k] = (verCnts[k] || 0) + 1;
+  });
+  const breakStr = Object.entries(verCnts).sort((a, b) => a[0].localeCompare(b[0])).map(([k, c]) => `${k}: ${c}`).join(' · ');
+  sumBar.classList.toggle('is-zero', matched.length === 0);
+  sumBar.innerHTML = matched.length === 0
+    ? `<span>⚠️ Matched: 0 / ${all.length} servers — adjust filters above or click Reset Scope</span>`
+    : `<span>✅ Matched: ${matched.length} / ${all.length} servers${breakStr ? ` <span style="font-weight:500;opacity:0.9;">(${escapeHtml(breakStr)})</span>` : ''}</span>` +
+      `<button type="button" class="rollover-nudge-btn" onclick="toggleUnixScopePreview()">${_unixReqScope.showPreview ? '▲ Hide Hosts' : '👁️ Preview Hosts'}</button>`;
+  if (prevBox) {
+    if (_unixReqScope.showPreview && matched.length > 0) {
+      prevBox.style.display = 'flex';
+      prevBox.innerHTML = matched.map(s => `<span class="unix-host-tag" title="${escapeHtml(s.osSheet || '')} · ${escapeHtml(s.app || '')}">${escapeHtml(s.hostname)}</span>`).join('');
+    } else {
+      prevBox.style.display = 'none';
+      prevBox.innerHTML = '';
+    }
+  }
+}
+
 function getRolloverSourceList() {
   const all = appState.servers || [];
   const filteredOnlyEl = document.getElementById('rolloverFilteredOnly');
@@ -10006,9 +10548,11 @@ function getRolloverSourceList() {
   const visIds = new Set(window._lastFilteredIds || []);
   const hasFilter = visIds.size > 0 && visIds.size < all.length;
 
-  let list = (hasFilter && filteredOnlyEl && filteredOnlyEl.checked)
-    ? all.filter(s => visIds.has(s.id))
-    : all.slice();
+  let list = isUnixPlatform()
+    ? filterUnixRequestScope(all, _unixReqScope, selectedIds)
+    : ((hasFilter && filteredOnlyEl && filteredOnlyEl.checked)
+        ? all.filter(s => visIds.has(s.id))
+        : all.slice());
 
   if (exclSkipEl && exclSkipEl.checked) {
     list = list.filter(s => s.status !== 'Skipped');
@@ -10310,10 +10854,22 @@ function updateRolloverPreview() {
   const createBtn = document.getElementById('rolloverCreateBtn');
 
   const isDateShift = (mode === 'start_date' || mode === 'shift13w');
+  const isAssignWk = (mode === 'assign_weekend');
   const isEmptyMode = (mode === 'empty_cycle');
+  const unixScopeCard = document.getElementById('unixScopeCard');
+  if (unixScopeCard) unixScopeCard.style.display = (isUnixPlatform() && !isEmptyMode) ? 'block' : 'none';
   const step3Card = document.getElementById('rolloverStep3Card');
   if (step3Card) step3Card.style.display = isEmptyMode ? 'none' : 'block';
-  if (startRow) startRow.style.display = mode === 'start_date' ? 'grid' : 'none';
+  const spacingWrap = document.getElementById('rolloverSpacingWrap');
+  const firstDateLbl = document.getElementById('rolloverFirstWeekDateLbl');
+  const assignNoteEl = document.getElementById('rolloverAssignWeekendNote');
+  if (startRow) startRow.style.display = (mode === 'start_date' || isAssignWk) ? 'grid' : 'none';
+  if (spacingWrap) spacingWrap.style.display = isAssignWk ? 'none' : '';
+  if (firstDateLbl) {
+    firstDateLbl.innerHTML = isAssignWk
+      ? 'Target Weekend Date <span style="font-weight:500;font-size:0.69rem;color:var(--text-muted);">(Snaps to Sat–Sun)</span>'
+      : '1st Week Start Date <span style="font-weight:500;font-size:0.69rem;color:var(--text-muted);">(Snaps to Weekend)</span>';
+  }
   if (freezeBar) freezeBar.style.display = isDateShift ? 'flex' : 'none';
   if (!isDateShift) {
     const qf = document.getElementById('rolloverQuickFreezeBox');
@@ -10327,10 +10883,73 @@ function updateRolloverPreview() {
   if (sumEl) sumEl.textContent = `${activeFreezes} Freeze${activeFreezes === 1 ? '' : 's'} · ${hkLbl}`;
 
   const sourceList = getRolloverSourceList();
+  if (isUnixPlatform() && !isEmptyMode && document.getElementById('unixScopeSummaryBar')) {
+    const matchedCnt = sourceList.length;
+    const allCnt = (appState.servers || []).length;
+    const sumBar = document.getElementById('unixScopeSummaryBar');
+    const verCnts = {};
+    sourceList.forEach(s => {
+      const k = String(s.osSheet || getUnixOsPlatformGroup(s)).trim();
+      verCnts[k] = (verCnts[k] || 0) + 1;
+    });
+    const breakStr = Object.entries(verCnts).sort((a, b) => a[0].localeCompare(b[0])).map(([k, c]) => `${k}: ${c}`).join(' · ');
+    sumBar.classList.toggle('is-zero', matchedCnt === 0);
+    sumBar.innerHTML = matchedCnt === 0
+      ? `<span>⚠️ Matched: 0 / ${allCnt} servers — adjust filters above or click Reset Scope</span>`
+      : `<span>✅ Matched: ${matchedCnt} / ${allCnt} servers${breakStr ? ` <span style="font-weight:500;opacity:0.9;">(${escapeHtml(breakStr)})</span>` : ''}</span>` +
+        `<button type="button" class="rollover-nudge-btn" onclick="toggleUnixScopePreview()">${_unixReqScope.showPreview ? '▲ Hide Hosts' : '👁️ Preview Hosts'}</button>`;
+    const prevBox = document.getElementById('unixScopePreviewList');
+    if (prevBox) {
+      if (_unixReqScope.showPreview && matchedCnt > 0) {
+        prevBox.style.display = 'flex';
+        prevBox.innerHTML = sourceList.map(s => `<span class="unix-host-tag" title="${escapeHtml(s.osSheet || '')} · ${escapeHtml(s.app || '')}">${escapeHtml(s.hostname)}</span>`).join('');
+      } else {
+        prevBox.style.display = 'none';
+        prevBox.innerHTML = '';
+      }
+    }
+  }
   const { rows, targetFirstInfo, totalAutoSkippedBatches } = computeRolloverWeekPlan(sourceList);
 
+  let assignInfo = null;
+  if (isAssignWk) {
+    const dv = (document.getElementById('rolloverFirstWeekDate') || {}).value || '';
+    if (dv) {
+      const [yy, mm, dd] = dv.split('-').map(Number);
+      if (yy && mm && dd) assignInfo = getISOWeekInfo(new Date(yy, mm - 1, dd));
+    }
+  }
+  if (assignNoteEl) {
+    if (isAssignWk && assignInfo) {
+      const wkRange = formatWeekendRange(assignInfo.isoYear, assignInfo.isoWeek);
+      const { sat, sun } = getWeekendDatesFromISO(assignInfo.isoYear, assignInfo.isoWeek);
+      const bo = findBlackoutMatchesForRange(sat.getTime(), sun.getTime(), true, false);
+      if (bo.all.length > 0) {
+        const names = [...new Set(bo.all.map(x => `${x.type === 'freeze' ? '❄️' : 'PH'} ${x.name}`))].join(', ');
+        assignNoteEl.className = 'ro-weekend-warn has-conflict';
+        assignNoteEl.textContent = `⚠️ Selected weekend (${wkRange}) overlaps: ${names}`;
+        assignNoteEl.style.display = 'block';
+      } else if (bo.displayHolidays && bo.displayHolidays.length > 0) {
+        const hNames = [...new Set(bo.displayHolidays.map(h => h.name))].join(', ');
+        assignNoteEl.className = 'ro-weekend-warn';
+        assignNoteEl.textContent = `📅 Weekend set to ${wkRange} · Info: PH · ${hNames}`;
+        assignNoteEl.style.display = 'block';
+      } else {
+        assignNoteEl.className = 'ro-weekend-warn';
+        assignNoteEl.textContent = `✅ All ${sourceList.length} matched server(s) will be assigned to ${wkRange} (no Change Freeze conflict).`;
+        assignNoteEl.style.display = 'block';
+      }
+    } else {
+      assignNoteEl.style.display = 'none';
+    }
+  }
+
   if (badgeEl) {
-    if (mode === 'start_date' && targetFirstInfo) {
+    if (isAssignWk && assignInfo) {
+      const wkPad = String(assignInfo.isoWeek).padStart(2, '0');
+      badgeEl.textContent = `Target: W${wkPad} · ${formatWeekendRange(assignInfo.isoYear, assignInfo.isoWeek)}`;
+      badgeEl.style.display = 'inline-flex';
+    } else if (mode === 'start_date' && targetFirstInfo) {
       const wkPad = String(targetFirstInfo.isoWeek).padStart(2, '0');
       badgeEl.textContent = `1st Batch: W${wkPad} · ${formatWeekendRange(targetFirstInfo.isoYear, targetFirstInfo.isoWeek)}`;
       badgeEl.style.display = 'inline-flex';
@@ -10412,13 +11031,14 @@ function updateRolloverPreview() {
   if (warnEl) {
     if (existingCycle) {
       const exCnt = (existingCycle.servers || []).length;
-      warnEl.textContent = `⚠️ Cycle "${existingCycle.label}" already exists (${exCnt} servers) — rename Target Quarter Name or confirm overwrite on create.`;
+      warnEl.textContent = `⚠️ Cycle "${existingCycle.label}" already exists (${exCnt} servers) — rename ${isUnixPlatform() ? 'Request / Campaign Name' : 'Target Quarter Name'} or confirm overwrite on create.`;
       warnEl.style.display = 'block';
     } else {
       warnEl.style.display = 'none';
     }
   }
   if (createBtn) {
+    createBtn.disabled = (!isEmptyMode && sourceList.length === 0);
     if (isEmptyMode) {
       createBtn.textContent = existingCycle
         ? `⚠️ Overwrite "${targetLabel}" (0 servers)`
@@ -10449,26 +11069,73 @@ function openRolloverModal() {
   const targetInp = document.getElementById('rolloverTargetLabel');
   const kbCarryEl = document.getElementById('rolloverKbCarryLabel');
   const step3Note = document.getElementById('rolloverStep3Note');
+  const step3Hdr = document.getElementById('rolloverStep3Hdr');
+  const modeLbl = document.getElementById('rolloverDateModeLabel');
+  const optStart = document.getElementById('rolloverOptStartDate');
+  const optShift13 = document.getElementById('rolloverOptShift13w');
+  const optAssignWk = document.getElementById('rolloverOptAssignWeekend');
+  const datedWeeks = [...new Set(allServers.map(s => parseTimeWindowMeta(s.timeWin).weekKey))]
+    .filter(k => k !== '9999-W99')
+    .sort();
+  const hasDatedSrc = datedWeeks.length > 0;
+
   if (unix) {
-    if (titleEl) titleEl.textContent = '🚀 New Unix Patch Request / Clone Batch';
-    if (descEl) descEl.innerHTML = `Create an ad-hoc patch request from <strong><span id="rolloverSourceName">${escapeHtml(cur.label)}</span></strong> (<strong><span id="rolloverSourceCount">${allServers.length}</span> servers</strong>) or start an empty batch while keeping your master inventory archived.`;
-    if (step1Hdr) step1Hdr.textContent = '1. Request Name & Source Mode';
+    if (titleEl) titleEl.textContent = '🚀 New Unix Patch Request';
+    if (descEl) descEl.innerHTML = `Pick target OS, version, environment, or app directly from <strong><span id="rolloverSourceName">${escapeHtml(cur.label)}</span></strong> (<strong><span id="rolloverSourceCount">${allServers.length}</span> servers</strong>) — your master inventory stays untouched.`;
+    if (step1Hdr) step1Hdr.textContent = '2. Request Name & Schedule';
+    if (step3Hdr) step3Hdr.textContent = '3. Cloning Options';
     if (targetLblEl) targetLblEl.textContent = 'Request / Campaign Name *';
-    if (targetInp) targetInp.placeholder = 'e.g. CHG12345 RHEL8 CVE or 2027-01 AIX SP09';
+    if (targetInp) targetInp.placeholder = 'e.g. 2027-01 RHEL8 Patch or CHG12345';
+    if (modeLbl) modeLbl.textContent = 'Schedule Date';
     if (kbCarryEl) kbCarryEl.innerHTML = 'Carry over current <strong>OS Patch Baseline &amp; overrides</strong> (unchecked = start fresh)';
-    if (step3Note) step3Note.textContent = 'Filtered rows auto-selected when active';
-    const now = new Date();
-    const yr = now.getFullYear();
-    const mm = String(now.getMonth() + 1).padStart(2, '0');
-    if (targetInp) targetInp.value = `${yr}-${mm} Patch Request`;
+    if (step3Note) step3Note.textContent = 'Only Reset Status is checked by default';
+    if (optStart) optStart.style.display = hasDatedSrc ? '' : 'none';
+    if (optShift13) optShift13.style.display = hasDatedSrc ? '' : 'none';
+    if (optAssignWk) optAssignWk.style.display = '';
+
+    // Pre-fill scope picker automatically from active table filters or checked rows
+    _unixReqScope = {
+      platforms: new Set(),
+      sheets: new Set(),
+      envs: new Set(),
+      app: '',
+      checkedOnly: false,
+      showPreview: false,
+      userEditedName: false
+    };
+    const fShVal = (document.getElementById('filterSheet')?.value || '').trim();
+    const fEnVal = (document.getElementById('filterEnv')?.value || '').trim();
+    const qRaw = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+    if (fShVal) {
+      if (fShVal.startsWith('__GROUP__')) {
+        const gMatch = UNIX_OS_GROUPS.find(g => g.key === fShVal);
+        if (gMatch) _unixReqScope.platforms.add(gMatch.id);
+      } else {
+        _unixReqScope.platforms.add(getUnixOsPlatformGroup(fShVal));
+        _unixReqScope.sheets.add(fShVal);
+      }
+    }
+    if (fEnVal) _unixReqScope.envs.add(fEnVal);
+    if (qRaw) {
+      const exactApp = allServers.map(s => String(s.app || '').trim()).find(a => a && a.toLowerCase() === qRaw);
+      if (exactApp) _unixReqScope.app = exactApp;
+    }
+    const anyFilterPre = _unixReqScope.platforms.size > 0 || _unixReqScope.sheets.size > 0 || _unixReqScope.envs.size > 0 || !!_unixReqScope.app;
+    if (!anyFilterPre && selectedIds.size > 0) _unixReqScope.checkedOnly = true;
+    if (targetInp) targetInp.value = buildUnixRequestAutoName(_unixReqScope);
   } else {
     if (titleEl) titleEl.textContent = '🚀 Rollover / Clone Schedule to Next Quarter';
     if (descEl) descEl.innerHTML = `Clone from <strong><span id="rolloverSourceName">${escapeHtml(cur.label)}</span></strong> (<strong><span id="rolloverSourceCount">${allServers.length}</span> servers</strong>) into a new cycle while keeping the current quarter archived.`;
     if (step1Hdr) step1Hdr.textContent = '1. Target Cycle & Date Shift';
+    if (step3Hdr) step3Hdr.textContent = '3. Cloning Options';
     if (targetLblEl) targetLblEl.textContent = 'Target Quarter Name *';
     if (targetInp) targetInp.placeholder = 'e.g. 2027 Q1';
+    if (modeLbl) modeLbl.textContent = 'Date Shift Strategy';
     if (kbCarryEl) kbCarryEl.innerHTML = 'Carry over previous quarter\'s <strong>OS Patch KB Baseline &amp; overrides</strong> (unchecked = start fresh)';
     if (step3Note) step3Note.textContent = 'Only Reset Status is checked by default';
+    if (optStart) optStart.style.display = '';
+    if (optShift13) optShift13.style.display = '';
+    if (optAssignWk) optAssignWk.style.display = 'none';
     const m = cur.label.match(/(\d{4})\s*Q([1-4])/i);
     if (m) {
       let yr = parseInt(m[1], 10), q = parseInt(m[2], 10) + 1;
@@ -10477,19 +11144,18 @@ function openRolloverModal() {
     }
   }
 
-  // Default 1st Week Start Date to +13 weeks (Saturday) after current cycle's earliest dated batch
-  const datedWeeks = [...new Set(allServers.map(s => parseTimeWindowMeta(s.timeWin).weekKey))]
-    .filter(k => k !== '9999-W99')
-    .sort();
   let defaultFirstSat;
-  if (datedWeeks.length > 0) {
+  if (!unix && hasDatedSrc) {
     const p = parseIsoWeekKey(datedWeeks[0]);
     const srcSat = getWeekendDatesFromISO(p.isoYear, p.isoWeek).sat;
     defaultFirstSat = new Date(srcSat.getTime() + 13 * 7 * 86400000);
   } else {
     const now = new Date();
     const info = getISOWeekInfo(now);
-    defaultFirstSat = getWeekendDatesFromISO(info.isoYear, info.isoWeek).sat;
+    const thisSat = getWeekendDatesFromISO(info.isoYear, info.isoWeek).sat;
+    defaultFirstSat = (unix && thisSat.getTime() < now.getTime())
+      ? new Date(thisSat.getTime() + 7 * 86400000)
+      : thisSat;
   }
   document.getElementById('rolloverFirstWeekDate').value = formatUtcDateInput(defaultFirstSat);
   document.getElementById('rolloverDateMode').value = unix ? 'clear_tw' : 'start_date';
@@ -10511,9 +11177,9 @@ function openRolloverModal() {
   const filtCb = document.getElementById('rolloverFilteredOnly');
   const filtLbl = document.getElementById('rolloverFilteredOnlyLabel');
   if (filtWrap && filtCb && filtLbl) {
-    if (visCount > 0 && visCount < allServers.length) {
+    if (!unix && visCount > 0 && visCount < allServers.length) {
       filtWrap.style.display = 'flex';
-      filtCb.checked = unix;
+      filtCb.checked = false;
       filtLbl.innerHTML = `Clone only currently filtered rows (<strong>${visCount}</strong> of ${allServers.length} servers)`;
     } else {
       filtWrap.style.display = 'none';
@@ -10521,6 +11187,7 @@ function openRolloverModal() {
     }
   }
 
+  if (unix) renderUnixScopePicker();
   updateRolloverPreview();
   document.getElementById('rolloverModal').classList.add('open');
 }
@@ -10982,8 +11649,12 @@ function executeQuarterRollover() {
   if (!targetLabel) { showToast('⚠️ Please enter a Target Quarter Name'); return; }
   const targetKey = sanitizePathSegment(targetLabel.replace(/\s+/g, '_'));
   const dateMode = document.getElementById('rolloverDateMode').value;
-  if (dateMode === 'start_date' && !document.getElementById('rolloverFirstWeekDate').value) {
-    showToast('⚠️ Please pick a Start Date for the 1st Week');
+  if ((dateMode === 'start_date' || dateMode === 'assign_weekend') && !document.getElementById('rolloverFirstWeekDate').value) {
+    showToast(dateMode === 'assign_weekend' ? '⚠️ Please pick a Target Weekend Date' : '⚠️ Please pick a Start Date for the 1st Week');
+    return;
+  }
+  if (dateMode !== 'empty_cycle' && getRolloverSourceList().length === 0) {
+    showToast('⚠️ No servers matched the selected scope');
     return;
   }
 
@@ -11006,6 +11677,12 @@ function executeQuarterRollover() {
             const wDelta = (meta.weekKey in deltaByWeek) ? deltaByWeek[meta.weekKey] : 13;
             nextTw = shiftTimeWindowByWeeks(srv.timeWin, wDelta);
           }
+        } else if (dateMode === 'assign_weekend') {
+          const dv = document.getElementById('rolloverFirstWeekDate').value;
+          const [yy, mm, dd] = dv.split('-').map(Number);
+          const wkInfo = getISOWeekInfo(new Date(yy, mm - 1, dd));
+          const rangeStr = formatWeekendRange(wkInfo.isoYear, wkInfo.isoWeek);
+          nextTw = srv.maintWin ? `${rangeStr} - ${srv.maintWin}` : rangeStr;
         } else if (dateMode === 'clear_tw') {
           nextTw = isUnixPlatform() ? '' : ('TBC - ' + targetLabel);
         }
@@ -11043,6 +11720,12 @@ function executeQuarterRollover() {
     saveState();
     updateAuditUI();
     updateCycleSelectorUI();
+    if (isUnixPlatform()) {
+      ['searchInput', 'filterWeek', 'filterEnv', 'filterSheet', 'filterBy', 'filterStatus'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+    }
     closeRolloverModal();
     renderTable();
     showToast(`✨ Created ${targetLabel} with ${clonedServers.length} servers!`);
@@ -11747,6 +12430,7 @@ function renderTable() {
         pillsEl.appendChild(chip);
       });
       const tbcTag = document.createElement('span');
+      tbcTag.id = 'unixUnschedTbcTag';
       tbcTag.className = 'unsched-status-tag';
       tbcTag.textContent = `Unscheduled · ${enriched.length} TBC`;
       pillsEl.appendChild(tbcTag);
@@ -11935,6 +12619,7 @@ function renderTable() {
   });
 
   window._lastFilteredIds = filtered.map(x => x.id);
+  syncUnixQuickRequestCta(filtered.length, enriched.length, hasDatedWeeks);
   const visibleWeekKeys = [...new Set(filtered.map(x => x.weekKey))];
   window._lastVisibleWeekKeys = visibleWeekKeys;
   syncCollapseAllBtnUI(visibleWeekKeys);
@@ -13710,7 +14395,7 @@ function exportFullWorkspaceJson() {
   const payload = {
     schema: 'tlic-patching-workspace-backup-v1',
     platform: activePlatform,
-    appVersion: 'v5.58',
+    appVersion: 'v5.59',
     exportedAt: new Date().toISOString(),
     activeCycle: appState.activeCycle,
     cycles: appState.cycles,
@@ -15159,7 +15844,7 @@ function exportSopsJson() {
   const payload = {
     format: 'tlic-patching-sops-v1',
     platform: activePlatform,
-    appVersion: 'v5.58',
+    appVersion: 'v5.59',
     exportedAt: new Date().toISOString(),
     sopSettings: {
       docBaseUrl: ensureSopSettings().docBaseUrl || ''

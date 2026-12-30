@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Static checks & pure-function unit tests for index.html (v5.58)
+ * Static checks & pure-function unit tests for index.html (v5.59)
  * Zero dependencies — runs on Node.js 22+ locally and in GitHub Actions CI.
  */
 import assert from 'node:assert/strict';
@@ -37,11 +37,11 @@ test('static: valid JS syntax in inline script', () => {
   new vm.Script(mainScript, { filename: 'index.html' });
 });
 
-test('static: version markers consistent (v5.58)', () => {
-  assert.ok(html.includes('<title>Windows Server Patching Schedule Manager (v5.58)</title>'));
-  assert.ok(html.includes('<span class="ver-pill">v5.58</span>'));
-  assert.ok(html.includes("document.title = `${prof.title} (v5.58)`;"));
-  assert.ok(html.includes("appVersion: 'v5.58'"));
+test('static: version markers consistent (v5.59)', () => {
+  assert.ok(html.includes('<title>Windows Server Patching Schedule Manager (v5.59)</title>'));
+  assert.ok(html.includes('<span class="ver-pill">v5.59</span>'));
+  assert.ok(html.includes("document.title = `${prof.title} (v5.59)`;"));
+  assert.ok(html.includes("appVersion: 'v5.59'"));
 });
 
 test('static: CSP meta tag present', () => {
@@ -113,6 +113,8 @@ const monthsLine = mainScript.match(/const MONTHS\s*=\s*\{[\s\S]*?\};/);
 assert.ok(monthsLine, 'MONTHS map not found');
 const isoWeekBlock = sliceBetween('function getISOWeekInfo(', 'function getWeekendDatesFromISO(');
 const parseStartBlock = sliceBetween('function parseStartDateToken(', 'function detectDateDayOffset(');
+const detectEnvBlock = sliceBetween('function detectEnvironment(', 'function parseSequenceNumber(');
+const unixScopeBlock = sliceBetween('function filterUnixRequestScope(', 'function onRolloverTargetLabelInput(');
 
 const ctx = {
   console,
@@ -135,6 +137,8 @@ vm.runInContext([
   colWidthsBlock,
   isoWeekBlock,
   parseStartBlock,
+  detectEnvBlock,
+  unixScopeBlock,
   `this.__api = {
     escapeHtml, escapeJsAttr, isValidIpAddress,
     fbEncodeKey, fbDecodeKey, sanitizePayloadForFirebase, restorePayloadFromFirebase,
@@ -142,7 +146,8 @@ vm.runInContext([
     UNIX_OS_GROUPS, getUnixOsPlatformGroup, shortenAxisLabel,
     normalizeImportedStatus, parseStatusReasonFromRemarks,
     validateWorkspaceBackupPayload, DEFAULT_COL_WIDTHS,
-    getISOWeekInfo, parseStartDateToken
+    getISOWeekInfo, parseStartDateToken,
+    filterUnixRequestScope, buildUnixRequestAutoName
   };`
 ].join('\n'), ctx);
 
@@ -348,6 +353,33 @@ test('DEFAULT_COL_WIDTHS keeps Application=105 and Remarks=280 and migrates narr
   assert.equal(migCtx.saved[5], 105);
   assert.equal(migCtx.saved[10], 280);
   assert.equal(migCtx.wrote, true);
+});
+
+// ---------- v5.59 Unix Request Scope Picker & Auto-Naming ----------
+test('filterUnixRequestScope filters multi-select platforms, exact sheets, envs, apps, and checked rows', () => {
+  const rows = [
+    { id: 1, hostname: 'PRD-RHEL-01', osSheet: 'RHEL 8', os: 'Red Hat Enterprise Linux 8', app: 'Core API' },
+    { id: 2, hostname: 'UAT-RHEL-02', osSheet: 'RHEL 6', os: 'Red Hat Enterprise Linux 6', app: 'Web' },
+    { id: 3, hostname: 'DR-AIX-01', osSheet: 'AIX 7.2', os: 'AIX 7.2', app: 'ERP DB' },
+    { id: 4, hostname: 'UAT-VIO-01', osSheet: 'VIOS', os: 'IBM VIOS 3.1', app: 'VIOS' },
+    { id: 5, hostname: 'PRD-SOL-01', osSheet: 'Solaris 11', os: 'Oracle Solaris 11', app: 'Billing' }
+  ];
+  deepEqual(api.filterUnixRequestScope(rows, {}, null).map(r => r.id), [1, 2, 3, 4, 5]);
+  deepEqual(api.filterUnixRequestScope(rows, { platforms: new Set(['RHEL', 'VIOS']) }, null).map(r => r.id), [1, 2, 4]);
+  deepEqual(api.filterUnixRequestScope(rows, { platforms: new Set(['RHEL']), sheets: new Set(['RHEL 8']) }, null).map(r => r.id), [1]);
+  deepEqual(api.filterUnixRequestScope(rows, { envs: new Set(['UAT', 'DR']) }, null).map(r => r.id), [2, 3, 4]);
+  deepEqual(api.filterUnixRequestScope(rows, { app: 'ERP DB' }, null).map(r => r.id), [3]);
+  deepEqual(api.filterUnixRequestScope(rows, { checkedOnly: true }, new Set([2, 5])).map(r => r.id), [2, 5]);
+  deepEqual(api.filterUnixRequestScope(rows, { platforms: new Set(['AIX']), envs: new Set(['PRD']) }, null).map(r => r.id), []);
+});
+
+test('buildUnixRequestAutoName formats intuitive campaign names', () => {
+  const dt = new Date(2026, 11, 30); // 2026-12
+  assert.equal(api.buildUnixRequestAutoName({}, dt), '2026-12 Unix Patch Request');
+  assert.equal(api.buildUnixRequestAutoName({ checkedOnly: true }, dt), '2026-12 Selected Unix Patch');
+  assert.equal(api.buildUnixRequestAutoName({ platforms: new Set(['RHEL']), envs: new Set(['UAT']) }, dt), '2026-12 RHEL UAT Patch');
+  assert.equal(api.buildUnixRequestAutoName({ platforms: new Set(['VIOS', 'AIX']), envs: new Set(['DR', 'UAT']) }, dt), '2026-12 AIX+VIOS UAT+DR Patch');
+  assert.equal(api.buildUnixRequestAutoName({ platforms: new Set(['RHEL']), sheets: new Set(['RHEL 8']) }, dt), '2026-12 RHEL 8 Patch');
 });
 
 console.log(`ALL_TESTS_PASSED: ${passed} test suites verified.`);
