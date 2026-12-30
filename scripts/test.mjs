@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Static checks & pure-function unit tests for index.html (v5.60)
+ * Static checks & pure-function unit tests for index.html (v5.61)
  * Zero dependencies — runs on Node.js 22+ locally and in GitHub Actions CI.
  */
 import assert from 'node:assert/strict';
@@ -37,11 +37,11 @@ test('static: valid JS syntax in inline script', () => {
   new vm.Script(mainScript, { filename: 'index.html' });
 });
 
-test('static: version markers consistent (v5.60)', () => {
-  assert.ok(html.includes('<title>Windows Server Patching Schedule Manager (v5.60)</title>'));
-  assert.ok(html.includes('<span class="ver-pill">v5.60</span>'));
-  assert.ok(html.includes("document.title = `${prof.title} (v5.60)`;"));
-  assert.ok(html.includes("appVersion: 'v5.60'"));
+test('static: version markers consistent (v5.61)', () => {
+  assert.ok(html.includes('<title>Windows Server Patching Schedule Manager (v5.61)</title>'));
+  assert.ok(html.includes('<span class="ver-pill">v5.61</span>'));
+  assert.ok(html.includes("document.title = `${prof.title} (v5.61)`;"));
+  assert.ok(html.includes("appVersion: 'v5.61'"));
 });
 
 test('static: CSP meta tag present', () => {
@@ -413,6 +413,59 @@ test('static + logic: SOP delete, step remove, and restore built-ins work with _
   vm.createContext(sopCtx);
   vm.runInContext(getAllSrc + '\nthis.res = getAllSopProcedures();', sopCtx);
   deepEqual(sopCtx.res.map(p => p.code), ['UNIX-RHEL-HC', 'CUSTOM-01']);
+});
+
+// ---------- v5.61 Unix Master Source, Horizontal Version Chart & Lucide SVG Icons ----------
+test('v5.61: getDefaultUnixMasterCycleKey picks master, widest cycle, or __ALL_CYCLES__', () => {
+  const fnSrc = sliceBetween('function getDefaultUnixMasterCycleKey(', 'function getUnixRequestSourceServers(');
+  const srcCtx = { getUnixOsPlatformGroup: api.getUnixOsPlatformGroup };
+  vm.createContext(srcCtx);
+  vm.runInContext(fnSrc + '\nthis.pick = getDefaultUnixMasterCycleKey;', srcCtx);
+
+  const withMaster = {
+    Unix_Master_Inventory: {
+      label: 'Unix Master Inventory',
+      servers: [
+        { osSheet: 'RHEL 8' }, { osSheet: 'AIX 7.2' }, { osSheet: 'VIOS' }, { osSheet: 'Solaris 11' }
+      ]
+    },
+    '2026_DEC_RHEL': {
+      label: '2026-DEC Patch Request',
+      servers: [{ osSheet: 'RHEL 8' }, { osSheet: 'RHEL 7' }]
+    }
+  };
+  assert.equal(srcCtx.pick(withMaster, '2026_DEC_RHEL'), 'Unix_Master_Inventory');
+
+  const splitCycles = {
+    RHEL_Only: { label: 'RHEL Batch', servers: [{ osSheet: 'RHEL 8' }] },
+    AIX_Only: { label: 'AIX Batch', servers: [{ osSheet: 'AIX 7.2' }] }
+  };
+  assert.equal(srcCtx.pick(splitCycles, 'RHEL_Only'), '__ALL_CYCLES__');
+
+  const widestCycle = {
+    Wide: { label: 'All Unix Q1', servers: [{ osSheet: 'RHEL 8' }, { osSheet: 'AIX 7.2' }, { osSheet: 'Solaris 11' }] },
+    Small: { label: 'RHEL Only', servers: [{ osSheet: 'RHEL 8' }] }
+  };
+  assert.equal(srcCtx.pick(widestCycle, 'Small'), 'Wide');
+});
+
+test('v5.61: Unix OS chart defaults to version mode and renders horizontal h-bar-list', () => {
+  assert.ok(html.includes("let _unixOsChartMode = 'version';"));
+  assert.ok(html.includes('id="unixOsBtnVersion" onclick="setUnixOsChartMode(\'version\')">Version</button>'));
+  const unixRenderBlock = sliceBetween('// Unix 5-card layout: KPI | OS Version/Platform (horizontal)', "const engDefs = [");
+  assert.ok(unixRenderBlock.includes("osChartEl.className = 'h-bar-list';"));
+  assert.ok(!unixRenderBlock.includes("osChartEl.className = 'weekly-bars v-bar-chart';"));
+  assert.ok(html.includes('#osSheetCard .h-bar-list'));
+});
+
+test('v5.61: Lucide SVG sprite & uiIcon present, zero pictorial emojis in static HTML markup', () => {
+  assert.ok(html.includes('id="uiIconSprite"'));
+  assert.ok(html.includes('function uiIcon(name, size = 14'));
+  assert.ok(html.includes("const FREEZE_ICON_SVG = uiIcon('snowflake', 11, 'freeze-ico-svg');"));
+  const staticMarkup = html.slice(0, html.indexOf('<script>'));
+  const emojiRe = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{26FF}\u{2702}-\u{270F}\u{2728}\u{2744}\u{274C}\u{2795}\u{23ED}\u{23EE}\u{23F3}\u{2B06}\u{2B07}\u{1F1E6}-\u{1F1FF}]/gu;
+  const hits = staticMarkup.match(emojiRe) || [];
+  assert.equal(hits.length, 0, `Found static HTML emojis: ${hits.join(', ')}`);
 });
 
 console.log(`ALL_TESTS_PASSED: ${passed} test suites verified.`);
