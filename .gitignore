@@ -1,0 +1,9 @@
+# Local legacy backups (Git history & tags replace manual backups)
+backups/
+
+# OS & temporary files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+*.bak

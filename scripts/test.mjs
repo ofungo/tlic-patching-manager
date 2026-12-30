@@ -1,0 +1,353 @@
+#!/usr/bin/env node
+/**
+ * Static checks & pure-function unit tests for index.html (v5.58)
+ * Zero dependencies — runs on Node.js 22+ locally and in GitHub Actions CI.
+ */
+import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import vm from 'node:vm';
+
+const html = fs.readFileSync('index.html', 'utf8');
+let passed = 0;
+
+function test(name, fn) {
+  fn();
+  passed++;
+}
+
+function deepEqual(actual, expected, msg) {
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(actual)), JSON.parse(JSON.stringify(expected)), msg);
+}
+
+// ---------- Static & Security Contract Checks ----------
+const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].map(m => m[1]);
+const mainScript = scripts.reduce((a, b) => (b.length > a.length ? b : a), '');
+
+test('static: zero stray control characters', () => {
+  const bad = [...html].filter(ch => {
+    const c = ch.charCodeAt(0);
+    return c < 32 && ch !== '\n' && ch !== '\r' && ch !== '\t';
+  });
+  assert.equal(bad.length, 0);
+});
+
+test('static: valid JS syntax in inline script', () => {
+  assert.equal(scripts.length, 1);
+  new vm.Script(mainScript, { filename: 'index.html' });
+});
+
+test('static: version markers consistent (v5.58)', () => {
+  assert.ok(html.includes('<title>Windows Server Patching Schedule Manager (v5.58)</title>'));
+  assert.ok(html.includes('<span class="ver-pill">v5.58</span>'));
+  assert.ok(html.includes("document.title = `${prof.title} (v5.58)`;"));
+  assert.ok(html.includes("appVersion: 'v5.58'"));
+});
+
+test('static: CSP meta tag present', () => {
+  assert.ok(html.includes('http-equiv="Content-Security-Policy"'));
+  assert.ok(html.includes("object-src 'none'"));
+  assert.ok(html.includes("base-uri 'self'"));
+});
+
+test('static: CDN scripts use pinned SRI hashes & crossOrigin', () => {
+  assert.ok(html.includes('xlsx-js-style@1.2.0/dist/xlsx.bundle.js'));
+  assert.ok(html.includes("script.integrity = 'sha384-"));
+  assert.ok(html.includes("script.crossOrigin = 'anonymous'"));
+  assert.ok(html.includes('xlsx-0.20.2/package/dist/xlsx.full.min.js'));
+  assert.ok(html.includes("fallbackScript.integrity = 'sha384-"));
+  assert.ok(html.includes("fallbackScript.crossOrigin = 'anonymous'"));
+});
+
+test('static: #fb= hash stripped immediately in loadFirebaseConfig', () => {
+  const fnStart = mainScript.indexOf('function loadFirebaseConfig()');
+  const fnEnd = mainScript.indexOf('function toggleSecretVisibility()', fnStart);
+  const fnSrc = mainScript.slice(fnStart, fnEnd);
+  assert.ok(fnSrc.includes('history.replaceState'));
+});
+
+test('static: secret never toasted verbatim on connect', () => {
+  assert.ok(!html.includes('to ${secretSeg} / ${roomSeg}'));
+  assert.ok(!html.includes('to ${secret} / ${room}'));
+});
+
+test('static: 12-column Consolidated Schedule Excel header contract preserved', () => {
+  const expectedHeaders = "['No', 'Hostname', 'IP Address', 'Operating System', 'Application', 'Maintenance Windows', 'Time Windows', 'OS Sheet', 'SOP Notes', 'Remarks', 'By', 'Status']";
+  assert.ok(html.includes(expectedHeaders));
+});
+
+test('static: HTML colgroup defaults match Application=105px and Remarks=280px', () => {
+  const m = html.match(/<colgroup id="scheduleColGroup">([\s\S]*?)<\/colgroup>/);
+  assert.ok(m);
+  const widths = [...m[1].matchAll(/width:\s*(\d+)px/g)].map(x => parseInt(x[1], 10));
+  assert.equal(widths.length, 14);
+  assert.equal(widths[5], 105);
+  assert.equal(widths[10], 280);
+});
+
+test('static: RFC 5737 TEST-NET demo rows present and starter SOPs clean', () => {
+  assert.ok(html.includes('PRD-WEB-01') && html.includes('192.0.2.11'));
+  assert.ok(html.includes('PRD-RHEL-01') && html.includes('192.0.2.31'));
+  assert.ok(html.includes('WIN-IIS-HC') && html.includes('WIN-SQL-HC') && html.includes('WIN-AD-HC') && html.includes('WIN-APP-HC'));
+  assert.ok(html.includes('UNIX-RHEL-HC') && html.includes('UNIX-AIX-HC') && html.includes('UNIX-VIOS-HC') && html.includes('UNIX-SOL-HC'));
+});
+
+// ---------- Helper extraction via VM ----------
+function sliceBetween(startStr, endStr) {
+  const s = mainScript.indexOf(startStr);
+  assert.ok(s >= 0, `Start marker not found: ${startStr}`);
+  const e = mainScript.indexOf(endStr, s);
+  assert.ok(e > s, `End marker not found: ${endStr}`);
+  return mainScript.slice(s, e);
+}
+
+const escapeBlock = sliceBetween('function escapeHtml(str)', 'function updateField(');
+const fbKeyBlock = sliceBetween('function fbEncodeKey(k)', 'function applyRemoteWorkspacePayload(');
+const secretGenBlock = sliceBetween('function generateStrongTeamSecret(', 'function updateSecretStrengthHint(');
+const mergeBlock = sliceBetween('function mergeConflictCycles(', 'async function resolveSyncConflict(');
+const unixGrpBlock = sliceBetween('const UNIX_OS_GROUPS = [', 'function renderCharts(');
+const importNormBlock = sliceBetween('function normalizeImportedStatus(', 'function handleImport(');
+const validateBackupBlock = sliceBetween('function validateWorkspaceBackupPayload(', 'function updateBackupHygieneUI(');
+const colWidthsBlock = sliceBetween('const DEFAULT_COL_WIDTHS = [', 'const COL_WIDTHS_KEY =');
+const monthsLine = mainScript.match(/const MONTHS\s*=\s*\{[\s\S]*?\};/);
+assert.ok(monthsLine, 'MONTHS map not found');
+const isoWeekBlock = sliceBetween('function getISOWeekInfo(', 'function getWeekendDatesFromISO(');
+const parseStartBlock = sliceBetween('function parseStartDateToken(', 'function detectDateDayOffset(');
+
+const ctx = {
+  console,
+  crypto: { getRandomValues: (arr) => crypto.randomFillSync(arr) },
+  clientSessionId: 'client_local',
+  _lastSyncedRev: 5,
+  getSyncActorName: () => 'Andy',
+  Date
+};
+vm.createContext(ctx);
+vm.runInContext([
+  monthsLine[0],
+  escapeBlock,
+  fbKeyBlock,
+  secretGenBlock,
+  mergeBlock,
+  unixGrpBlock,
+  importNormBlock,
+  validateBackupBlock,
+  colWidthsBlock,
+  isoWeekBlock,
+  parseStartBlock,
+  `this.__api = {
+    escapeHtml, escapeJsAttr, isValidIpAddress,
+    fbEncodeKey, fbDecodeKey, sanitizePayloadForFirebase, restorePayloadFromFirebase,
+    generateStrongTeamSecret, mergeConflictCycles,
+    UNIX_OS_GROUPS, getUnixOsPlatformGroup, shortenAxisLabel,
+    normalizeImportedStatus, parseStatusReasonFromRemarks,
+    validateWorkspaceBackupPayload, DEFAULT_COL_WIDTHS,
+    getISOWeekInfo, parseStartDateToken
+  };`
+].join('\n'), ctx);
+
+const api = ctx.__api;
+
+// ---------- escapeHtml & escapeJsAttr ----------
+test('escapeHtml escapes &, ", \', <, >', () => {
+  assert.equal(api.escapeHtml(`a&b"c'd<e>f`), 'a&amp;b&quot;c&#39;d&lt;e&gt;f');
+  assert.equal(api.escapeHtml(''), '');
+  assert.equal(api.escapeHtml(null), '');
+});
+
+test('escapeJsAttr escapes backslashes, quotes, and newlines safely', () => {
+  const payload = "O'Brien\\path\nline2\"<tag>";
+  const out = api.escapeJsAttr(payload);
+  assert.ok(!out.includes("'"));
+  assert.ok(!out.includes('"'));
+  assert.ok(!out.includes('<'));
+  assert.ok(out.includes('\\\\path'));
+  assert.ok(out.includes('\\nline2'));
+  assert.ok(out.includes('\\&#39;'));
+});
+
+// ---------- isValidIpAddress ----------
+test('isValidIpAddress accepts blank, IPv4, CIDR, IPv6', () => {
+  assert.equal(api.isValidIpAddress(''), true);
+  assert.equal(api.isValidIpAddress('192.0.2.10'), true);
+  assert.equal(api.isValidIpAddress('198.51.100.0/24'), true);
+  assert.equal(api.isValidIpAddress('203.0.113.255'), true);
+  assert.equal(api.isValidIpAddress('2001:db8::1'), true);
+  assert.equal(api.isValidIpAddress('2001:db8::/32'), true);
+});
+
+test('isValidIpAddress rejects obvious typos', () => {
+  assert.equal(api.isValidIpAddress('999.1.1.1'), false);
+  assert.equal(api.isValidIpAddress('192.0.2.256'), false);
+  assert.equal(api.isValidIpAddress('192.0.2'), false);
+  assert.equal(api.isValidIpAddress('192.0.2.1/33'), false);
+  assert.equal(api.isValidIpAddress('not-an-ip'), false);
+  assert.equal(api.isValidIpAddress('192.0.2.1 192.0.2.2'), false);
+});
+
+// ---------- generateStrongTeamSecret ----------
+test('generateStrongTeamSecret returns >= 32 URL-safe random chars', () => {
+  const a = api.generateStrongTeamSecret(32);
+  const b = api.generateStrongTeamSecret(32);
+  assert.equal(a.length, 32);
+  assert.match(a, /^[A-Za-z0-9_-]{32}$/);
+  assert.notEqual(a, b);
+  assert.equal(api.generateStrongTeamSecret(8).length, 24, 'enforces min length 24');
+});
+
+// ---------- fbEncodeKey / fbDecodeKey ----------
+test('Firebase key encoding round-trips forbidden characters including dots', () => {
+  const keys = ['AIX 7.2', 'a$b#c[d]e/f.g', 'RHEL 8', 'Solaris 11.4'];
+  for (const k of keys) {
+    const enc = api.fbEncodeKey(k);
+    assert.ok(!/[.$#\[\]/]/.test(enc), `Encoded key still has forbidden char: ${enc}`);
+    assert.equal(api.fbDecodeKey(enc), k);
+  }
+});
+
+test('sanitizePayloadForFirebase & restorePayloadFromFirebase round-trip nested objects', () => {
+  const input = { kbPlan: { 'AIX 7.2': { cu: '7200-05' }, 'a/b$c': { extra: 'ok' } }, undefDrop: undefined, list: [1, { 'x.y': 2 }] };
+  const sanitized = api.sanitizePayloadForFirebase(input);
+  assert.ok(!('undefDrop' in sanitized));
+  assert.ok('AIX 7__DOT__2' in sanitized.kbPlan);
+  const restored = api.restorePayloadFromFirebase(sanitized);
+  deepEqual(restored, { kbPlan: { 'AIX 7.2': { cu: '7200-05' }, 'a/b$c': { extra: 'ok' } }, list: [1, { 'x.y': 2 }] });
+});
+
+// ---------- mergeConflictCycles ----------
+test('mergeConflictCycles preserves remote-only rows and local edits', () => {
+  const remote = {
+    activeCycle: '2026_Q4',
+    rev: 7,
+    cycles: {
+      '2026_Q4': {
+        label: '2026 Q4',
+        servers: [
+          { id: 1, hostname: 'PRD-WEB-01', status: 'Patched' },
+          { id: 2, hostname: 'PRD-WEB-02', status: '' }
+        ]
+      }
+    }
+  };
+  const local = {
+    activeCycle: '2026_Q4',
+    cycles: {
+      '2026_Q4': {
+        label: '2026 Q4',
+        servers: [
+          { id: 1, hostname: 'PRD-WEB-01', status: 'Patched' },
+          { id: 3, hostname: 'PRD-DB-01', status: 'Failed' }
+        ]
+      }
+    }
+  };
+  const merged = api.mergeConflictCycles(local, remote);
+  assert.equal(merged.rev, 8);
+  assert.equal(merged.updatedByName, 'Andy');
+  deepEqual(merged.cycles['2026_Q4'].servers.map(s => s.hostname), ['PRD-WEB-01', 'PRD-WEB-02', 'PRD-DB-01']);
+});
+
+test('mergeConflictCycles re-IDs different hostnames colliding on numeric id', () => {
+  const remote = { activeCycle: 'C1', rev: 2, cycles: { C1: { servers: [{ id: 1, hostname: 'HOST-A', status: '' }] } } };
+  const local = { activeCycle: 'C1', cycles: { C1: { servers: [{ id: 1, hostname: 'HOST-B', status: '' }] } } };
+  const merged = api.mergeConflictCycles(local, remote);
+  assert.equal(merged.cycles.C1.servers.length, 2);
+  deepEqual(merged.cycles.C1.servers.map(s => s.hostname), ['HOST-A', 'HOST-B']);
+  assert.notEqual(merged.cycles.C1.servers[0].id, merged.cycles.C1.servers[1].id);
+});
+
+// ---------- parseStartDateToken (cross-month & cross-year) ----------
+test('parseStartDateToken parses single-month, cross-month, cross-year, ISO, and DMY dates', () => {
+  deepEqual(api.parseStartDateToken('14-15 Nov 2026 - Saturday 10:00'), { year: 2026, monIdx: 10, day1: 14, hasRange: true });
+  deepEqual(api.parseStartDateToken('30 Jan-1 Feb 2027'), { year: 2027, monIdx: 0, day1: 30, hasRange: true });
+  deepEqual(api.parseStartDateToken('28 Feb-1 Mar 2027'), { year: 2027, monIdx: 1, day1: 28, hasRange: true });
+  deepEqual(api.parseStartDateToken('30 Dec 2026-1 Jan 2027'), { year: 2026, monIdx: 11, day1: 30, hasRange: true });
+  deepEqual(api.parseStartDateToken('31 Dec-2 Jan 2027'), { year: 2026, monIdx: 11, day1: 31, hasRange: true });
+  deepEqual(api.parseStartDateToken('2027-03-14'), { year: 2027, monIdx: 2, day1: 14, hasRange: false });
+  deepEqual(api.parseStartDateToken('14/03/2027'), { year: 2027, monIdx: 2, day1: 14, hasRange: false });
+  assert.equal(api.parseStartDateToken('TBC'), null);
+});
+
+// ---------- getISOWeekInfo ----------
+test('getISOWeekInfo handles year boundary cleanly', () => {
+  const w1 = api.getISOWeekInfo(new Date(Date.UTC(2026, 11, 31)));
+  assert.equal(w1.isoYear, 2026);
+  assert.equal(w1.isoWeek, 53);
+  const w2 = api.getISOWeekInfo(new Date(Date.UTC(2027, 0, 4)));
+  assert.equal(w2.isoYear, 2027);
+  assert.equal(w2.isoWeek, 1);
+});
+
+// ---------- Unix 2-tier OS grouping & shortenAxisLabel ----------
+test('getUnixOsPlatformGroup keeps VIOS separate from AIX', () => {
+  assert.equal(api.UNIX_OS_GROUPS.length, 5);
+  assert.equal(api.getUnixOsPlatformGroup({ osSheet: 'RHEL 6', os: 'Red Hat Enterprise Linux 6' }), 'RHEL');
+  assert.equal(api.getUnixOsPlatformGroup({ osSheet: 'RHEL 8', os: 'Red Hat Enterprise Linux 8' }), 'RHEL');
+  assert.equal(api.getUnixOsPlatformGroup({ osSheet: 'AIX 7.2', os: 'AIX 7.2' }), 'AIX');
+  assert.equal(api.getUnixOsPlatformGroup({ osSheet: 'VIOS', os: 'IBM VIOS 3.1' }), 'VIOS');
+  assert.equal(api.getUnixOsPlatformGroup({ osSheet: 'AIX VIOS', os: 'Virtual I/O Server' }), 'VIOS');
+  assert.equal(api.getUnixOsPlatformGroup({ osSheet: 'Solaris 11', os: 'Oracle Solaris 11.4' }), 'Solaris');
+  assert.equal(api.getUnixOsPlatformGroup({ osSheet: 'Custom', os: 'HP-UX' }), 'Other');
+});
+
+test('shortenAxisLabel stays generic with no company-specific rules', () => {
+  assert.equal(api.shortenAxisLabel('Unassigned', 8), 'N/A');
+  assert.equal(api.shortenAxisLabel('NIM Master', 8), 'NIM');
+  assert.equal(api.shortenAxisLabel('YUM Repo', 8), 'YUM');
+  assert.equal(api.shortenAxisLabel('BI/BIS Report', 8), 'BI/BIS');
+  assert.equal(api.shortenAxisLabel('VeryLongAppName', 8), 'VeryLon…');
+});
+
+// ---------- Excel status & reason round-trip ----------
+test('normalizeImportedStatus normalizes casing and aliases', () => {
+  assert.equal(api.normalizeImportedStatus('patched'), 'Patched');
+  assert.equal(api.normalizeImportedStatus('DONE'), 'Patched');
+  assert.equal(api.normalizeImportedStatus('completed'), 'Patched');
+  assert.equal(api.normalizeImportedStatus('fail'), 'Failed');
+  assert.equal(api.normalizeImportedStatus('SKIP'), 'Skipped');
+  assert.equal(api.normalizeImportedStatus('pending'), '');
+});
+
+test('parseStatusReasonFromRemarks round-trips Failed/Skipped reason tag', () => {
+  deepEqual(
+    api.parseStatusReasonFromRemarks('[Failed Reason: Snapshot failed]\nCheck disk', 'Failed'),
+    { statusReason: 'Snapshot failed', remarks2: 'Check disk' }
+  );
+  deepEqual(
+    api.parseStatusReasonFromRemarks('[Skipped Reason: Business freeze]', 'Skipped'),
+    { statusReason: 'Business freeze', remarks2: '' }
+  );
+  deepEqual(
+    api.parseStatusReasonFromRemarks('[Failed Reason: Ignore]\nNote', 'Patched'),
+    { statusReason: '', remarks2: '[Failed Reason: Ignore]\nNote' }
+  );
+});
+
+// ---------- validateWorkspaceBackupPayload ----------
+test('validateWorkspaceBackupPayload accepts valid backups and rejects malformed ones', () => {
+  assert.equal(api.validateWorkspaceBackupPayload({ cycles: { Q1: { servers: [{ id: 1 }] } } }).ok, true);
+  assert.equal(api.validateWorkspaceBackupPayload({ servers: [{ id: 1 }] }).ok, true);
+  assert.equal(api.validateWorkspaceBackupPayload(null).ok, false);
+  assert.equal(api.validateWorkspaceBackupPayload([]).ok, false);
+  assert.equal(api.validateWorkspaceBackupPayload({}).ok, false);
+  assert.equal(api.validateWorkspaceBackupPayload({ cycles: { Q1: { servers: 'bad' } } }).ok, false);
+  assert.equal(api.validateWorkspaceBackupPayload({ cycles: { Q1: { servers: [42] } } }).ok, false);
+  assert.equal(api.validateWorkspaceBackupPayload({ servers: [null] }).ok, false);
+});
+
+// ---------- Column width defaults & migration ----------
+test('DEFAULT_COL_WIDTHS keeps Application=105 and Remarks=280 and migrates narrow saved widths', () => {
+  assert.equal(api.DEFAULT_COL_WIDTHS.length, 14);
+  assert.equal(api.DEFAULT_COL_WIDTHS[5], 105);
+  assert.equal(api.DEFAULT_COL_WIDTHS[10], 280);
+  const migStart = mainScript.indexOf('  if (saved) {\n    let migrated = false;');
+  const migEnd = mainScript.indexOf('  applyColumnWidths(saved ||', migStart);
+  const migCtx = { saved: [34, 36, 140, 108, 185, 82, 185, 230, 112, 254, 135, 70, 84, 30], localStorage: { setItem: () => { migCtx.wrote = true; } }, COL_WIDTHS_KEY: 'k' };
+  vm.createContext(migCtx);
+  vm.runInContext(mainScript.slice(migStart, migEnd), migCtx);
+  assert.equal(migCtx.saved[5], 105);
+  assert.equal(migCtx.saved[10], 280);
+  assert.equal(migCtx.wrote, true);
+});
+
+console.log(`ALL_TESTS_PASSED: ${passed} test suites verified.`);
