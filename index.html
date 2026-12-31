@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdn.sheetjs.com 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https:; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self';" />
-<title>Windows Server Patching Schedule Manager (v5.62)</title>
+<title>Windows Server Patching Schedule Manager (v5.63)</title>
 <link id="dynamicFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2088%2088%22%3E%3Cpath%20fill%3D%22%2300ADEF%22%20d%3D%22M0%2012.402l35.687-4.86.016%2034.423-35.67.203L0%2012.402zm35.67%2033.529l.028%2034.453L.028%2075.48.026%2045.7l35.644.231zm4.326-39.025L87.314%200v41.527l-47.318.376V6.906zm47.329%2039.349l-.011%2041.34-47.318-6.678-.066-34.739%2047.395.077z%22%2F%3E%3C%2Fsvg%3E" />
 <style>
   :root {
@@ -5011,6 +5011,12 @@
   .kbt-k { color: #94A3B8; font-weight: 600; white-space: nowrap; font-size: 0.67rem; }
   .kbt-v { color: #F1F5F9; font-weight: 700; word-break: break-word; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.7rem; }
   .kbt-prev { color: #94A3B8; font-size: 0.64rem; margin-top: 2px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+  .kbt-empty {
+    color: #94A3B8;
+    font-size: 0.69rem;
+    font-style: italic;
+    line-height: 1.4;
+  }
   .kbt-notes-box {
     margin-top: 5px;
     padding: 6px 8px;
@@ -5274,7 +5280,7 @@
   <div class="header-left-group">
     <div class="title-glass-card" id="appTitleCard" title="Windows Server Patching Schedule Manager — TLIC Patch Ops">
       <h1 id="appMainHeading"><svg class="plat-icon-svg plat-icon-banner win-logo-svg" viewBox="0 0 88 88" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path fill="#00ADEF" d="M0 12.402l35.687-4.86.016 34.423-35.67.203L0 12.402zm35.67 33.529l.028 34.453L.028 75.48.026 45.7l35.644.231zm4.326-39.025L87.314 0v41.527l-47.318.376V6.906zm47.329 39.349l-.011 41.34-47.318-6.678-.066-34.739 47.395.077z"/></svg><span>Windows Server Patching Schedule Manager</span></h1>
-      <span class="ver-pill">v5.62</span>
+      <span class="ver-pill">v5.63</span>
     </div>
     <div class="platform-switch-group" role="tablist" aria-label="Switch patching platform">
       <button type="button" class="platform-switch-btn active" id="platBtnWindows" role="tab" aria-selected="true" onclick="switchPlatform('windows')" title="Windows Server Patching Schedule"><svg class="plat-icon-svg plat-icon-switch win-logo-svg" viewBox="0 0 88 88" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path fill="#00ADEF" d="M0 12.402l35.687-4.86.016 34.423-35.67.203L0 12.402zm35.67 33.529l.028 34.453L.028 75.48.026 45.7l35.644.231zm4.326-39.025L87.314 0v41.527l-47.318.376V6.906zm47.329 39.349l-.011 41.34-47.318-6.678-.066-34.739 47.395.077z"/></svg><span>Windows</span></button>
@@ -6655,7 +6661,7 @@
       <button type="button" id="srvKbResetBtn" class="btn btn-toggle" style="color:#B45309;display:none;" onclick="clearServerKbOverride()">↩ Use Quarter Baseline</button>
       <div style="display:flex;gap:8px;margin-left:auto;">
         <button type="button" class="btn btn-secondary" onclick="requestCloseServerKbModal()">Close</button>
-        <button type="button" class="btn btn-primary" onclick="saveServerKbOverride()"><svg class="ui-ico" width="13" height="13" aria-hidden="true"><use href="#ico-save"/></svg> Save Override</button>
+        <button type="button" id="srvKbSaveBtn" class="btn btn-primary" onclick="saveServerKbOverride()"><svg class="ui-ico" width="13" height="13" aria-hidden="true"><use href="#ico-save"/></svg> Save Override</button>
       </div>
     </div>
   </div>
@@ -8607,7 +8613,7 @@ function applyPlatformChromeUI() {
   const prof = getPlatformProfile();
   const unix = isUnixPlatform();
   document.body.classList.toggle('platform-unix', unix);
-  document.title = `${prof.title} (v5.62)`;
+  document.title = `${prof.title} (v5.63)`;
   if (typeof applyCustomTheme === 'function') applyCustomTheme();
   const headingEl = document.getElementById('appMainHeading');
   if (headingEl) headingEl.innerHTML = `${getPlatformIconHtml(activePlatform, 'plat-icon-banner')}<span>${escapeHtml(prof.title)}</span>`;
@@ -8688,6 +8694,8 @@ function applyPlatformChromeUI() {
   if (kbSaveBtn) kbSaveBtn.innerHTML = `${uiIcon('save', 13)} ${unix ? 'Save Patch Baseline' : 'Save Quarter KB Plan'}`;
   const srvKbResetBtn = document.getElementById('srvKbResetBtn');
   if (srvKbResetBtn) srvKbResetBtn.textContent = unix ? '↩ Use Patch Baseline' : '↩ Use Quarter Baseline';
+  const srvKbSaveBtn = document.getElementById('srvKbSaveBtn');
+  if (srvKbSaveBtn) srvKbSaveBtn.innerHTML = `${uiIcon('save', 13)} ${unix ? 'Save Version / Override' : 'Save Override'}`;
 
   const srvCu = document.getElementById('srvKbCuLabel');
   const srvSsu = document.getElementById('srvKbSsuLabel');
@@ -8757,6 +8765,7 @@ async function switchPlatform(targetPlatform) {
   ensureCyclesStructure();
 
   applyPlatformChromeUI();
+  if (typeof loadAndApplyPlatformColumnWidths === 'function') loadAndApplyPlatformColumnWidths();
   updateUndoBtnUI();
   updateAuditUI();
   updateFreezeBadgeUI();
@@ -15477,7 +15486,7 @@ function exportFullWorkspaceJson() {
   const payload = {
     schema: 'tlic-patching-workspace-backup-v1',
     platform: activePlatform,
-    appVersion: 'v5.62',
+    appVersion: 'v5.63',
     exportedAt: new Date().toISOString(),
     activeCycle: appState.activeCycle,
     cycles: appState.cycles,
@@ -16971,7 +16980,7 @@ function exportSopsJson() {
   const payload = {
     format: 'tlic-patching-sops-v1',
     platform: activePlatform,
-    appVersion: 'v5.62',
+    appVersion: 'v5.63',
     exportedAt: new Date().toISOString(),
     sopSettings: {
       docBaseUrl: ensureSopSettings().docBaseUrl || ''
@@ -17605,17 +17614,21 @@ function showKbTooltip(btn) {
   tip.style.borderColor = srv.status === 'Patched' ? '#22C55E' : (kb.isOverride ? '#A855F7' : '#38BDF8');
 
   const sections = [];
-  if (unix && (srv.currentRelease || srv.currentKernel)) {
-    const updBadge = srv._prevVersionBeforePatch ? '<span class="kbt-upd-badge">Updated</span>' : '';
-    const rows = [];
-    if (srv.currentRelease) rows.push(`<span class="kbt-k">Release</span><span class="kbt-v">${escapeHtml(srv.currentRelease)}</span>`);
-    if (srv.currentKernel) rows.push(`<span class="kbt-k">Kernel / SP</span><span class="kbt-v">${escapeHtml(srv.currentKernel)}</span>`);
-    let prevHtml = '';
-    if (srv._prevVersionBeforePatch) {
-      const pTxt = [srv._prevVersionBeforePatch.currentRelease, srv._prevVersionBeforePatch.currentKernel].filter(Boolean).join(' · ');
-      if (pTxt) prevHtml = `<div class="kbt-prev">Previous: ${escapeHtml(pTxt)}</div>`;
+  if (unix) {
+    if (srv.currentRelease || srv.currentKernel) {
+      const updBadge = srv._prevVersionBeforePatch ? '<span class="kbt-upd-badge">Updated</span>' : '';
+      const rows = [];
+      if (srv.currentRelease) rows.push(`<span class="kbt-k">Release</span><span class="kbt-v">${escapeHtml(srv.currentRelease)}</span>`);
+      if (srv.currentKernel) rows.push(`<span class="kbt-k">Kernel / SP</span><span class="kbt-v">${escapeHtml(srv.currentKernel)}</span>`);
+      let prevHtml = '';
+      if (srv._prevVersionBeforePatch) {
+        const pTxt = [srv._prevVersionBeforePatch.currentRelease, srv._prevVersionBeforePatch.currentKernel].filter(Boolean).join(' · ');
+        if (pTxt) prevHtml = `<div class="kbt-prev">Previous: ${escapeHtml(pTxt)}</div>`;
+      }
+      sections.push(`<div class="kbt-sec"><div class="kbt-sec-lbl">Current Running ${updBadge}</div><div class="kbt-grid">${rows.join('')}</div>${prevHtml}</div>`);
+    } else {
+      sections.push(`<div class="kbt-sec"><div class="kbt-sec-lbl">Current Running</div><div class="kbt-empty">Not recorded yet — click pill to enter</div></div>`);
     }
-    sections.push(`<div class="kbt-sec"><div class="kbt-sec-lbl">Current Running ${updBadge}</div><div class="kbt-grid">${rows.join('')}</div>${prevHtml}</div>`);
   }
 
   if (kb.hasKb) {
@@ -18050,6 +18063,8 @@ function openServerKbModal(serverId) {
   ovExtraEl.value = ov.extra;
   ovExtraEl.rows = ov.extra ? Math.min(5, Math.max(2, ov.extra.split(/\r?\n/).length)) : 2;
   document.getElementById('srvKbResetBtn').style.display = ov.hasKb ? 'inline-flex' : 'none';
+  const srvKbSaveBtn = document.getElementById('srvKbSaveBtn');
+  if (srvKbSaveBtn) srvKbSaveBtn.innerHTML = `${uiIcon('save', 13)} ${unix ? 'Save Version / Override' : 'Save Override'}`;
 
   _serverKbInitialSnapshot = getServerKbFormSnapshot();
   document.getElementById('serverKbModal').classList.add('open');
@@ -18060,9 +18075,12 @@ function requestCloseServerKbModal() {
     closeServerKbModal();
     return;
   }
+  const unix = isUnixPlatform();
   showCustomConfirm(
-    'Discard Unsaved KB Override?',
-    'You have unsaved edits in this server\'s Patch KB override. Discard changes and close?',
+    unix ? 'Discard Unsaved Changes?' : 'Discard Unsaved KB Override?',
+    unix
+      ? 'You have unsaved edits to this server\'s Current Version or Patch Baseline override. Discard changes and close?'
+      : 'You have unsaved edits in this server\'s Patch KB override. Discard changes and close?',
     'Discard & Close',
     '#EF4444',
     () => closeServerKbModal()
@@ -18129,10 +18147,17 @@ function clearServerKbOverride() {
 
 /* Column Drag-Resizing + Sticky Offset Sync */
 const DEFAULT_COL_WIDTHS = [34, 36, 140, 108, 215, 105, 185, 230, 112, 254, 280, 70, 84, 30];
+const DEFAULT_UNIX_COL_WIDTHS = [34, 36, 140, 108, 245, 105, 185, 230, 112, 254, 280, 70, 84, 30];
 const COL_WIDTHS_KEY = 'patching_schedule_v40_col_widths';
 
+function getDefaultColWidths() {
+  return isUnixPlatform() ? DEFAULT_UNIX_COL_WIDTHS : DEFAULT_COL_WIDTHS;
+}
+function getColWidthsStorageKey() {
+  return isUnixPlatform() ? `${COL_WIDTHS_KEY}_unix` : COL_WIDTHS_KEY;
+}
 function syncStickyOffsets() {
-  const widths = window._currentColWidths || DEFAULT_COL_WIDTHS;
+  const widths = window._currentColWidths || getDefaultColWidths();
   const col1W = widths[0] || 34, col2W = widths[1] || 36;
   document.documentElement.style.setProperty('--sticky-col2-left', col1W + 'px');
   document.documentElement.style.setProperty('--sticky-col3-left', (col1W + col2W) + 'px');
@@ -18143,22 +18168,27 @@ function applyColumnWidths(widths) {
   window._currentColWidths = widths;
   syncStickyOffsets();
 }
-function initColumnResizers() {
+function loadAndApplyPlatformColumnWidths() {
+  const defaults = getDefaultColWidths();
+  const storageKey = getColWidthsStorageKey();
   let saved = null;
   try {
-    const raw = localStorage.getItem(COL_WIDTHS_KEY);
-    if (raw) { const parsed = JSON.parse(raw); if (Array.isArray(parsed) && parsed.length === DEFAULT_COL_WIDTHS.length) saved = parsed; }
+    const raw = localStorage.getItem(storageKey);
+    if (raw) { const parsed = JSON.parse(raw); if (Array.isArray(parsed) && parsed.length === defaults.length) saved = parsed; }
   } catch (e) {}
   if (saved) {
     let migrated = false;
     if (saved[10] < 200) { saved[10] = 280; migrated = true; }
     if (saved[5] === 82) { saved[5] = 105; migrated = true; }
-    if (saved[4] === 185) { saved[4] = 215; migrated = true; }
+    if (saved[4] === 185 || (isUnixPlatform() && saved[4] === 215)) { saved[4] = defaults[4]; migrated = true; }
     if (migrated) {
-      try { localStorage.setItem(COL_WIDTHS_KEY, JSON.stringify(saved)); } catch (e) {}
+      try { localStorage.setItem(storageKey, JSON.stringify(saved)); } catch (e) {}
     }
   }
-  applyColumnWidths(saved || [...DEFAULT_COL_WIDTHS]);
+  applyColumnWidths(saved || [...defaults]);
+}
+function initColumnResizers() {
+  loadAndApplyPlatformColumnWidths();
 
   const ths = document.querySelectorAll('thead th');
   const cols = document.querySelectorAll('#scheduleColGroup col');
@@ -18171,12 +18201,13 @@ function initColumnResizers() {
     handle.addEventListener('mousedown', (e) => {
       e.preventDefault(); e.stopPropagation();
       const startX = e.pageX;
-      const startWidth = cols[idx].offsetWidth || parseInt(cols[idx].style.width, 10) || DEFAULT_COL_WIDTHS[idx];
+      const defaults = getDefaultColWidths();
+      const startWidth = cols[idx].offsetWidth || parseInt(cols[idx].style.width, 10) || defaults[idx];
       handle.classList.add('resizing');
       document.body.style.cursor = 'col-resize';
       const onMouseMove = (moveEvt) => {
         const newW = Math.max(30, Math.min(700, startWidth + (moveEvt.pageX - startX)));
-        const nextWidths = [...(window._currentColWidths || DEFAULT_COL_WIDTHS)];
+        const nextWidths = [...(window._currentColWidths || defaults)];
         nextWidths[idx] = newW;
         applyColumnWidths(nextWidths);
         scheduleSyncSeqBraces();
@@ -18186,7 +18217,7 @@ function initColumnResizers() {
         document.body.style.cursor = '';
         document.removeEventListener('mousemove', onMouseMove);
         document.removeEventListener('mouseup', onMouseUp);
-        try { localStorage.setItem(COL_WIDTHS_KEY, JSON.stringify(window._currentColWidths)); } catch (err) {}
+        try { localStorage.setItem(getColWidthsStorageKey(), JSON.stringify(window._currentColWidths)); } catch (err) {}
         scheduleSyncSeqBraces();
       };
       document.addEventListener('mousemove', onMouseMove);
@@ -18194,7 +18225,7 @@ function initColumnResizers() {
     });
   });
 }
-function resetColumnWidths() { localStorage.removeItem(COL_WIDTHS_KEY); applyColumnWidths([...DEFAULT_COL_WIDTHS]); scheduleSyncSeqBraces(); showToast('↔ Reset column widths to default'); }
+function resetColumnWidths() { localStorage.removeItem(getColWidthsStorageKey()); applyColumnWidths([...getDefaultColWidths()]); scheduleSyncSeqBraces(); showToast('↔ Reset column widths to default'); }
 
 let _lastWeekPillsWidth = 0;
 function syncWeekPillsDensity() {

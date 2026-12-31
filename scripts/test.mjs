@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Static checks & pure-function unit tests for index.html (v5.62)
+ * Static checks & pure-function unit tests for index.html (v5.63)
  * Zero dependencies — runs on Node.js 22+ locally and in GitHub Actions CI.
  */
 import assert from 'node:assert/strict';
@@ -37,11 +37,11 @@ test('static: valid JS syntax in inline script', () => {
   new vm.Script(mainScript, { filename: 'index.html' });
 });
 
-test('static: version markers consistent (v5.62)', () => {
-  assert.ok(html.includes('<title>Windows Server Patching Schedule Manager (v5.62)</title>'));
-  assert.ok(html.includes('<span class="ver-pill">v5.62</span>'));
-  assert.ok(html.includes("document.title = `${prof.title} (v5.62)`;"));
-  assert.ok(html.includes("appVersion: 'v5.62'"));
+test('static: version markers consistent (v5.63)', () => {
+  assert.ok(html.includes('<title>Windows Server Patching Schedule Manager (v5.63)</title>'));
+  assert.ok(html.includes('<span class="ver-pill">v5.63</span>'));
+  assert.ok(html.includes("document.title = `${prof.title} (v5.63)`;"));
+  assert.ok(html.includes("appVersion: 'v5.63'"));
 });
 
 test('static: CSP meta tag present', () => {
@@ -147,7 +147,7 @@ vm.runInContext([
     generateStrongTeamSecret, mergeConflictCycles,
     UNIX_OS_GROUPS, getUnixOsPlatformGroup, shortenAxisLabel,
     normalizeImportedStatus, parseStatusReasonFromRemarks,
-    validateWorkspaceBackupPayload, DEFAULT_COL_WIDTHS,
+    validateWorkspaceBackupPayload, DEFAULT_COL_WIDTHS, DEFAULT_UNIX_COL_WIDTHS,
     getISOWeekInfo, parseStartDateToken,
     filterUnixRequestScope, buildUnixRequestAutoName
   };`
@@ -343,20 +343,50 @@ test('validateWorkspaceBackupPayload accepts valid backups and rejects malformed
 });
 
 // ---------- Column width defaults & migration ----------
-test('DEFAULT_COL_WIDTHS keeps OS=215, Application=105, and Remarks=280 and migrates narrow saved widths', () => {
+test('DEFAULT_COL_WIDTHS keeps Windows OS=215 / Unix OS=245, Application=105, and Remarks=280 and migrates narrow saved widths', () => {
   assert.equal(api.DEFAULT_COL_WIDTHS.length, 14);
   assert.equal(api.DEFAULT_COL_WIDTHS[4], 215);
   assert.equal(api.DEFAULT_COL_WIDTHS[5], 105);
   assert.equal(api.DEFAULT_COL_WIDTHS[10], 280);
-  const migStart = mainScript.indexOf('  if (saved) {\n    let migrated = false;');
-  const migEnd = mainScript.indexOf('  applyColumnWidths(saved ||', migStart);
-  const migCtx = { saved: [34, 36, 140, 108, 185, 82, 185, 230, 112, 254, 135, 70, 84, 30], localStorage: { setItem: () => { migCtx.wrote = true; } }, COL_WIDTHS_KEY: 'k' };
-  vm.createContext(migCtx);
-  vm.runInContext(mainScript.slice(migStart, migEnd), migCtx);
-  assert.equal(migCtx.saved[4], 215);
-  assert.equal(migCtx.saved[5], 105);
-  assert.equal(migCtx.saved[10], 280);
-  assert.equal(migCtx.wrote, true);
+  assert.equal(api.DEFAULT_UNIX_COL_WIDTHS.length, 14);
+  assert.equal(api.DEFAULT_UNIX_COL_WIDTHS[4], 245);
+  assert.equal(api.DEFAULT_UNIX_COL_WIDTHS[5], 105);
+  assert.equal(api.DEFAULT_UNIX_COL_WIDTHS[10], 280);
+  const fnStart = mainScript.indexOf('const DEFAULT_COL_WIDTHS = [');
+  const fnEnd = mainScript.indexOf('function initColumnResizers()', fnStart);
+  const testRun = (unix, initMap) => {
+    const store = { ...initMap };
+    let applied = null;
+    const wCtx = {
+      isUnixPlatform: () => unix,
+      localStorage: {
+        getItem: (k) => (k in store ? store[k] : null),
+        setItem: (k, v) => { store[k] = v; }
+      },
+      __capture: (w) => { applied = w; }
+    };
+    vm.createContext(wCtx);
+    vm.runInContext(
+      mainScript.slice(fnStart, fnEnd) +
+      '\napplyColumnWidths = __capture;\nloadAndApplyPlatformColumnWidths();',
+      wCtx
+    );
+    return { store, applied };
+  };
+  const winRes = testRun(false, {
+    patching_schedule_v40_col_widths: JSON.stringify([34, 36, 140, 108, 185, 82, 185, 230, 112, 254, 135, 70, 84, 30])
+  });
+  assert.equal(winRes.applied[4], 215);
+  assert.equal(winRes.applied[5], 105);
+  assert.equal(winRes.applied[10], 280);
+  assert.ok(winRes.store.patching_schedule_v40_col_widths);
+  const unixRes = testRun(true, {
+    patching_schedule_v40_col_widths_unix: JSON.stringify([34, 36, 140, 108, 215, 82, 185, 230, 112, 254, 135, 70, 84, 30])
+  });
+  assert.equal(unixRes.applied[4], 245);
+  assert.equal(unixRes.applied[5], 105);
+  assert.equal(unixRes.applied[10], 280);
+  assert.ok(unixRes.store.patching_schedule_v40_col_widths_unix);
 });
 
 // ---------- v5.59 Unix Request Scope Picker & Auto-Naming ----------
@@ -544,6 +574,16 @@ test('v5.62: static contracts for SOP icon click fix, Bulk Notes modal, Unix Cur
   assert.ok(html.includes('id="kbGlobalTooltipHint"'));
   assert.ok(html.includes('id="srvKbExtraInput" rows="2"'));
   assert.ok(html.includes('class="kb-extra-inp kb-extra-ta"'));
+});
+
+test('v5.63: Unix empty Current Running tooltip hint, Save Version / Override label & per-platform column widths', () => {
+  assert.ok(html.includes('.kbt-empty {'));
+  assert.ok(html.includes('Not recorded yet — click pill to enter'));
+  assert.ok(html.includes('id="srvKbSaveBtn"'));
+  const saveMatches = html.match(/Save Version \/ Override/g) || [];
+  assert.ok(saveMatches.length >= 2, 'Expected Save Version / Override in both applyPlatformChromeUI and openServerKbModal');
+  assert.ok(html.includes('if (typeof loadAndApplyPlatformColumnWidths === \'function\') loadAndApplyPlatformColumnWidths();'));
+  assert.ok(html.includes('function initColumnResizers() {\n  loadAndApplyPlatformColumnWidths();'));
 });
 
 console.log(`ALL_TESTS_PASSED: ${passed} test suites verified.`);
