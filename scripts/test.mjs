@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Static checks & pure-function unit tests for index.html (v5.61)
+ * Static checks & pure-function unit tests for index.html (v5.62)
  * Zero dependencies — runs on Node.js 22+ locally and in GitHub Actions CI.
  */
 import assert from 'node:assert/strict';
@@ -37,11 +37,11 @@ test('static: valid JS syntax in inline script', () => {
   new vm.Script(mainScript, { filename: 'index.html' });
 });
 
-test('static: version markers consistent (v5.61)', () => {
-  assert.ok(html.includes('<title>Windows Server Patching Schedule Manager (v5.61)</title>'));
-  assert.ok(html.includes('<span class="ver-pill">v5.61</span>'));
-  assert.ok(html.includes("document.title = `${prof.title} (v5.61)`;"));
-  assert.ok(html.includes("appVersion: 'v5.61'"));
+test('static: version markers consistent (v5.62)', () => {
+  assert.ok(html.includes('<title>Windows Server Patching Schedule Manager (v5.62)</title>'));
+  assert.ok(html.includes('<span class="ver-pill">v5.62</span>'));
+  assert.ok(html.includes("document.title = `${prof.title} (v5.62)`;"));
+  assert.ok(html.includes("appVersion: 'v5.62'"));
 });
 
 test('static: CSP meta tag present', () => {
@@ -76,11 +76,12 @@ test('static: 12-column Consolidated Schedule Excel header contract preserved', 
   assert.ok(html.includes(expectedHeaders));
 });
 
-test('static: HTML colgroup defaults match Application=105px and Remarks=280px', () => {
+test('static: HTML colgroup defaults match OS=215px, Application=105px, and Remarks=280px', () => {
   const m = html.match(/<colgroup id="scheduleColGroup">([\s\S]*?)<\/colgroup>/);
   assert.ok(m);
   const widths = [...m[1].matchAll(/width:\s*(\d+)px/g)].map(x => parseInt(x[1], 10));
   assert.equal(widths.length, 14);
+  assert.equal(widths[4], 215);
   assert.equal(widths[5], 105);
   assert.equal(widths[10], 280);
 });
@@ -342,8 +343,9 @@ test('validateWorkspaceBackupPayload accepts valid backups and rejects malformed
 });
 
 // ---------- Column width defaults & migration ----------
-test('DEFAULT_COL_WIDTHS keeps Application=105 and Remarks=280 and migrates narrow saved widths', () => {
+test('DEFAULT_COL_WIDTHS keeps OS=215, Application=105, and Remarks=280 and migrates narrow saved widths', () => {
   assert.equal(api.DEFAULT_COL_WIDTHS.length, 14);
+  assert.equal(api.DEFAULT_COL_WIDTHS[4], 215);
   assert.equal(api.DEFAULT_COL_WIDTHS[5], 105);
   assert.equal(api.DEFAULT_COL_WIDTHS[10], 280);
   const migStart = mainScript.indexOf('  if (saved) {\n    let migrated = false;');
@@ -351,6 +353,7 @@ test('DEFAULT_COL_WIDTHS keeps Application=105 and Remarks=280 and migrates narr
   const migCtx = { saved: [34, 36, 140, 108, 185, 82, 185, 230, 112, 254, 135, 70, 84, 30], localStorage: { setItem: () => { migCtx.wrote = true; } }, COL_WIDTHS_KEY: 'k' };
   vm.createContext(migCtx);
   vm.runInContext(mainScript.slice(migStart, migEnd), migCtx);
+  assert.equal(migCtx.saved[4], 215);
   assert.equal(migCtx.saved[5], 105);
   assert.equal(migCtx.saved[10], 280);
   assert.equal(migCtx.wrote, true);
@@ -466,6 +469,81 @@ test('v5.61: Lucide SVG sprite & uiIcon present, zero pictorial emojis in static
   const emojiRe = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{26FF}\u{2702}-\u{270F}\u{2728}\u{2744}\u{274C}\u{2795}\u{23ED}\u{23EE}\u{23F3}\u{2B06}\u{2B07}\u{1F1E6}-\u{1F1FF}]/gu;
   const hits = staticMarkup.match(emojiRe) || [];
   assert.equal(hits.length, 0, `Found static HTML emojis: ${hits.join(', ')}`);
+});
+
+// ---------- v5.62 Rounded E Fork, Bulk Notes, Unix Cur Version & SOP Icon Fix ----------
+test('v5.62: buildSeqForkPath generates rounded E fork with middle row prongs', () => {
+  const fnSrc = sliceBetween('function buildSeqForkPath(', 'function getHostnameContentMidY(');
+  const fCtx = {};
+  vm.createContext(fCtx);
+  vm.runInContext(fnSrc + '\nthis.build = buildSeqForkPath;', fCtx);
+
+  const p2 = fCtx.build(60, [10, 50]);
+  assert.ok(p2.includes('Q 3.80 10.00'));
+  assert.ok(p2.includes('Q 3.80 50.00'));
+  assert.equal((p2.match(/M 3\.80 /g) || []).length, 0, '2 rows should have 0 middle prongs');
+
+  const p3 = fCtx.build(100, [10, 50, 90]);
+  assert.equal((p3.match(/M 3\.80 50\.00 L 11\.80 50\.00/g) || []).length, 1, '3 rows should have 1 middle prong');
+
+  const p4 = fCtx.build(140, [10, 50, 90, 130]);
+  assert.equal((p4.match(/M 3\.80 /g) || []).length, 2, '4 rows should have 2 middle prongs');
+});
+
+test('v5.62: applyBulkTextOperation handles keep, append, prepend, replace, remove_text, clear', () => {
+  const fnSrc = sliceBetween('function applyBulkTextOperation(', 'function formatUnixCurrentShortTag(');
+  const bCtx = {};
+  vm.createContext(bCtx);
+  vm.runInContext(fnSrc + '\nthis.op = applyBulkTextOperation;', bCtx);
+
+  assert.equal(bCtx.op('Line A', 'keep', 'X', true), 'Line A');
+  assert.equal(bCtx.op('Line A', 'clear', 'X', true), '');
+  assert.equal(bCtx.op('Line A', 'replace', 'New', true), 'New');
+  assert.equal(bCtx.op('Line A', 'append', 'Line B', true), 'Line A\nLine B');
+  assert.equal(bCtx.op('Line A\n[HC: UNIX-RHEL-HC]', 'append', '[HC: UNIX-RHEL-HC]', true), 'Line A\n[HC: UNIX-RHEL-HC]');
+  assert.equal(bCtx.op('Line A', 'prepend', 'Top Note', true), 'Top Note\nLine A');
+  assert.equal(bCtx.op('Keep me\nOld tag\nAlso keep', 'remove_text', 'Old tag', true), 'Keep me\nAlso keep');
+  assert.equal(bCtx.op('Site: CTT | Temp note', 'remove_text', '| Temp note', true), 'Site: CTT');
+});
+
+test('v5.62: Unix current version partial merge and unpatch revert preserve kernel on config-only patch', () => {
+  const fnSrc = sliceBetween('function formatUnixCurrentShortTag(', 'function syncUnixVersionToMasterInventory(');
+  const uCtx = {};
+  vm.createContext(uCtx);
+  vm.runInContext(fnSrc + '\nthis.fmt = formatUnixCurrentShortTag; this.merge = mergeUnixPatchIntoCurrentVersion; this.rev = revertUnixVersionOnUnpatch;', uCtx);
+
+  const srv = { currentRelease: 'RHEL 8.9', currentKernel: '4.18.0-513.el8_9' };
+  assert.equal(uCtx.fmt(srv), '8.9');
+
+  // Config-only patch (only cu set, ssu empty) must keep existing kernel!
+  const m1 = uCtx.merge(srv, { cu: 'RHEL 8.10', ssu: '' });
+  assert.equal(m1.changed, true);
+  assert.equal(srv.currentRelease, 'RHEL 8.10');
+  assert.equal(srv.currentKernel, '4.18.0-513.el8_9');
+
+  // Revert restores pre-patch snapshot cleanly
+  const r1 = uCtx.rev(srv);
+  assert.equal(r1.reverted, true);
+  assert.equal(srv.currentRelease, 'RHEL 8.9');
+  assert.equal(srv.currentKernel, '4.18.0-513.el8_9');
+  assert.equal('_prevVersionBeforePatch' in srv, false);
+
+  // Full release + kernel update
+  const m2 = uCtx.merge(srv, { cu: 'RHEL 8.10', ssu: '4.18.0-553.201.1.el8_10' });
+  assert.equal(m2.changed, true);
+  assert.equal(srv.currentRelease, 'RHEL 8.10');
+  assert.equal(srv.currentKernel, '4.18.0-553.201.1.el8_10');
+});
+
+test('v5.62: static contracts for SOP icon click fix, Bulk Notes modal, Unix Cur Ver card & Tooltip hint', () => {
+  assert.ok(html.includes("pointer-events: none;"));
+  assert.ok(html.includes("closest('.sop-insert-btn')"));
+  assert.ok(html.includes("closest('.tw-suggest-icon-btn')"));
+  assert.ok(html.includes('id="bulkNotesModal"'));
+  assert.ok(html.includes('id="srvCurVerCard"'));
+  assert.ok(html.includes('id="kbGlobalTooltipHint"'));
+  assert.ok(html.includes('id="srvKbExtraInput" rows="2"'));
+  assert.ok(html.includes('class="kb-extra-inp kb-extra-ta"'));
 });
 
 console.log(`ALL_TESTS_PASSED: ${passed} test suites verified.`);

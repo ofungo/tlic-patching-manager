@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdn.sheetjs.com 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https:; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self';" />
-<title>Windows Server Patching Schedule Manager (v5.61)</title>
+<title>Windows Server Patching Schedule Manager (v5.62)</title>
 <link id="dynamicFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2088%2088%22%3E%3Cpath%20fill%3D%22%2300ADEF%22%20d%3D%22M0%2012.402l35.687-4.86.016%2034.423-35.67.203L0%2012.402zm35.67%2033.529l.028%2034.453L.028%2075.48.026%2045.7l35.644.231zm4.326-39.025L87.314%200v41.527l-47.318.376V6.906zm47.329%2039.349l-.011%2041.34-47.318-6.678-.066-34.739%2047.395.077z%22%2F%3E%3C%2Fsvg%3E" />
 <style>
   :root {
@@ -1884,7 +1884,7 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    max-width: 112px;
+    max-width: 100%;
     line-height: 1.15;
   }
   .week-pills { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px; flex: 1; min-width: 0; }
@@ -1895,8 +1895,9 @@
     }
     .week-pills.desktop-compact .week-batch-card {
       min-width: 0;
-      flex: 1 1 auto;
-      max-width: 158px;
+      width: auto;
+      flex: 1 1 0;
+      max-width: 146px;
       padding: 3px 6px;
       gap: 2px;
       border-radius: 6px;
@@ -1943,8 +1944,9 @@
     }
     .week-pills.desktop-dense .week-batch-card {
       min-width: 0;
-      flex: 1 1 auto;
-      max-width: 136px;
+      width: auto;
+      flex: 1 1 0;
+      max-width: 130px;
       padding: 2.5px 5px;
       gap: 1.5px;
       border-radius: 5px;
@@ -1989,13 +1991,16 @@
   .week-batch-card {
     border: 1px solid #CBD5E1;
     border-radius: 7px;
-    padding: 4px 9px;
+    padding: 4px 8px;
     cursor: pointer;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     gap: 3px;
-    min-width: 118px;
+    width: 138px;
+    flex: 0 0 138px;
+    min-width: 138px;
+    box-sizing: border-box;
     color: #0F172A;
     transition: border-color 0.14s ease, transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
     box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
@@ -2003,13 +2008,15 @@
   }
   .week-batch-card:hover { border-color: #0284C7; transform: translateY(-1px); box-shadow: 0 3px 6px rgba(2, 132, 199, 0.14); }
   .week-batch-card.active { background: #1E3A5F !important; color: #FFFFFF !important; border-color: #0F172A; box-shadow: 0 3px 8px rgba(30, 58, 95, 0.28); }
-  .wb-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-  .wb-wk-tag { font-size: 0.71rem; font-weight: 800; letter-spacing: 0.2px; }
-  .wb-count-pill { font-size: 0.65rem; font-weight: 800; padding: 1px 6px; border-radius: 999px; background: rgba(15, 23, 42, 0.1); color: #1E293B; }
+  .wb-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; min-width: 0; }
+  .wb-wk-tag { font-size: 0.71rem; font-weight: 800; letter-spacing: 0.2px; display: inline-flex; align-items: center; gap: 2px; min-width: 0; overflow: hidden; white-space: nowrap; }
+  .wb-count-pill { font-size: 0.65rem; font-weight: 800; padding: 1px 5px; border-radius: 999px; background: rgba(15, 23, 42, 0.1); color: #1E293B; flex-shrink: 0; white-space: nowrap; }
   .week-batch-card.active .wb-count-pill { background: rgba(255, 255, 255, 0.22); color: #FFFFFF; }
   .wb-count-pill.done-all { background: #DCFCE7; color: #166534; }
   .week-batch-card.active .wb-count-pill.done-all { background: #10B981; color: #FFFFFF; }
-  .wb-date { font-size: 0.67rem; font-weight: 600; color: #475569; white-space: nowrap; }
+  .wb-date-row { display: flex; align-items: center; justify-content: space-between; gap: 4px; min-width: 0; }
+  .wb-date-row .wb-wd-pill { margin-left: 0; flex-shrink: 0; }
+  .wb-date { font-size: 0.66rem; font-weight: 600; color: #475569; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   .week-batch-card.active .wb-date { color: #CBD5E1; }
   .wb-progress-track { width: 100%; height: 4px; border-radius: 999px; background: rgba(15, 23, 42, 0.12); overflow: hidden; display: flex; }
   .week-batch-card.active .wb-progress-track { background: rgba(255, 255, 255, 0.22); }
@@ -2141,7 +2148,7 @@
   }
   .seq-brace-svg {
     display: block;
-    width: 13px;
+    width: 14px;
     overflow: visible;
   }
   .seq-brace-path {
@@ -4181,6 +4188,7 @@
     }
     .week-batch-card {
       min-width: 0;
+      flex: 1 1 auto;
       width: 100%;
       padding: 4px 7px;
       gap: 2px;
@@ -4804,6 +4812,7 @@
     stroke-width: 2;
     stroke-linecap: round;
     stroke-linejoin: round;
+    pointer-events: none;
   }
   .ui-ico-xs { width: 11px; height: 11px; }
   .ui-ico-sm { width: 13px; height: 13px; }
@@ -4885,6 +4894,281 @@
   }
   .unix-scope-chip .cnt {
     border-radius: 4px;
+  }
+
+  /* v5.62 Bulk Edit Notes Modal, Multi-line Baseline Notes, Structured Tooltip & Unix Cur Version (1B) */
+  .kb-plan-col-hdr {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+  .kb-plan-inputs {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+  .kb-plan-extra-row {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .kb-plan-extra-lbl {
+    font-size: 0.64rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    color: var(--text-muted);
+  }
+  .kb-extra-ta {
+    width: 100%;
+    min-height: 31px;
+    padding: 6px 9px;
+    font-size: 0.76rem;
+    line-height: 1.45;
+    border-radius: 5px;
+    font-family: inherit;
+    font-weight: 600;
+    box-sizing: border-box;
+    outline: none;
+    resize: vertical;
+    transition: background-color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+  }
+  .kb-extra-ta:placeholder-shown {
+    background: #F8FAFC;
+    border: 1px dashed #CBD5E1;
+    color: var(--text-muted);
+    font-weight: 400;
+  }
+  .kb-extra-ta::placeholder {
+    font-style: italic;
+    font-weight: 400;
+    font-size: 0.72rem;
+    color: #94A3B8;
+    opacity: 0.68;
+  }
+  .kb-extra-ta:not(:placeholder-shown) {
+    background: #F0F9FF;
+    border: 1.5px solid #0284C7;
+    color: #0F172A;
+  }
+  .kb-extra-ta:focus {
+    background: #FFFFFF;
+    border: 1.5px solid #0284C7;
+    box-shadow: 0 0 0 2.5px rgba(2, 132, 199, 0.18);
+  }
+  .kb-override-inp.kb-extra-ta {
+    height: auto;
+    min-height: 54px;
+  }
+  body.dark-mode .kb-extra-ta:placeholder-shown {
+    background: #141B27;
+    border: 1px dashed #3B4A62;
+    color: #94A3B8;
+  }
+  body.dark-mode .kb-extra-ta::placeholder {
+    color: #64748B;
+    opacity: 0.72;
+  }
+  body.dark-mode .kb-extra-ta:not(:placeholder-shown) {
+    background: #1A2B3F;
+    border: 1.5px solid #38BDF8;
+    color: #F8FAFC;
+  }
+  body.dark-mode .kb-extra-ta:focus {
+    background: #1E293B;
+    border: 1.5px solid #38BDF8;
+    box-shadow: 0 0 0 2.5px rgba(56, 189, 248, 0.2);
+  }
+  /* Structured Hover Tooltip for Patch Baseline & Current Running Version */
+  .kbt-sec { margin-top: 6px; padding-top: 5px; border-top: 1px solid rgba(148, 163, 184, 0.22); }
+  .kbt-sec:first-child { margin-top: 0; padding-top: 0; border-top: none; }
+  .kbt-sec-lbl {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.61rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.35px;
+    color: #94A3B8;
+    margin-bottom: 3px;
+  }
+  .kbt-upd-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0 5px;
+    border-radius: 3px;
+    background: rgba(16, 185, 129, 0.22);
+    color: #6EE7B7;
+    font-size: 0.57rem;
+    font-weight: 800;
+    letter-spacing: 0.2px;
+  }
+  .kbt-grid {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 2px 8px;
+    font-size: 0.72rem;
+    line-height: 1.4;
+    align-items: baseline;
+  }
+  .kbt-k { color: #94A3B8; font-weight: 600; white-space: nowrap; font-size: 0.67rem; }
+  .kbt-v { color: #F1F5F9; font-weight: 700; word-break: break-word; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.7rem; }
+  .kbt-prev { color: #94A3B8; font-size: 0.64rem; margin-top: 2px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+  .kbt-notes-box {
+    margin-top: 5px;
+    padding: 6px 8px;
+    border-radius: 5px;
+    background: rgba(15, 23, 42, 0.55);
+    border: 1px solid rgba(148, 163, 184, 0.24);
+    font-size: 0.72rem;
+    line-height: 1.5;
+    color: #E2E8F0;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .kbt-notes-lbl {
+    font-size: 0.6rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    color: #7DD3FC;
+    margin-bottom: 2px;
+  }
+  .kbt-source {
+    margin-top: 5px;
+    font-size: 0.64rem;
+    color: #94A3B8;
+  }
+  /* Structured Inherited Box inside #serverKbModal */
+  .kb-inh-grid {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 2px 10px;
+    font-size: 0.74rem;
+    line-height: 1.45;
+    margin-top: 4px;
+    align-items: baseline;
+  }
+  .kb-inh-k { font-size: 0.67rem; font-weight: 700; color: var(--text-muted); white-space: nowrap; }
+  .kb-inh-v { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-weight: 700; font-size: 0.72rem; word-break: break-word; }
+  .kb-inh-notes {
+    margin-top: 6px;
+    padding: 6px 8px;
+    border-radius: 5px;
+    background: rgba(15, 23, 42, 0.045);
+    border: 1px solid var(--border-light);
+    font-size: 0.73rem;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  body.dark-mode .kb-inh-notes {
+    background: rgba(15, 23, 42, 0.45);
+    border-color: #334155;
+  }
+  /* Unix Option 1B Current Version Micro-Chip & Note Chip (strictly Line 2) */
+  .kb-pill-btn.kb-cur-ver {
+    background: #F1F5F9;
+    color: #334155;
+    border-color: #CBD5E1;
+  }
+  .kb-pill-btn.kb-cur-ver:hover {
+    background: #E2E8F0;
+    color: #0F172A;
+    border-color: #94A3B8;
+  }
+  .kb-pill-btn.kb-cur-ver.kb-cur-updated {
+    background: #ECFDF5;
+    color: #065F46;
+    border-color: #6EE7B7;
+  }
+  .kb-pill-btn.kb-note-chip {
+    background: #FEF3C7;
+    color: #92400E;
+    border-color: #FCD34D;
+  }
+  .kb-pill-btn.kb-note-chip:hover {
+    background: #FDE68A;
+    color: #78350F;
+    border-color: #F59E0B;
+  }
+  body.dark-mode .kb-pill-btn.kb-cur-ver {
+    background: #273449;
+    color: #CBD5E1;
+    border-color: #475569;
+  }
+  body.dark-mode .kb-pill-btn.kb-cur-ver:hover {
+    background: #334155;
+    color: #F8FAFC;
+  }
+  body.dark-mode .kb-pill-btn.kb-cur-ver.kb-cur-updated {
+    background: #064E3B;
+    color: #6EE7B7;
+    border-color: #10B981;
+  }
+  body.dark-mode .kb-pill-btn.kb-note-chip {
+    background: rgba(245, 158, 11, 0.18);
+    color: #FDE68A;
+    border-color: rgba(251, 191, 36, 0.45);
+  }
+  /* Bulk Edit Notes Modal */
+  .bn-preview-box {
+    margin-top: 4px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    font-size: 0.72rem;
+    line-height: 1.45;
+  }
+  .bn-prev-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 5px;
+  }
+  .bn-prev-col {
+    padding: 5px 7px;
+    border-radius: 4px;
+    background: var(--surface);
+    border: 1px solid var(--border-light);
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-size: 0.71rem;
+    min-height: 30px;
+  }
+  .bn-prev-lbl {
+    font-size: 0.61rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 2px;
+  }
+  body.dark-mode .bn-prev-col { background: #1A212E; border-color: #334155; }
+  .bn-field-row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+  .bn-field-row select {
+    padding: 4px 8px;
+    font-size: 0.75rem;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    background: var(--input-bg);
+    color: var(--text-main);
+  }
+  .bn-textarea {
+    width: 100%;
+    min-height: 54px;
+    padding: 6px 9px;
+    font-size: 0.75rem;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    background: var(--input-bg);
+    color: var(--text-main);
+    font-family: inherit;
+    resize: vertical;
+    box-sizing: border-box;
   }
 </style>
 </head>
@@ -4990,7 +5274,7 @@
   <div class="header-left-group">
     <div class="title-glass-card" id="appTitleCard" title="Windows Server Patching Schedule Manager — TLIC Patch Ops">
       <h1 id="appMainHeading"><svg class="plat-icon-svg plat-icon-banner win-logo-svg" viewBox="0 0 88 88" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path fill="#00ADEF" d="M0 12.402l35.687-4.86.016 34.423-35.67.203L0 12.402zm35.67 33.529l.028 34.453L.028 75.48.026 45.7l35.644.231zm4.326-39.025L87.314 0v41.527l-47.318.376V6.906zm47.329 39.349l-.011 41.34-47.318-6.678-.066-34.739 47.395.077z"/></svg><span>Windows Server Patching Schedule Manager</span></h1>
-      <span class="ver-pill">v5.61</span>
+      <span class="ver-pill">v5.62</span>
     </div>
     <div class="platform-switch-group" role="tablist" aria-label="Switch patching platform">
       <button type="button" class="platform-switch-btn active" id="platBtnWindows" role="tab" aria-selected="true" onclick="switchPlatform('windows')" title="Windows Server Patching Schedule"><svg class="plat-icon-svg plat-icon-switch win-logo-svg" viewBox="0 0 88 88" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path fill="#00ADEF" d="M0 12.402l35.687-4.86.016 34.423-35.67.203L0 12.402zm35.67 33.529l.028 34.453L.028 75.48.026 45.7l35.644.231zm4.326-39.025L87.314 0v41.527l-47.318.376V6.906zm47.329 39.349l-.011 41.34-47.318-6.678-.066-34.739 47.395.077z"/></svg><span>Windows</span></button>
@@ -5222,7 +5506,7 @@
           <col style="width: 36px;" />   <!-- No -->
           <col style="width: 140px;" />  <!-- Hostname + Badges -->
           <col style="width: 108px;" />  <!-- IP Address -->
-          <col style="width: 185px;" />  <!-- Operating System -->
+          <col style="width: 215px;" />  <!-- Operating System -->
           <col style="width: 105px;" />  <!-- Application -->
           <col style="width: 185px;" />  <!-- Maintenance Windows -->
           <col style="width: 230px;" />  <!-- Time Windows (Auto-Sorts + Inline Suggest Icon) -->
@@ -5283,6 +5567,7 @@
   </label>
   <button class="bulk-btn" onclick="moveSelectedToSchedule()" title="Move selected servers into this new Time Window"><svg class="ui-ico" width="12" height="12" aria-hidden="true"><use href="#ico-calendar"/></svg> Move to Schedule</button>
   <button class="bulk-btn" style="background:#8B5CF6;" onclick="copySelectedToSchedule()" title="Duplicate selected servers into this new Time Window (keeps original rows)"><svg class="ui-ico" width="12" height="12" aria-hidden="true"><use href="#ico-copy"/></svg> Copy to New Schedule</button>
+  <button type="button" class="bulk-btn" style="background:#0284C7;" onclick="openBulkNotesModal()" title="Bulk add, update, or remove SOP Notes, Remarks, or Unix Current Version"><svg class="ui-ico" width="12" height="12" aria-hidden="true"><use href="#ico-file-pen"/></svg> Edit Notes</button>
   <button type="button" class="bulk-btn" style="background:#334155;" onclick="copySelectedHosts()"><svg class="ui-ico" width="12" height="12" aria-hidden="true"><use href="#ico-clipboard-list"/></svg> Copy Names</button>
   <button type="button" class="bulk-btn" style="background:#334155;" onclick="copySelectedIPs()"><svg class="ui-ico" width="12" height="12" aria-hidden="true"><use href="#ico-globe"/></svg> Copy IPs</button>
   <button class="bulk-btn" style="background:#DC2626;" onclick="bulkDeleteSelected()"><svg class="ui-ico" width="12" height="12" aria-hidden="true"><use href="#ico-trash"/></svg> Remove</button>
@@ -6162,10 +6447,10 @@
 </div>
 
 <!-- Global Non-Overlapping Hover Tooltip for Patch KB -->
-<div class="tw-global-tooltip" id="kbGlobalTooltip" style="border-color:#38BDF8;max-width:340px;">
+<div class="tw-global-tooltip" id="kbGlobalTooltip" style="border-color:#38BDF8;max-width:440px;min-width:260px;">
   <div class="pop-hdr" id="kbGlobalTooltipHdr"><svg class="ui-ico" width="12" height="12" aria-hidden="true"><use href="#ico-package"/></svg> Patch KB Baseline</div>
-  <div class="pop-val" id="kbGlobalTooltipVal" style="white-space:pre-wrap;font-weight:500;"></div>
-  <div class="pop-hint">Click pill to copy, open MS Catalog, or set per-server override</div>
+  <div class="pop-val" id="kbGlobalTooltipVal" style="white-space:normal;font-weight:500;"></div>
+  <div class="pop-hint" id="kbGlobalTooltipHint">Click pill to copy, open MS Catalog, or set per-server override</div>
 </div>
 
 <!-- Global Instant Hover Tooltip for Freeze / Holiday / Auto-Skipped (v5.43) -->
@@ -6180,6 +6465,98 @@
   <div class="pop-hdr" id="seqBraceTooltipHdr"><svg class="ui-ico" width="12" height="12" aria-hidden="true"><use href="#ico-link"/></svg> Reboot Sequence</div>
   <div class="pop-val" id="seqBraceTooltipVal" style="white-space:normal;font-weight:500;line-height:1.42;"></div>
   <div class="pop-hint" id="seqBraceTooltipHint" style="display:none;margin-top:5px;padding-top:4px;border-top:1px solid rgba(148,163,184,0.22);"></div>
+</div>
+
+<!-- Bulk Edit SOP Notes, Remarks & Unix Current Version Modal (v5.62) -->
+<div class="modal-backdrop" id="bulkNotesModal" style="z-index:1245;">
+  <div class="modal" style="width:650px;max-height:92vh;overflow-y:auto;">
+    <div class="ro-modal-hdr">
+      <div>
+        <h3 style="margin:0 0 3px;"><svg class="ui-ico" width="15" height="15" aria-hidden="true"><use href="#ico-file-pen"/></svg> Bulk Edit Notes &amp; Version</h3>
+        <p style="margin:0;font-size:0.75rem;color:var(--text-muted);">Update <strong><span id="bulkNotesCount">0</span> selected server(s)</strong> at once — supports Undo (<code>Ctrl+Z</code>) and syncs to Firebase.</p>
+      </div>
+      <button type="button" class="del-btn" style="font-size:1.15rem;" onclick="closeBulkNotesModal()" title="Close">✕</button>
+    </div>
+
+    <div class="ro-step-card">
+      <div class="ro-step-hdr"><span>SOP Notes</span></div>
+      <div class="bn-field-row">
+        <select id="bulkSopMode" onchange="onBulkNotesModeChange()">
+          <option value="keep">Keep Unchanged</option>
+          <option value="append">Append (new line)</option>
+          <option value="prepend">Prepend (at top)</option>
+          <option value="replace">Replace All</option>
+          <option value="remove_text">Remove Matching Text / Line</option>
+          <option value="clear">Clear Entire Field</option>
+        </select>
+        <select id="bulkSopQuickSelect" onchange="insertBulkSopQuickTag(this.value)" style="max-width:290px;">
+          <option value="">+ Quick Insert SOP Tag...</option>
+        </select>
+      </div>
+      <div id="bulkSopInputWrap" style="display:none;">
+        <textarea id="bulkSopInput" class="bn-textarea" rows="2" placeholder="Enter SOP note or tag (e.g. [HC: UNIX-RHEL-HC])..." oninput="updateBulkNotesPreview()"></textarea>
+        <label id="bulkSopSkipDupWrap" style="display:inline-flex;align-items:center;gap:5px;margin-top:4px;font-size:0.72rem;color:var(--text-muted);cursor:pointer;">
+          <input type="checkbox" id="bulkSopSkipDup" checked onchange="updateBulkNotesPreview()" /> Skip if server already contains this text
+        </label>
+      </div>
+    </div>
+
+    <div class="ro-step-card">
+      <div class="ro-step-hdr"><span>Remarks</span></div>
+      <div class="bn-field-row">
+        <select id="bulkRemMode" onchange="onBulkNotesModeChange()">
+          <option value="keep">Keep Unchanged</option>
+          <option value="append">Append (new line)</option>
+          <option value="prepend">Prepend (at top)</option>
+          <option value="replace">Replace All</option>
+          <option value="remove_text">Remove Matching Text / Line</option>
+          <option value="clear">Clear Entire Field</option>
+        </select>
+      </div>
+      <div id="bulkRemInputWrap" style="display:none;">
+        <textarea id="bulkRemInput" class="bn-textarea" rows="2" placeholder="Enter remark text to add, replace, or remove..." oninput="updateBulkNotesPreview()"></textarea>
+        <label id="bulkRemSkipDupWrap" style="display:inline-flex;align-items:center;gap:5px;margin-top:4px;font-size:0.72rem;color:var(--text-muted);cursor:pointer;">
+          <input type="checkbox" id="bulkRemSkipDup" checked onchange="updateBulkNotesPreview()" /> Skip if server already contains this text
+        </label>
+      </div>
+    </div>
+
+    <div class="ro-step-card" id="bulkCurVerCard" style="display:none;">
+      <div class="ro-step-hdr"><span>Current OS / Kernel Version (Unix)</span></div>
+      <div class="bn-field-row">
+        <select id="bulkCurVerMode" onchange="onBulkNotesModeChange()">
+          <option value="keep">Keep Unchanged</option>
+          <option value="set">Set / Update Non-Empty Fields</option>
+          <option value="clear">Clear Current Version</option>
+        </select>
+      </div>
+      <div id="bulkCurVerInputWrap" style="display:none;">
+        <div class="ro-grid-2">
+          <div class="form-group">
+            <label for="bulkCurRelInput">Current Release / TL / SRU</label>
+            <input type="text" id="bulkCurRelInput" placeholder="e.g. RHEL 8.10" oninput="updateBulkNotesPreview()" />
+          </div>
+          <div class="form-group">
+            <label for="bulkCurKernInput">Current Kernel / SP / FP</label>
+            <input type="text" id="bulkCurKernInput" placeholder="e.g. 4.18.0-553.201.1.el8_10" oninput="updateBulkNotesPreview()" />
+          </div>
+        </div>
+        <label id="bulkCurVerSyncWrap" style="display:inline-flex;align-items:center;gap:5px;margin-top:6px;font-size:0.72rem;color:var(--text-muted);cursor:pointer;">
+          <input type="checkbox" id="bulkCurVerSyncMaster" checked onchange="updateBulkNotesPreview()" /> Also sync to Unix Master Inventory by Hostname
+        </label>
+      </div>
+    </div>
+
+    <div class="bn-preview-box">
+      <div style="font-size:0.68rem;font-weight:800;text-transform:uppercase;color:var(--primary);letter-spacing:0.25px;">Live Preview (<span id="bulkNotesPreviewHost">—</span>)</div>
+      <div id="bulkNotesPreviewBody" style="margin-top:4px;color:var(--text-muted);">Choose an action above to preview changes.</div>
+    </div>
+
+    <div class="modal-actions">
+      <button type="button" class="btn btn-secondary" onclick="closeBulkNotesModal()">Cancel</button>
+      <button type="button" class="btn btn-primary" onclick="applyBulkNotesModal()"><svg class="ui-ico" width="13" height="13" aria-hidden="true"><use href="#ico-save"/></svg> Apply Changes</button>
+    </div>
+  </div>
 </div>
 
 <!-- Quarter Patch KB Baseline Modal (v5.49 — Distinct Empty vs Filled State, Zero Fake KB Placeholders) -->
@@ -6201,7 +6578,6 @@
       <span>Primary KB (CU)</span>
       <span>SSU KB</span>
       <span>.NET Framework KB</span>
-      <span>Extra KBs / Notes</span>
     </div>
     <div id="kbPlanRowsContainer" class="kb-plan-list"></div>
     <div style="display:flex;gap:6px;align-items:center;margin-top:10px;padding-top:8px;border-top:1px dashed var(--border-light);">
@@ -6233,6 +6609,23 @@
 
     <div id="serverKbCatalogLinks" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px;"></div>
 
+    <div class="ro-step-card" id="srvCurVerCard" style="display:none;margin-bottom:10px;">
+      <div class="ro-step-hdr">
+        <span>Current Running Version (Unix)</span>
+        <span style="font-size:0.68rem;font-weight:600;color:var(--text-muted);text-transform:none;letter-spacing:0;">Auto-merges when marked Patched</span>
+      </div>
+      <div class="ro-grid-2">
+        <div class="form-group">
+          <label for="srvCurReleaseInput">Current Release / TL / SRU</label>
+          <input type="text" id="srvCurReleaseInput" class="kb-override-inp" placeholder="e.g. RHEL 8.10" />
+        </div>
+        <div class="form-group">
+          <label for="srvCurKernelInput">Current Kernel / SP / FP</label>
+          <input type="text" id="srvCurKernelInput" class="kb-override-inp" placeholder="e.g. 4.18.0-553.201.1.el8_10" />
+        </div>
+      </div>
+    </div>
+
     <div class="ro-step-card" style="margin-bottom:4px;">
       <div class="ro-step-hdr">
         <span>Optional Per-Server Override</span>
@@ -6253,7 +6646,7 @@
         </div>
         <div class="form-group full" style="grid-column:1 / -1;">
           <label id="srvKbExtraLabel">Extra KBs / Notes (Optional)</label>
-          <input type="text" id="srvKbExtraInput" class="kb-override-inp kb-extra-inp" placeholder="Optional notes or extra KB" />
+          <textarea id="srvKbExtraInput" rows="2" class="kb-override-inp kb-extra-inp kb-extra-ta" placeholder="Optional manual config steps, rollback notes, or extra KB..."></textarea>
         </div>
       </div>
     </div>
@@ -6615,11 +7008,19 @@ function toggleWeekCollapse(wk) {
 }
 
 function captureCurrentSnapshot(actionLabel) {
-  return {
+  const snap = {
     label: actionLabel || 'Last change',
     servers: JSON.stringify(appState.servers || []),
     hcStepChecks: JSON.stringify(appState.hcStepChecks || {})
   };
+  if (isUnixPlatform() && appState.cycles) {
+    const mk = getDefaultUnixMasterCycleKey(appState.cycles, appState.activeCycle);
+    if (mk && mk !== '__ALL_CYCLES__' && mk !== appState.activeCycle && appState.cycles[mk]) {
+      snap.masterCycleKey = mk;
+      snap.masterServers = JSON.stringify(appState.cycles[mk].servers || []);
+    }
+  }
+  return snap;
 }
 function pushUndoSnapshot(actionLabel) {
   undoStack.push(captureCurrentSnapshot(actionLabel));
@@ -6631,13 +7032,13 @@ function updateUndoBtnUI() {
   const uBtn = document.getElementById('undoBtn');
   if (uBtn) {
     uBtn.disabled = undoStack.length === 0;
-    uBtn.textContent = undoStack.length > 0 ? `↩ ${undoStack.length}` : '↩';
+    uBtn.innerHTML = undoStack.length > 0 ? `${uiIcon('undo', 13)} <span style="font-size:0.65rem;font-weight:800;">${undoStack.length}</span>` : uiIcon('undo', 13);
     uBtn.title = undoStack.length > 0 ? `Undo: ${undoStack[undoStack.length - 1].label} (Ctrl+Z)` : 'Nothing to undo (Ctrl+Z)';
   }
   const rBtn = document.getElementById('redoBtn');
   if (rBtn) {
     rBtn.disabled = redoStack.length === 0;
-    rBtn.textContent = redoStack.length > 0 ? `↪ ${redoStack.length}` : '↪';
+    rBtn.innerHTML = redoStack.length > 0 ? `${uiIcon('redo', 13)} <span style="font-size:0.65rem;font-weight:800;">${redoStack.length}</span>` : uiIcon('redo', 13);
     rBtn.title = redoStack.length > 0 ? `Redo: ${redoStack[redoStack.length - 1].label} (Ctrl+Y)` : 'Nothing to redo (Ctrl+Y)';
   }
 }
@@ -6652,6 +7053,9 @@ function applyHistorySnapshot(snap) {
     if (appState.cycles && appState.cycles[appState.activeCycle]) {
       appState.cycles[appState.activeCycle].hcStepChecks = _hcStepChecks;
     }
+  }
+  if (snap.masterCycleKey && snap.masterServers && appState.cycles && appState.cycles[snap.masterCycleKey]) {
+    appState.cycles[snap.masterCycleKey].servers = JSON.parse(snap.masterServers);
   }
   selectedIds.clear();
   saveState();
@@ -7246,6 +7650,7 @@ document.addEventListener('keydown', (e) => {
     if (document.getElementById('syncModal').classList.contains('open')) { closeSyncModal(); return; }
     if (document.getElementById('themeCustomizerModal')?.classList.contains('open')) { cancelThemeCustomizerModal(); return; }
     if (document.getElementById('renameCycleModal')?.classList.contains('open')) { closeRenameCycleModal(); return; }
+    if (document.getElementById('bulkNotesModal')?.classList.contains('open')) { closeBulkNotesModal(); return; }
     if (document.getElementById('rolloverModal').classList.contains('open')) { closeRolloverModal(); return; }
     if (document.getElementById('hcDrawer').classList.contains('open')) { closeHcDrawer(); return; }
     if (document.getElementById('auditDrawer').classList.contains('open')) { closeAuditDrawer(); return; }
@@ -8202,7 +8607,7 @@ function applyPlatformChromeUI() {
   const prof = getPlatformProfile();
   const unix = isUnixPlatform();
   document.body.classList.toggle('platform-unix', unix);
-  document.title = `${prof.title} (v5.61)`;
+  document.title = `${prof.title} (v5.62)`;
   if (typeof applyCustomTheme === 'function') applyCustomTheme();
   const headingEl = document.getElementById('appMainHeading');
   if (headingEl) headingEl.innerHTML = `${getPlatformIconHtml(activePlatform, 'plat-icon-banner')}<span>${escapeHtml(prof.title)}</span>`;
@@ -8269,7 +8674,7 @@ function applyPlatformChromeUI() {
   }
   const kbHdrCols = document.getElementById('kbPlanColHdr');
   if (kbHdrCols) {
-    kbHdrCols.innerHTML = prof.kbColHeaders.map(h => `<span>${escapeHtml(h)}</span>`).join('');
+    kbHdrCols.innerHTML = prof.kbColHeaders.slice(0, 3).map(h => `<span>${escapeHtml(h)}</span>`).join('');
   }
   const kbNewOs = document.getElementById('kbPlanNewOsInput');
   if (kbNewOs) {
@@ -12154,6 +12559,7 @@ function executeQuarterRollover() {
           remarks2: clearRem2 ? '' : srv.remarks2
         };
         if (!keepKbPlan) delete cloned.kbOverride;
+        if (resetStatus) delete cloned._prevVersionBeforePatch;
         return cloned;
       });
     })();
@@ -12536,24 +12942,35 @@ let _seqBraceRO = null;
 let _seqBraceRaf = 0;
 let _activeSeqBraceGid = null;
 
-function buildCurlyBracePath(h) {
-  const yTop = 2.0;
-  const yBot = Math.max(20, h - 2.0);
-  const yMid = (yTop + yBot) / 2;
-  const halfSpan = (yBot - yTop) / 2;
-  const r = Math.min(7.5, Math.max(3.5, halfSpan * 0.28));
-  const c = Math.min(6.5, Math.max(3.0, halfSpan * 0.24));
-  const xR = 10.6, xS = 5.8, xC = 1.6;
+function buildSeqForkPath(svgH, relMidYs) {
+  const pts = (Array.isArray(relMidYs) && relMidYs.length >= 2)
+    ? [...relMidYs].map(Number).filter(n => Number.isFinite(n)).sort((a, b) => a - b)
+    : [2.0, Math.max(20.0, (Number(svgH) || 24) - 2.0)];
+  if (pts.length < 2) {
+    pts.length = 0;
+    pts.push(2.0, Math.max(20.0, (Number(svgH) || 24) - 2.0));
+  }
+  const y0 = pts[0];
+  const yLast = pts[pts.length - 1];
+  const xTip = 11.8;
+  const xSpine = 3.8;
+  const r = Math.min(3.4, Math.max(1.5, (yLast - y0) * 0.12));
   const f = (n) => n.toFixed(2);
-  return [
-    `M ${f(xR)} ${f(yTop)}`,
-    `C ${f(xS + 0.6)} ${f(yTop)} ${f(xS)} ${f(yTop + r * 0.25)} ${f(xS)} ${f(yTop + r)}`,
-    `L ${f(xS)} ${f(yMid - c)}`,
-    `C ${f(xS)} ${f(yMid - c * 0.2)} ${f(xC + 1.8)} ${f(yMid)} ${f(xC)} ${f(yMid)}`,
-    `C ${f(xC + 1.8)} ${f(yMid)} ${f(xS)} ${f(yMid + c * 0.2)} ${f(xS)} ${f(yMid + c)}`,
-    `L ${f(xS)} ${f(yBot - r)}`,
-    `C ${f(xS)} ${f(yBot - r * 0.25)} ${f(xS + 0.6)} ${f(yBot)} ${f(xR)} ${f(yBot)}`
-  ].join(' ');
+  const segs = [
+    `M ${f(xTip)} ${f(y0)}`,
+    `L ${f(xSpine + r)} ${f(y0)}`,
+    `Q ${f(xSpine)} ${f(y0)} ${f(xSpine)} ${f(y0 + r)}`,
+    `L ${f(xSpine)} ${f(yLast - r)}`,
+    `Q ${f(xSpine)} ${f(yLast)} ${f(xSpine + r)} ${f(yLast)}`,
+    `L ${f(xTip)} ${f(yLast)}`
+  ];
+  for (let i = 1; i < pts.length - 1; i++) {
+    const ym = pts[i];
+    if (ym > y0 + r * 0.5 && ym < yLast - r * 0.5) {
+      segs.push(`M ${f(xSpine)} ${f(ym)} L ${f(xTip)} ${f(ym)}`);
+    }
+  }
+  return segs.join(' ');
 }
 
 function getHostnameContentMidY(td) {
@@ -12577,50 +12994,53 @@ function syncSeqBraces() {
   if (!tbody) return;
   const wraps = tbody.querySelectorAll('.seq-brace-wrap[data-seq-brace]');
   if (!wraps.length) return;
-  const firstTdByGid = Object.create(null);
-  const lastTdByGid = Object.create(null);
+  const tdsByGid = Object.create(null);
   const groupedRows = tbody.querySelectorAll('tr[data-seq-group]');
   for (let i = 0; i < groupedRows.length; i++) {
     const tr = groupedRows[i];
     const gid = tr.getAttribute('data-seq-group');
     const td = tr.querySelector('td.sticky-col-3');
     if (!gid || !td) continue;
-    if (!firstTdByGid[gid]) firstTdByGid[gid] = td;
-    lastTdByGid[gid] = td;
+    if (!tdsByGid[gid]) tdsByGid[gid] = [];
+    tdsByGid[gid].push(td);
   }
-  // Pass 1 (Read): measure first/last row Hostname content midpoints in one pass
+  // Pass 1 (Read): measure every grouped row's Hostname content midpoint in one pass
   const updates = [];
   const pad = 2;
   for (let i = 0; i < wraps.length; i++) {
     const wrap = wraps[i];
     const gid = wrap.getAttribute('data-seq-brace');
-    const firstTd = firstTdByGid[gid];
-    const lastTd = lastTdByGid[gid];
-    if (!firstTd || !lastTd) continue;
+    const tds = tdsByGid[gid];
+    if (!tds || tds.length < 2) continue;
+    const firstTd = tds[0];
     const firstRect = firstTd.getBoundingClientRect();
-    const lastRect = lastTd.getBoundingClientRect();
     const firstMid = getHostnameContentMidY(firstTd);
-    const lastMid = getHostnameContentMidY(lastTd);
-    const yStart = firstMid;
-    const yEnd = (lastRect.top - firstRect.top) + lastMid;
-    const wrapTop = Math.max(4, Math.round(yStart - pad));
-    const svgH = Math.max(24, Math.round((yEnd - yStart) + pad * 2));
-    const sig = `${wrapTop}:${svgH}`;
+    const wrapTop = Math.max(4, Math.round(firstMid - pad));
+    const relMidYs = [];
+    for (let j = 0; j < tds.length; j++) {
+      const td = tds[j];
+      const r = td.getBoundingClientRect();
+      const mid = (r.top - firstRect.top) + getHostnameContentMidY(td);
+      relMidYs.push(mid - wrapTop);
+    }
+    const svgH = Math.max(24, Math.round(relMidYs[relMidYs.length - 1] + pad));
+    const sig = `${wrapTop}:${svgH}:${relMidYs.map(y => Math.round(y)).join(',')}`;
     if (svgH > 0 && wrap._lastBraceSig !== sig) {
-      updates.push({ wrap, wrapTop, svgH, sig });
+      updates.push({ wrap, wrapTop, svgH, relMidYs, sig });
     }
   }
-  // Pass 2 (Write): update only braces whose position or height changed
+  // Pass 2 (Write): update only Rounded E forks whose geometry changed
   for (let i = 0; i < updates.length; i++) {
-    const { wrap, wrapTop, svgH, sig } = updates[i];
+    const { wrap, wrapTop, svgH, relMidYs, sig } = updates[i];
     wrap._lastBraceSig = sig;
     wrap.style.top = wrapTop + 'px';
     wrap.style.height = svgH + 'px';
     const svg = wrap.querySelector('.seq-brace-svg');
     if (svg) {
+      svg.setAttribute('width', '14');
       svg.setAttribute('height', String(svgH));
-      svg.setAttribute('viewBox', '0 0 13 ' + svgH);
-      svg.innerHTML = `<path class="seq-brace-path" d="${buildCurlyBracePath(svgH)}" />`;
+      svg.setAttribute('viewBox', '0 0 14 ' + svgH);
+      svg.innerHTML = `<path class="seq-brace-path" d="${buildSeqForkPath(svgH, relMidYs)}" />`;
     }
   }
 }
@@ -12975,8 +13395,8 @@ function renderTable() {
       card.style.background = uiWeekColorMap[wk];
       card.title = `${weekLabelMap[wk]} — ${done}/${tot} Patched${fail ? ', ' + fail + ' Failed' : ''}${skip ? ', ' + skip + ' Skipped' : ''}${boTipExtra}`;
       card.innerHTML = `
-        <div class="wb-top"><span class="wb-wk-tag">${escapeHtml(wkBaseTag)}${wdTag}${nextTag}${freezeBadge}${holBadge}</span><span class="wb-count-pill ${isAllDone ? 'done-all' : ''}">${done}/${tot}${isAllDone ? ' ✓' : ''}</span></div>
-        <div class="wb-date">${escapeHtml(shortRange)}</div>
+        <div class="wb-top"><span class="wb-wk-tag">${escapeHtml(wkBaseTag)}${nextTag}${freezeBadge}${holBadge}</span><span class="wb-count-pill ${isAllDone ? 'done-all' : ''}">${done}/${tot}${isAllDone ? ' ✓' : ''}</span></div>
+        <div class="wb-date-row"><span class="wb-date">${escapeHtml(shortRange)}</span>${wdTag}</div>
         <div class="wb-progress-track"><div style="width:${donePct}%;background:#10B981;"></div><div style="width:${skipPct}%;background:#EAB308;"></div><div style="width:${failPct}%;background:#EF4444;"></div></div>
       `;
       card.onclick = () => quickFilterWeek(wk);
@@ -13289,12 +13709,21 @@ function renderTable() {
     const kbInfo = resolveServerKb(srv);
     const unixMode = isUnixPlatform();
     let kbBadgeHtml = '';
+    const curVerShort = unixMode ? formatUnixCurrentShortTag(srv) : '';
+    const curVerChipHtml = curVerShort
+      ? `<button type="button" class="kb-pill-btn kb-micro kb-cur-ver${srv._prevVersionBeforePatch ? ' kb-cur-updated' : ''}" data-kb-srv-id="${srv.id}" onmouseenter="showKbTooltip(this)" onmouseleave="hideKbTooltip()" onfocus="showKbTooltip(this)" onblur="hideKbTooltip()" onclick="hideKbTooltip();openServerKbModal(${srv.id})">Cur ${escapeHtml(curVerShort)}</button>`
+      : '';
     if (kbInfo.hasKb) {
       const kbStateCls = srv.status === 'Patched' ? 'kb-applied' : (srv.status === 'Failed' ? 'kb-failed' : (srv.status === 'Skipped' ? 'kb-skipped' : 'kb-planned'));
-      const kbIcon = srv.status === 'Patched' ? '✓' : (srv.status === 'Failed' ? '!' : (srv.status === 'Skipped' ? uiIcon('skip-forward', 10) : uiIcon('package', 10)));
+      const isExtraOnly = !kbInfo.cu && !kbInfo.ssu && !kbInfo.dotnet && !!kbInfo.extra;
+      const kbIcon = isExtraOnly
+        ? uiIcon('file-pen', 10)
+        : (srv.status === 'Patched' ? '✓' : (srv.status === 'Failed' ? '!' : (srv.status === 'Skipped' ? uiIcon('skip-forward', 10) : uiIcon('package', 10))));
       const ovCls = kbInfo.isOverride ? ' kb-override' : '';
       const ovMark = kbInfo.isOverride ? ` ${uiIcon('pencil', 9)}` : '';
-      const primaryText = kbInfo.cu || (kbInfo.ssu && !kbInfo.dotnet ? kbInfo.ssu : (kbInfo.extra && !kbInfo.dotnet ? (kbInfo.extra.length > 16 ? kbInfo.extra.slice(0, 14) + '…' : kbInfo.extra) : ''));
+      const firstExtraLine = String(kbInfo.extra || '').split(/\r?\n/)[0].trim();
+      const extraShort = firstExtraLine.length > 22 ? firstExtraLine.slice(0, 20) + '…' : firstExtraLine;
+      const primaryText = kbInfo.cu || (kbInfo.ssu && !kbInfo.dotnet ? kbInfo.ssu : (isExtraOnly ? extraShort : ''));
       const mainPillHtml = primaryText
         ? `<button type="button" class="kb-pill-btn ${kbStateCls}${ovCls}" data-kb-srv-id="${srv.id}" onmouseenter="showKbTooltip(this)" onmouseleave="hideKbTooltip()" onfocus="showKbTooltip(this)" onblur="hideKbTooltip()" onclick="hideKbTooltip();openServerKbModal(${srv.id})">${kbIcon} ${escapeHtml(primaryText)}${ovMark}</button>`
         : '';
@@ -13310,18 +13739,18 @@ function renderTable() {
       const dotnetChipHtml = kbInfo.dotnet
         ? `<button type="button" class="kb-pill-btn ${primaryText ? 'kb-micro ' : ''}${dotnetCls}${!primaryText ? ovCls : ''}" data-kb-srv-id="${srv.id}" onmouseenter="showKbTooltip(this)" onmouseleave="hideKbTooltip()" onfocus="showKbTooltip(this)" onblur="hideKbTooltip()" onclick="hideKbTooltip();openServerKbModal(${srv.id})">${dotnetLabelHtml}${(!primaryText && kbInfo.isOverride) ? ` ${uiIcon('pencil', 9)}` : ''}</button>`
         : '';
-      const extraChipHtml = (kbInfo.extra && primaryText && !kbInfo.extra.startsWith(primaryText))
-        ? `<button type="button" class="kb-pill-btn kb-micro ${kbStateCls}" data-kb-srv-id="${srv.id}" onmouseenter="showKbTooltip(this)" onmouseleave="hideKbTooltip()" onfocus="showKbTooltip(this)" onblur="hideKbTooltip()" onclick="hideKbTooltip();openServerKbModal(${srv.id})" title="${escapeHtml(kbInfo.extra)}">+</button>`
+      const extraChipHtml = (kbInfo.extra && !isExtraOnly)
+        ? `<button type="button" class="kb-pill-btn kb-micro kb-note-chip" data-kb-srv-id="${srv.id}" onmouseenter="showKbTooltip(this)" onmouseleave="hideKbTooltip()" onfocus="showKbTooltip(this)" onblur="hideKbTooltip()" onclick="hideKbTooltip();openServerKbModal(${srv.id})">Note</button>`
         : '';
-      kbBadgeHtml = `<div class="kb-badge-row">${mainPillHtml}${ssuChipHtml}${dotnetChipHtml}${extraChipHtml}</div>`;
+      kbBadgeHtml = `<div class="kb-badge-row">${curVerChipHtml}${mainPillHtml}${ssuChipHtml}${dotnetChipHtml}${extraChipHtml}</div>`;
     } else {
       const addLbl = unixMode ? '+ Patch' : '+ KB';
       const addTitle = unixMode
-        ? `Record or inspect Patch Baseline for ${escapeHtml(srv.hostname)} (${escapeHtml(kbInfo.osFamily)})`
+        ? `Record or inspect Patch Baseline / Current Version for ${escapeHtml(srv.hostname)} (${escapeHtml(kbInfo.osFamily)})`
         : `Record or inspect Patch KB for ${escapeHtml(srv.hostname)} (${escapeHtml(kbInfo.osFamily)})`;
       kbBadgeHtml = `
         <div class="kb-badge-row">
-          <button type="button" class="kb-add-micro-btn" onclick="openServerKbModal(${srv.id})" title="${addTitle}">${addLbl}</button>
+          ${curVerChipHtml}<button type="button" class="kb-add-micro-btn" onclick="openServerKbModal(${srv.id})" title="${addTitle}">${addLbl}</button>
         </div>`;
     }
 
@@ -13332,7 +13761,7 @@ function renderTable() {
       ? `Reboot sequence group for ${braceMeta.grp.app}${braceMeta.grp.env ? ' (' + braceMeta.grp.env + ')' : ''}: ${braceMeta.grp.totalInRun} servers, ${braceMeta.grp.patchedCount} patched`
       : '';
     const braceHtml = (braceMeta && braceMeta.isFirst)
-      ? `<div class="seq-brace-wrap seq-brace-${braceMeta.state}" data-seq-brace="${braceMeta.gid}" role="img" tabindex="0" aria-label="${escapeHtml(braceAriaLbl)}" onmouseenter="showSeqBraceTooltip(this, '${braceMeta.gid}')" onmouseleave="hideSeqBraceTooltip('${braceMeta.gid}')" onfocus="showSeqBraceTooltip(this, '${braceMeta.gid}')" onblur="hideSeqBraceTooltip('${braceMeta.gid}')"><svg class="seq-brace-svg" width="13" height="64" viewBox="0 0 13 64" aria-hidden="true"></svg></div>`
+      ? `<div class="seq-brace-wrap seq-brace-${braceMeta.state}" data-seq-brace="${braceMeta.gid}" role="img" tabindex="0" aria-label="${escapeHtml(braceAriaLbl)}" onmouseenter="showSeqBraceTooltip(this, '${braceMeta.gid}')" onmouseleave="hideSeqBraceTooltip('${braceMeta.gid}')" onfocus="showSeqBraceTooltip(this, '${braceMeta.gid}')" onblur="hideSeqBraceTooltip('${braceMeta.gid}')"><svg class="seq-brace-svg" width="14" height="64" viewBox="0 0 14 64" aria-hidden="true"></svg></div>`
       : '';
 
     rowsHtml.push(`
@@ -13524,6 +13953,272 @@ function updateBulkBar() {
   document.getElementById('selectedCount').textContent = selectedIds.size;
   document.getElementById('bulkBar').classList.toggle('visible', selectedIds.size > 0);
 }
+function applyBulkTextOperation(currentVal, mode, textVal, skipIfExists = true) {
+  const cur = String(currentVal || '');
+  const txt = String(textVal || '').trim();
+  if (mode === 'keep' || !mode) return cur;
+  if (mode === 'clear') return '';
+  if (mode === 'replace') return txt;
+  if (!txt) return cur;
+  if (mode === 'append') {
+    if (skipIfExists && cur.toLowerCase().includes(txt.toLowerCase())) return cur;
+    return cur.trim() ? `${cur.trim()}\n${txt}` : txt;
+  }
+  if (mode === 'prepend') {
+    if (skipIfExists && cur.toLowerCase().includes(txt.toLowerCase())) return cur;
+    return cur.trim() ? `${txt}\n${cur.trim()}` : txt;
+  }
+  if (mode === 'remove_text') {
+    const low = txt.toLowerCase();
+    const esc = txt.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const re = new RegExp(esc, 'gi');
+    const lines = cur.split(/\r?\n/);
+    const out = [];
+    for (let i = 0; i < lines.length; i++) {
+      const ln = lines[i];
+      if (ln.trim().toLowerCase() === low) continue;
+      const stripped = ln.replace(re, '').replace(/[ \t]{2,}/g, ' ').trim();
+      if (ln.trim() && !stripped) continue;
+      out.push(stripped || '');
+    }
+    return out.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  }
+  return cur;
+}
+
+function formatUnixCurrentShortTag(srv) {
+  if (!srv) return '';
+  const rel = String(srv.currentRelease || '').trim();
+  const kern = String(srv.currentKernel || '').trim();
+  if (rel) {
+    const compact = rel.replace(/^(?:RHEL|Red\s*Hat|AIX|VIOS|Oracle\s+Solaris|Solaris)\s+/i, '').trim() || rel;
+    return compact.length > 14 ? compact.slice(0, 12) + '…' : compact;
+  }
+  if (kern) {
+    const tok = kern.split(/\s+/)[0];
+    return tok.length > 12 ? tok.slice(0, 10) + '…' : tok;
+  }
+  return '';
+}
+
+function mergeUnixPatchIntoCurrentVersion(srv, kbInfo) {
+  if (!srv || !kbInfo) return { changed: false, currentRelease: '', currentKernel: '' };
+  const nextRel = String(kbInfo.cu || '').trim();
+  const nextKern = String(kbInfo.ssu || '').trim();
+  if (!nextRel && !nextKern) {
+    return { changed: false, currentRelease: srv.currentRelease || '', currentKernel: srv.currentKernel || '' };
+  }
+  const prevRel = String(srv.currentRelease || '').trim();
+  const prevKern = String(srv.currentKernel || '').trim();
+  const changed = (!!nextRel && nextRel !== prevRel) || (!!nextKern && nextKern !== prevKern);
+  if (changed && !srv._prevVersionBeforePatch) {
+    srv._prevVersionBeforePatch = { currentRelease: prevRel, currentKernel: prevKern };
+  }
+  if (nextRel) srv.currentRelease = nextRel;
+  if (nextKern) srv.currentKernel = nextKern;
+  return { changed, currentRelease: srv.currentRelease || '', currentKernel: srv.currentKernel || '' };
+}
+
+function revertUnixVersionOnUnpatch(srv) {
+  if (!srv || !srv._prevVersionBeforePatch) return { reverted: false, currentRelease: srv?.currentRelease || '', currentKernel: srv?.currentKernel || '' };
+  const prev = srv._prevVersionBeforePatch;
+  srv.currentRelease = String(prev.currentRelease || '').trim();
+  srv.currentKernel = String(prev.currentKernel || '').trim();
+  delete srv._prevVersionBeforePatch;
+  return { reverted: true, currentRelease: srv.currentRelease, currentKernel: srv.currentKernel };
+}
+
+function syncUnixVersionToMasterInventory(hostname, currentRelease, currentKernel) {
+  if (!isUnixPlatform() || !appState || !appState.cycles) return 0;
+  const masterKey = getDefaultUnixMasterCycleKey(appState.cycles, appState.activeCycle);
+  if (!masterKey || masterKey === '__ALL_CYCLES__' || masterKey === appState.activeCycle) return 0;
+  const masterCyc = appState.cycles[masterKey];
+  if (!masterCyc || !Array.isArray(masterCyc.servers)) return 0;
+  const hNorm = String(hostname || '').split('(')[0].trim().toUpperCase();
+  if (!hNorm) return 0;
+  let updated = 0;
+  masterCyc.servers.forEach(ms => {
+    const msNorm = String(ms?.hostname || '').split('(')[0].trim().toUpperCase();
+    if (msNorm === hNorm) {
+      ms.currentRelease = String(currentRelease || '').trim();
+      ms.currentKernel = String(currentKernel || '').trim();
+      updated++;
+    }
+  });
+  return updated;
+}
+
+function openBulkNotesModal() {
+  if (selectedIds.size === 0) return;
+  const unix = isUnixPlatform();
+  document.getElementById('bulkNotesCount').textContent = String(selectedIds.size);
+  document.getElementById('bulkSopMode').value = 'keep';
+  document.getElementById('bulkSopInput').value = '';
+  document.getElementById('bulkSopSkipDup').checked = true;
+  document.getElementById('bulkRemMode').value = 'keep';
+  document.getElementById('bulkRemInput').value = '';
+  document.getElementById('bulkRemSkipDup').checked = true;
+
+  const sopSel = document.getElementById('bulkSopQuickSelect');
+  if (sopSel) {
+    sopSel.innerHTML = '<option value="">+ Quick Insert SOP Tag...</option>' +
+      getAllSopProcedures().map(p => `<option value="${escapeHtml(p.code)}">[${escapeHtml(p.code)}] ${escapeHtml(p.title)}</option>`).join('');
+  }
+
+  const curCard = document.getElementById('bulkCurVerCard');
+  if (curCard) curCard.style.display = unix ? 'block' : 'none';
+  if (unix) {
+    document.getElementById('bulkCurVerMode').value = 'keep';
+    document.getElementById('bulkCurRelInput').value = '';
+    document.getElementById('bulkCurKernInput').value = '';
+    const mk = getDefaultUnixMasterCycleKey(appState.cycles, appState.activeCycle);
+    const showSync = mk && mk !== '__ALL_CYCLES__' && mk !== appState.activeCycle;
+    const syncWrap = document.getElementById('bulkCurVerSyncWrap');
+    const syncChk = document.getElementById('bulkCurVerSyncMaster');
+    if (syncWrap) syncWrap.style.display = showSync ? 'inline-flex' : 'none';
+    if (syncChk) syncChk.checked = !!showSync;
+  }
+  onBulkNotesModeChange();
+  document.getElementById('bulkNotesModal').classList.add('open');
+}
+
+function closeBulkNotesModal() {
+  document.getElementById('bulkNotesModal').classList.remove('open');
+}
+
+function insertBulkSopQuickTag(code) {
+  if (!code) return;
+  const tag = `[HC: ${code}]`;
+  const modeEl = document.getElementById('bulkSopMode');
+  const inp = document.getElementById('bulkSopInput');
+  if (modeEl && (modeEl.value === 'keep' || modeEl.value === 'clear')) {
+    modeEl.value = 'append';
+  }
+  if (inp) {
+    const cur = inp.value.trim();
+    if (!cur.includes(code)) inp.value = cur ? `${cur}\n${tag}` : tag;
+  }
+  const sel = document.getElementById('bulkSopQuickSelect');
+  if (sel) sel.value = '';
+  onBulkNotesModeChange();
+}
+
+function onBulkNotesModeChange() {
+  const sopMode = document.getElementById('bulkSopMode').value;
+  document.getElementById('bulkSopInputWrap').style.display = (sopMode === 'keep' || sopMode === 'clear') ? 'none' : 'block';
+  document.getElementById('bulkSopSkipDupWrap').style.display = (sopMode === 'append' || sopMode === 'prepend') ? 'inline-flex' : 'none';
+
+  const remMode = document.getElementById('bulkRemMode').value;
+  document.getElementById('bulkRemInputWrap').style.display = (remMode === 'keep' || remMode === 'clear') ? 'none' : 'block';
+  document.getElementById('bulkRemSkipDupWrap').style.display = (remMode === 'append' || remMode === 'prepend') ? 'inline-flex' : 'none';
+
+  if (isUnixPlatform()) {
+    const cvMode = document.getElementById('bulkCurVerMode').value;
+    document.getElementById('bulkCurVerInputWrap').style.display = (cvMode === 'set') ? 'block' : 'none';
+  }
+  updateBulkNotesPreview();
+}
+
+function updateBulkNotesPreview() {
+  const hostEl = document.getElementById('bulkNotesPreviewHost');
+  const bodyEl = document.getElementById('bulkNotesPreviewBody');
+  if (!hostEl || !bodyEl) return;
+  const sample = (appState.servers || []).find(s => selectedIds.has(s.id));
+  if (!sample) { hostEl.textContent = '—'; bodyEl.textContent = 'No servers selected.'; return; }
+  hostEl.textContent = sample.hostname || 'Server';
+
+  const sopMode = document.getElementById('bulkSopMode').value;
+  const sopText = document.getElementById('bulkSopInput').value;
+  const sopSkip = document.getElementById('bulkSopSkipDup').checked;
+  const remMode = document.getElementById('bulkRemMode').value;
+  const remText = document.getElementById('bulkRemInput').value;
+  const remSkip = document.getElementById('bulkRemSkipDup').checked;
+  const cvMode = isUnixPlatform() ? document.getElementById('bulkCurVerMode').value : 'keep';
+
+  const blocks = [];
+  if (sopMode !== 'keep') {
+    const nextSop = applyBulkTextOperation(sample.remarks1, sopMode, sopText, sopSkip);
+    blocks.push(`<div class="bn-prev-grid"><div><div class="bn-prev-lbl">SOP Notes (Before)</div><div class="bn-prev-col">${escapeHtml(sample.remarks1 || '(empty)')}</div></div><div><div class="bn-prev-lbl">SOP Notes (After)</div><div class="bn-prev-col">${escapeHtml(nextSop || '(empty)')}</div></div></div>`);
+  }
+  if (remMode !== 'keep') {
+    const nextRem = applyBulkTextOperation(sample.remarks2, remMode, remText, remSkip);
+    blocks.push(`<div class="bn-prev-grid"><div><div class="bn-prev-lbl">Remarks (Before)</div><div class="bn-prev-col">${escapeHtml(sample.remarks2 || '(empty)')}</div></div><div><div class="bn-prev-lbl">Remarks (After)</div><div class="bn-prev-col">${escapeHtml(nextRem || '(empty)')}</div></div></div>`);
+  }
+  if (isUnixPlatform() && cvMode !== 'keep') {
+    const beforeVer = [sample.currentRelease, sample.currentKernel].filter(Boolean).join(' · ') || '(not set)';
+    let afterVer = '(cleared)';
+    if (cvMode === 'set') {
+      const rIn = document.getElementById('bulkCurRelInput').value.trim();
+      const kIn = document.getElementById('bulkCurKernInput').value.trim();
+      afterVer = [rIn || sample.currentRelease, kIn || sample.currentKernel].filter(Boolean).join(' · ') || '(not set)';
+    }
+    blocks.push(`<div class="bn-prev-grid"><div><div class="bn-prev-lbl">Current Version (Before)</div><div class="bn-prev-col">${escapeHtml(beforeVer)}</div></div><div><div class="bn-prev-lbl">Current Version (After)</div><div class="bn-prev-col">${escapeHtml(afterVer)}</div></div></div>`);
+  }
+  bodyEl.innerHTML = blocks.length ? blocks.join('') : 'Choose an action above to preview changes.';
+}
+
+function applyBulkNotesModal() {
+  if (selectedIds.size === 0) return;
+  const sopMode = document.getElementById('bulkSopMode').value;
+  const sopText = document.getElementById('bulkSopInput').value;
+  const sopSkip = document.getElementById('bulkSopSkipDup').checked;
+  const remMode = document.getElementById('bulkRemMode').value;
+  const remText = document.getElementById('bulkRemInput').value;
+  const remSkip = document.getElementById('bulkRemSkipDup').checked;
+  const unix = isUnixPlatform();
+  const cvMode = unix ? document.getElementById('bulkCurVerMode').value : 'keep';
+  const cvRel = unix ? document.getElementById('bulkCurRelInput').value.trim() : '';
+  const cvKern = unix ? document.getElementById('bulkCurKernInput').value.trim() : '';
+  const cvSync = unix ? !!document.getElementById('bulkCurVerSyncMaster')?.checked : false;
+
+  if (sopMode === 'keep' && remMode === 'keep' && cvMode === 'keep') {
+    showToast('Choose at least one field to update', 'alert-triangle');
+    return;
+  }
+  if ((sopMode === 'append' || sopMode === 'prepend' || sopMode === 'remove_text' || sopMode === 'replace') && !sopText.trim() && sopMode !== 'replace') {
+    showToast('Enter text for SOP Notes action', 'alert-triangle');
+    return;
+  }
+  if ((remMode === 'append' || remMode === 'prepend' || remMode === 'remove_text' || remMode === 'replace') && !remText.trim() && remMode !== 'replace') {
+    showToast('Enter text for Remarks action', 'alert-triangle');
+    return;
+  }
+  if (cvMode === 'set' && !cvRel && !cvKern) {
+    showToast('Enter Current Release or Kernel to update', 'alert-triangle');
+    return;
+  }
+
+  pushUndoSnapshot(`Bulk edit notes (${selectedIds.size} servers)`);
+  let count = 0;
+  let masterSynced = 0;
+  appState.servers.forEach(srv => {
+    if (!selectedIds.has(srv.id)) return;
+    if (sopMode !== 'keep') srv.remarks1 = applyBulkTextOperation(srv.remarks1, sopMode, sopText, sopSkip);
+    if (remMode !== 'keep') srv.remarks2 = applyBulkTextOperation(srv.remarks2, remMode, remText, remSkip);
+    if (unix && cvMode === 'set') {
+      if (cvRel) srv.currentRelease = cvRel;
+      if (cvKern) srv.currentKernel = cvKern;
+      if (cvSync) masterSynced += syncUnixVersionToMasterInventory(srv.hostname, srv.currentRelease, srv.currentKernel);
+    } else if (unix && cvMode === 'clear') {
+      srv.currentRelease = '';
+      srv.currentKernel = '';
+      delete srv._prevVersionBeforePatch;
+      if (cvSync) masterSynced += syncUnixVersionToMasterInventory(srv.hostname, '', '');
+    }
+    count++;
+  });
+
+  const parts = [];
+  if (sopMode !== 'keep') parts.push(`SOP Notes=${sopMode}`);
+  if (remMode !== 'keep') parts.push(`Remarks=${remMode}`);
+  if (cvMode !== 'keep') parts.push(`Current Version=${cvMode}`);
+  addAuditEntry(`Bulk edited ${count} server(s) (${parts.join(', ')}${masterSynced ? `, synced ${masterSynced} in Master Inventory` : ''})`);
+  saveState();
+  closeBulkNotesModal();
+  renderTable();
+  showToast(`Updated ${count} selected server(s)${masterSynced ? ` & synced Master Inventory` : ''}`, 'check-circle');
+}
+
 function applyBulkUpdate() {
   if (selectedIds.size === 0) return;
   const byVal = document.getElementById('bulkBy').value;
@@ -13540,8 +14235,18 @@ function applyBulkUpdate() {
     if (selectedIds.has(srv.id)) {
       if (byVal !== '__KEEP__') srv.by = byVal;
       if (statusVal !== '__KEEP__') {
+        const oldSt = srv.status || '';
         srv.status = statusVal;
         if (srv.statusReason) srv.statusReason = '';
+        if (isUnixPlatform()) {
+          if (statusVal === 'Patched') {
+            const mRes = mergeUnixPatchIntoCurrentVersion(srv, resolveServerKb(srv));
+            if (mRes.changed) syncUnixVersionToMasterInventory(srv.hostname, mRes.currentRelease, mRes.currentKernel);
+          } else if (oldSt === 'Patched') {
+            const rRes = revertUnixVersionOnUnpatch(srv);
+            if (rRes.reverted) syncUnixVersionToMasterInventory(srv.hostname, rRes.currentRelease, rRes.currentKernel);
+          }
+        }
       }
       if (twVal) {
         const smartTw = autoMatch ? buildSuggestedTimeWindow(twVal, srv.maintWin) : '';
@@ -13793,10 +14498,26 @@ function handleStatusChange(id, newStatus) {
     pushUndoSnapshot(`Change ${srv.hostname} status to ${newStatus || 'Blank'}`);
     srv.status = newStatus;
     if (srv.statusReason) srv.statusReason = '';
+    let verNote = '';
+    if (isUnixPlatform()) {
+      if (newStatus === 'Patched') {
+        const mRes = mergeUnixPatchIntoCurrentVersion(srv, resolveServerKb(srv));
+        if (mRes.changed) {
+          const synced = syncUnixVersionToMasterInventory(srv.hostname, mRes.currentRelease, mRes.currentKernel);
+          verNote = ` · Current version updated${synced ? ' & synced to Master Inventory' : ''}`;
+        }
+      } else if (oldVal === 'Patched') {
+        const rRes = revertUnixVersionOnUnpatch(srv);
+        if (rRes.reverted) {
+          const synced = syncUnixVersionToMasterInventory(srv.hostname, rRes.currentRelease, rRes.currentKernel);
+          verNote = ` · Reverted current version${synced ? ' & Master Inventory' : ''}`;
+        }
+      }
+    }
     saveState();
-    addAuditEntry(`${srv.hostname}: changed status from "${oldVal || 'Blank'}" → "${newStatus || 'Blank'}"`);
+    addAuditEntry(`${srv.hostname}: changed status from "${oldVal || 'Blank'}" → "${newStatus || 'Blank'}"${verNote}`);
     renderTable();
-    showToast(`✓ Saved ${srv.hostname}`);
+    showToast(`Saved ${srv.hostname}${verNote}`, 'check-circle');
   }
 }
 
@@ -13873,9 +14594,14 @@ function saveStatusReasonModal() {
     let count = 0;
     appState.servers.forEach(s => {
       if (selectedIds.has(s.id)) {
+        const oldBulkSt = s.status || '';
         if (byVal !== '__KEEP__') s.by = byVal;
         s.status = ctx.targetStatus;
         s.statusReason = reasonText;
+        if (isUnixPlatform() && oldBulkSt === 'Patched' && ctx.targetStatus !== 'Patched') {
+          const rRes = revertUnixVersionOnUnpatch(s);
+          if (rRes.reverted) syncUnixVersionToMasterInventory(s.hostname, rRes.currentRelease, rRes.currentKernel);
+        }
         if (twVal) {
           const smartTw = autoMatch ? buildSuggestedTimeWindow(twVal, s.maintWin) : '';
           s.timeWin = smartTw || twVal;
@@ -13899,6 +14625,10 @@ function saveStatusReasonModal() {
   pushUndoSnapshot(`${ctx.isEditOnly ? 'Edit' : 'Set'} ${ctx.targetStatus} reason on ${srv.hostname}`);
   srv.status = ctx.targetStatus;
   srv.statusReason = reasonText;
+  if (isUnixPlatform() && oldStatus === 'Patched' && ctx.targetStatus !== 'Patched') {
+    const rRes = revertUnixVersionOnUnpatch(srv);
+    if (rRes.reverted) syncUnixVersionToMasterInventory(srv.hostname, rRes.currentRelease, rRes.currentKernel);
+  }
   saveState();
   const reasonSummary = reasonText ? ` — Reason: "${reasonText.replace(/\r?\n/g, ' ')}"` : '';
   if (ctx.isEditOnly) {
@@ -14747,7 +15477,7 @@ function exportFullWorkspaceJson() {
   const payload = {
     schema: 'tlic-patching-workspace-backup-v1',
     platform: activePlatform,
-    appVersion: 'v5.61',
+    appVersion: 'v5.62',
     exportedAt: new Date().toISOString(),
     activeCycle: appState.activeCycle,
     cycles: appState.cycles,
@@ -14907,8 +15637,12 @@ function matchHealthCheckProcedures(srv) {
 /* Quick-Insert Menu for SOP Notes Column */
 let _hcQuickTargetServerId = null;
 function openHcQuickMenu(btnEl, serverId) {
-  _hcQuickTargetServerId = serverId;
   const menu = document.getElementById('hcQuickMenu');
+  if (menu && menu.classList.contains('open') && _hcQuickTargetServerId === serverId) {
+    closeHcQuickMenu();
+    return;
+  }
+  _hcQuickTargetServerId = serverId;
   const searchInp = document.getElementById('hcQmSearchInput');
   searchInp.value = '';
   renderHcQuickMenuList();
@@ -14954,7 +15688,7 @@ function insertHcCodeIntoServer(serverId, code) {
     updateField(serverId, 'remarks1', nextVal);
     showToast(`Tagged ${srv.hostname} with ${tag}`, 'stethoscope');
   } else {
-    showToast(`ℹ${code} is already tagged on ${srv.hostname}`);
+    showToast(`${code} is already tagged on ${srv.hostname}`, 'info');
   }
   closeHcQuickMenu();
 }
@@ -14976,12 +15710,13 @@ function insertSopIntoNewModal(code) {
 }
 
 document.addEventListener('click', (e) => {
+  const targetEl = e.target && e.target.closest ? e.target : null;
   const menu = document.getElementById('hcQuickMenu');
-  if (menu && menu.classList.contains('open') && !menu.contains(e.target) && !e.target.classList.contains('sop-insert-btn')) {
+  if (menu && menu.classList.contains('open') && !menu.contains(e.target) && !(targetEl && targetEl.closest('.sop-insert-btn'))) {
     closeHcQuickMenu();
   }
   const twMenu = document.getElementById('twSuggestMenu');
-  if (twMenu && twMenu.classList.contains('open') && !twMenu.contains(e.target) && !e.target.classList.contains('tw-suggest-icon-btn')) {
+  if (twMenu && twMenu.classList.contains('open') && !twMenu.contains(e.target) && !(targetEl && targetEl.closest('.tw-suggest-icon-btn'))) {
     closeTwSuggestMenu();
   }
 });
@@ -16236,7 +16971,7 @@ function exportSopsJson() {
   const payload = {
     format: 'tlic-patching-sops-v1',
     platform: activePlatform,
-    appVersion: 'v5.61',
+    appVersion: 'v5.62',
     exportedAt: new Date().toISOString(),
     sopSettings: {
       docBaseUrl: ensureSopSettings().docBaseUrl || ''
@@ -16853,6 +17588,7 @@ function showKbTooltip(btn) {
   const tip = document.getElementById('kbGlobalTooltip');
   const hdrEl = document.getElementById('kbGlobalTooltipHdr');
   const valEl = document.getElementById('kbGlobalTooltipVal');
+  const hintEl = document.getElementById('kbGlobalTooltipHint');
   if (!tip || !hdrEl || !valEl) return;
   const srvId = parseInt(btn.getAttribute('data-kb-srv-id'), 10);
   const srv = (appState.servers || []).find(s => s.id === srvId);
@@ -16861,18 +17597,45 @@ function showKbTooltip(btn) {
   const unix = isUnixPlatform();
   const cycLabel = (appState.cycles && appState.cycles[appState.activeCycle]) ? appState.cycles[appState.activeCycle].label : 'Active Quarter';
   const unitName = unix ? 'PATCH BASELINE' : 'PATCH KB';
-  const statusWord = srv.status === 'Patched' ? `APPLIED ${unitName}` : (srv.status === 'Skipped' ? `SKIPPED ${unitName}` : `PLANNED ${unitName}`);
-  hdrEl.innerHTML = `${uiIcon(srv.status === 'Patched' ? 'check-circle' : (srv.status === 'Skipped' ? 'skip-forward' : 'package'), 12)} ${escapeHtml(`${statusWord} (${cycLabel} · ${kb.osFamily})`) }`;
+  const statusWord = !kb.hasKb && unix
+    ? 'CURRENT VERSION'
+    : (srv.status === 'Patched' ? `APPLIED ${unitName}` : (srv.status === 'Skipped' ? `SKIPPED ${unitName}` : `PLANNED ${unitName}`));
+  hdrEl.innerHTML = `${uiIcon(srv.status === 'Patched' ? 'check-circle' : (srv.status === 'Skipped' ? 'skip-forward' : 'package'), 12)} ${escapeHtml(`${statusWord} (${cycLabel} · ${kb.osFamily})`)}`;
   hdrEl.style.color = srv.status === 'Patched' ? '#86EFAC' : (kb.isOverride ? '#E9D5FF' : '#7DD3FC');
   tip.style.borderColor = srv.status === 'Patched' ? '#22C55E' : (kb.isOverride ? '#A855F7' : '#38BDF8');
 
-  const lines = [];
-  if (kb.cu) lines.push(`${unix ? 'Target Release / TL / SRU' : 'Primary KB (CU)'}: ${kb.cu}`);
-  if (kb.ssu) lines.push(`${unix ? 'Kernel / SP / Errata' : 'SSU KB'}: ${kb.ssu}`);
-  if (kb.dotnet) lines.push(`${unix ? 'Security / iFix / Pkg' : '.NET Framework KB'}: ${kb.dotnet}`);
-  if (kb.extra) lines.push(`${unix ? 'Extra / Rollback Notes' : 'Extra / Notes'}: ${kb.extra}`);
-  lines.push(kb.isOverride ? 'Source: Per-Server Custom Override' : `Source: Inherited from ${cycLabel} (${kb.osFamily}) Baseline`);
-  valEl.textContent = lines.join('\n');
+  const sections = [];
+  if (unix && (srv.currentRelease || srv.currentKernel)) {
+    const updBadge = srv._prevVersionBeforePatch ? '<span class="kbt-upd-badge">Updated</span>' : '';
+    const rows = [];
+    if (srv.currentRelease) rows.push(`<span class="kbt-k">Release</span><span class="kbt-v">${escapeHtml(srv.currentRelease)}</span>`);
+    if (srv.currentKernel) rows.push(`<span class="kbt-k">Kernel / SP</span><span class="kbt-v">${escapeHtml(srv.currentKernel)}</span>`);
+    let prevHtml = '';
+    if (srv._prevVersionBeforePatch) {
+      const pTxt = [srv._prevVersionBeforePatch.currentRelease, srv._prevVersionBeforePatch.currentKernel].filter(Boolean).join(' · ');
+      if (pTxt) prevHtml = `<div class="kbt-prev">Previous: ${escapeHtml(pTxt)}</div>`;
+    }
+    sections.push(`<div class="kbt-sec"><div class="kbt-sec-lbl">Current Running ${updBadge}</div><div class="kbt-grid">${rows.join('')}</div>${prevHtml}</div>`);
+  }
+
+  if (kb.hasKb) {
+    const kvRows = [];
+    if (kb.cu) kvRows.push(`<span class="kbt-k">${unix ? 'Target Release' : 'Primary KB (CU)'}</span><span class="kbt-v">${escapeHtml(kb.cu)}</span>`);
+    if (kb.ssu) kvRows.push(`<span class="kbt-k">${unix ? 'Kernel / SP' : 'SSU KB'}</span><span class="kbt-v">${escapeHtml(kb.ssu)}</span>`);
+    if (kb.dotnet) kvRows.push(`<span class="kbt-k">${unix ? 'Security / Pkg' : '.NET KB'}</span><span class="kbt-v">${escapeHtml(kb.dotnet)}</span>`);
+    const gridHtml = kvRows.length ? `<div class="kbt-grid">${kvRows.join('')}</div>` : '';
+    const notesHtml = kb.extra
+      ? `<div class="kbt-notes-box"><div class="kbt-notes-lbl">${unix ? 'Notes / Manual Steps' : 'Extra Notes'}</div>${escapeHtml(kb.extra)}</div>`
+      : '';
+    const srcTxt = kb.isOverride ? 'Source: Per-Server Custom Override' : `Source: Inherited from ${cycLabel} (${kb.osFamily}) Baseline`;
+    sections.push(`<div class="kbt-sec"><div class="kbt-sec-lbl">${unix ? 'Target Baseline' : 'Target Patch KBs'}</div>${gridHtml}${notesHtml}<div class="kbt-source">${escapeHtml(srcTxt)}</div></div>`);
+  }
+  valEl.innerHTML = sections.join('');
+  if (hintEl) {
+    hintEl.textContent = unix
+      ? 'Click pill to view details, edit Current Version, copy, or set override'
+      : 'Click pill to copy, open MS Catalog, or set per-server override';
+  }
   tip.style.display = 'block';
 
   const rect = btn.getBoundingClientRect();
@@ -17000,6 +17763,9 @@ function renderKbPlanRowHtml(osFam, entry, srvCount, patchedCount, isCustomOs) {
   const catBtnTitle = unix
     ? (hasAny ? 'Copy this OS baseline summary' : 'Enter target baseline fields first')
     : (initTokens.length > 0 ? `Search Microsoft Update Catalog for: ${initTokens.join(', ')}` : 'Enter any KB number in this row to search Microsoft Update Catalog');
+  const extraLines = String(e.extra || '').split(/\r?\n/).length;
+  const extraRows = e.extra ? Math.min(4, Math.max(1, extraLines, Math.ceil(String(e.extra).length / 86))) : 1;
+  const extraLbl = unix ? 'Extra / Manual Steps / Rollback Notes' : 'Extra KBs / Notes';
   return `
     <div class="kb-plan-row${hasAny ? ' has-kb' : ''}" data-os-family="${escapeHtml(osFam)}">
       <div class="kb-plan-row-hdr">
@@ -17017,7 +17783,10 @@ function renderKbPlanRowHtml(osFam, entry, srvCount, patchedCount, isCustomOs) {
         <input type="text" class="kb-cu-inp" placeholder="${escapeHtml(ph.cu)}" value="${escapeHtml(e.cu)}" oninput="refreshKbRowCatalogBtn(this)" />
         ${ssuColHtml}
         <input type="text" class="kb-dotnet-inp" placeholder="${escapeHtml(ph.dotnet)}" value="${escapeHtml(e.dotnet)}" oninput="refreshKbRowCatalogBtn(this)" />
-        <input type="text" class="kb-extra-inp" placeholder="${escapeHtml(ph.extra)}" value="${escapeHtml(e.extra)}" oninput="refreshKbRowCatalogBtn(this)" />
+      </div>
+      <div class="kb-plan-extra-row">
+        <span class="kb-plan-extra-lbl">${extraLbl}</span>
+        <textarea class="kb-extra-inp kb-extra-ta" rows="${extraRows}" placeholder="${escapeHtml(ph.extra)}" oninput="refreshKbRowCatalogBtn(this)">${escapeHtml(e.extra)}</textarea>
       </div>
     </div>
   `;
@@ -17092,7 +17861,7 @@ function addCustomKbOsRow() {
     row => String(row.getAttribute('data-os-family') || '').toLowerCase() === raw.toLowerCase()
   );
   if (exists) {
-    showToast(`ℹ"${raw}" is already in the list`);
+    showToast(`"${raw}" is already in the list`, 'info');
     return;
   }
   const matching = (appState.servers || []).filter(s => detectOsFamily(s.os, s.osSheet).toLowerCase() === raw.toLowerCase() || String(s.os || '').toLowerCase().includes(raw.toLowerCase()));
@@ -17207,6 +17976,8 @@ let _serverKbInitialSnapshot = '';
 
 function getServerKbFormSnapshot() {
   return JSON.stringify({
+    curRel: document.getElementById('srvCurReleaseInput')?.value || '',
+    curKern: document.getElementById('srvCurKernelInput')?.value || '',
     cu: document.getElementById('srvKbCuInput')?.value || '',
     ssu: document.getElementById('srvKbSsuInput')?.value || '',
     dotnet: document.getElementById('srvKbDotnetInput')?.value || '',
@@ -17229,15 +18000,31 @@ function openServerKbModal(serverId) {
     `Cycle: <strong>${escapeHtml(cycLabel)}</strong> · Status: <strong>${escapeHtml(srv.status || 'Pending')}</strong>`;
 
   const baseBox = document.getElementById('serverKbInheritedBox');
+  const inhRows = [];
+  if (kb.baseline.cu) inhRows.push(`<span class="kb-inh-k">${unix ? 'Target Release' : 'Primary KB (CU)'}</span><span class="kb-inh-v">${escapeHtml(kb.baseline.cu)}</span>`);
+  if (kb.baseline.ssu) inhRows.push(`<span class="kb-inh-k">${unix ? 'Kernel / SP' : 'SSU KB'}</span><span class="kb-inh-v">${escapeHtml(kb.baseline.ssu)}</span>`);
+  if (kb.baseline.dotnet) inhRows.push(`<span class="kb-inh-k">${unix ? 'Security / Pkg' : '.NET KB'}</span><span class="kb-inh-v">${escapeHtml(kb.baseline.dotnet)}</span>`);
+  const inhNotesHtml = kb.baseline.extra
+    ? `<div class="kb-inh-notes"><div style="font-size:0.62rem;font-weight:800;text-transform:uppercase;color:var(--text-muted);margin-bottom:2px;">${unix ? 'Notes / Manual Steps' : 'Extra Notes'}</div>${escapeHtml(kb.baseline.extra)}</div>`
+    : '';
   baseBox.innerHTML = kb.baseline.hasKb
-    ? `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-         <div><strong>${escapeHtml(cycLabel)} (${escapeHtml(kb.osFamily)}) Baseline:</strong><br/><span>${escapeHtml(kb.baseline.fullText)}</span></div>
-         <button type="button" class="btn btn-toggle" style="height:24px;padding:0 8px;font-size:0.69rem;" onclick="closeServerKbModal();openKbPlanModal();"><svg class="ui-ico" width="11" height="11" aria-hidden="true"><use href="#ico-pencil"/></svg> Edit Baseline</button>
+    ? `<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;">
+         <div style="flex:1;min-width:200px;">
+           <strong>${escapeHtml(cycLabel)} (${escapeHtml(kb.osFamily)}) Baseline:</strong>
+           ${inhRows.length ? `<div class="kb-inh-grid">${inhRows.join('')}</div>` : ''}
+           ${inhNotesHtml}
+         </div>
+         <button type="button" class="btn btn-toggle" style="height:24px;padding:0 8px;font-size:0.69rem;flex-shrink:0;" onclick="closeServerKbModal();openKbPlanModal();"><svg class="ui-ico" width="11" height="11" aria-hidden="true"><use href="#ico-pencil"/></svg> Edit Baseline</button>
        </div>`
     : `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
          <span>No Quarter Baseline configured yet for <strong>${escapeHtml(kb.osFamily)}</strong> in ${escapeHtml(cycLabel)}.</span>
          <button type="button" class="btn btn-toggle" style="height:24px;padding:0 8px;font-size:0.69rem;" onclick="closeServerKbModal();openKbPlanModal();"><svg class="ui-ico" width="11" height="11" aria-hidden="true"><use href="#ico-package"/></svg> Set Baseline</button>
        </div>`;
+
+  const curVerCard = document.getElementById('srvCurVerCard');
+  if (curVerCard) curVerCard.style.display = unix ? 'block' : 'none';
+  if (document.getElementById('srvCurReleaseInput')) document.getElementById('srvCurReleaseInput').value = srv.currentRelease || '';
+  if (document.getElementById('srvCurKernelInput')) document.getElementById('srvCurKernelInput').value = srv.currentKernel || '';
 
   const linksEl = document.getElementById('serverKbCatalogLinks');
   const catalogHtml = unix
@@ -17259,7 +18046,9 @@ function openServerKbModal(serverId) {
   document.getElementById('srvKbCuInput').value = ov.cu;
   document.getElementById('srvKbSsuInput').value = needsSsu ? ov.ssu : '';
   document.getElementById('srvKbDotnetInput').value = ov.dotnet;
-  document.getElementById('srvKbExtraInput').value = ov.extra;
+  const ovExtraEl = document.getElementById('srvKbExtraInput');
+  ovExtraEl.value = ov.extra;
+  ovExtraEl.rows = ov.extra ? Math.min(5, Math.max(2, ov.extra.split(/\r?\n/).length)) : 2;
   document.getElementById('srvKbResetBtn').style.display = ov.hasKb ? 'inline-flex' : 'none';
 
   _serverKbInitialSnapshot = getServerKbFormSnapshot();
@@ -17297,15 +18086,27 @@ function saveServerKbOverride() {
   const ssu = osFamilyNeedsSsu(osFam) ? document.getElementById('srvKbSsuInput').value.trim() : '';
   const dotnet = document.getElementById('srvKbDotnetInput').value.trim();
   const extra = document.getElementById('srvKbExtraInput').value.trim();
-  pushUndoSnapshot(`Update ${term} override on ${srv.hostname}`);
+  const curRel = unix ? (document.getElementById('srvCurReleaseInput')?.value || '').trim() : '';
+  const curKern = unix ? (document.getElementById('srvCurKernelInput')?.value || '').trim() : '';
+  pushUndoSnapshot(`Update ${term} / version on ${srv.hostname}`);
+  let verChanged = false;
+  if (unix) {
+    if (curRel !== (srv.currentRelease || '') || curKern !== (srv.currentKernel || '')) {
+      srv.currentRelease = curRel;
+      srv.currentKernel = curKern;
+      delete srv._prevVersionBeforePatch;
+      syncUnixVersionToMasterInventory(srv.hostname, curRel, curKern);
+      verChanged = true;
+    }
+  }
   if (cu || ssu || dotnet || extra) {
     srv.kbOverride = { cu, ssu, dotnet, extra };
-    addAuditEntry(`${srv.hostname}: set custom ${term} override (${normalizeKbEntry(srv.kbOverride, osFam).fullText})`);
+    addAuditEntry(`${srv.hostname}: set custom ${term} override (${normalizeKbEntry(srv.kbOverride, osFam).fullText})${verChanged ? ' + updated current version' : ''}`);
     showToast(`Saved custom ${shortTerm} override for ${srv.hostname}`, 'package');
   } else {
     delete srv.kbOverride;
-    addAuditEntry(`${srv.hostname}: cleared custom ${term} override (inheriting ${unix ? 'baseline' : 'quarter baseline'})`);
-    showToast(`↩ ${srv.hostname} now inherits ${unix ? 'Patch Baseline' : 'Quarter KB Baseline'}`);
+    addAuditEntry(`${srv.hostname}: ${verChanged ? 'updated current version' : `cleared custom ${term} override (inheriting ${unix ? 'baseline' : 'quarter baseline'})`}`);
+    showToast(verChanged ? `Saved current version for ${srv.hostname}` : `${srv.hostname} now inherits ${unix ? 'Patch Baseline' : 'Quarter KB Baseline'}`, verChanged ? 'save' : 'undo');
   }
   saveState();
   closeServerKbModal();
@@ -17327,7 +18128,7 @@ function clearServerKbOverride() {
 }
 
 /* Column Drag-Resizing + Sticky Offset Sync */
-const DEFAULT_COL_WIDTHS = [34, 36, 140, 108, 185, 105, 185, 230, 112, 254, 280, 70, 84, 30];
+const DEFAULT_COL_WIDTHS = [34, 36, 140, 108, 215, 105, 185, 230, 112, 254, 280, 70, 84, 30];
 const COL_WIDTHS_KEY = 'patching_schedule_v40_col_widths';
 
 function syncStickyOffsets() {
@@ -17352,6 +18153,7 @@ function initColumnResizers() {
     let migrated = false;
     if (saved[10] < 200) { saved[10] = 280; migrated = true; }
     if (saved[5] === 82) { saved[5] = 105; migrated = true; }
+    if (saved[4] === 185) { saved[4] = 215; migrated = true; }
     if (migrated) {
       try { localStorage.setItem(COL_WIDTHS_KEY, JSON.stringify(saved)); } catch (e) {}
     }
